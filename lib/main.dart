@@ -4,6 +4,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 
 import 'core/theme.dart';
+import 'demo.dart';
 import 'pages/onboarding_page.dart';
 import 'pages/shell_page.dart';
 import 'services/reminder_service.dart';
@@ -15,11 +16,16 @@ Future<void> main() async {
       const SystemUiOverlayStyle(statusBarColor: Colors.transparent));
   final state = await AppState.load();
   await ReminderService.init();
-  runApp(ChangeNotifierProvider.value(value: state, child: const TaahadApp()));
+  final demoHome = await Demo.setup(state);
+  runApp(ChangeNotifierProvider.value(
+      value: state, child: TaahadApp(demoHome: demoHome)));
 }
 
 class TaahadApp extends StatelessWidget {
-  const TaahadApp({super.key});
+  const TaahadApp({super.key, this.demoHome});
+
+  /// Screen opened directly in web demo mode.
+  final Widget? demoHome;
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +43,8 @@ class TaahadApp extends StatelessWidget {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      home: state.onboarded ? const ShellPage() : const OnboardingPage(),
+      home: demoHome ??
+          (state.onboarded ? const ShellPage() : const OnboardingPage()),
     );
   }
 }

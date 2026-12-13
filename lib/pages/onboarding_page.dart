@@ -7,14 +7,15 @@ import '../widgets/portion_picker.dart';
 
 /// First launch: a short welcome, then choose the memorized portion.
 class OnboardingPage extends StatefulWidget {
-  const OnboardingPage({super.key});
+  const OnboardingPage({super.key, this.startStep = 0});
+  final int startStep;
 
   @override
   State<OnboardingPage> createState() => _OnboardingPageState();
 }
 
 class _OnboardingPageState extends State<OnboardingPage> {
-  int _step = 0;
+  late int _step = widget.startStep;
   Portion _portion = const Portion();
 
   Future<void> _finish(AppState state) async {

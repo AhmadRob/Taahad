@@ -9,16 +9,21 @@ import '../widgets/common.dart';
 import 'results_page.dart';
 
 class QuizPage extends StatefulWidget {
-  const QuizPage({super.key, required this.questions});
+  const QuizPage(
+      {super.key, required this.questions, this.demoIndex = 0, this.demoSelected});
   final List<Question> questions;
+
+  /// Demo mode only: start at this question, optionally already answered.
+  final int demoIndex;
+  final int? demoSelected;
 
   @override
   State<QuizPage> createState() => _QuizPageState();
 }
 
 class _QuizPageState extends State<QuizPage> {
-  int _index = 0;
-  int? _selected;
+  late int _index = widget.demoIndex;
+  late int? _selected = widget.demoSelected;
   final List<AnswerRecord> _answers = [];
 
   Question get _q => widget.questions[_index];

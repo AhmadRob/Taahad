@@ -30,6 +30,19 @@ jobs:
         continue-on-error: true
       - name: Build web
         run: flutter build web --release --base-href /Taahad/
+      - name: Screenshots (demo mode)
+        continue-on-error: true
+        run: |
+          mkdir -p site && cp -r build/web site/Taahad
+          python3 -m http.server 8080 --directory site >/dev/null 2>&1 &
+          pip install --quiet playwright
+          python3 -m playwright install --with-deps chromium >/dev/null
+          python3 tool/screenshots.py http://localhost:8080/Taahad/ screenshots
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: screenshots
+          if-no-files-found: ignore
       - name: Publish to gh-pages branch
         uses: peaceiris/actions-gh-pages@v4
         with:

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -287,6 +288,38 @@ class AppState extends ChangeNotifier {
         return (cb.wrong - cb.correct) - (ca.wrong - ca.correct);
       });
     return weak.take(limit).toList();
+  }
+
+  /// Sample data for the web demo mode (screenshots). Not saved.
+  Future<void> seedDemo({required String lang, required bool dark}) async {
+    final rng = Random(42);
+    final today = todayNumber();
+    onboarded = true;
+    settings = settings.copyWith(
+        lang: lang, themeMode: dark ? ThemeMode.dark : ThemeMode.light);
+    portion = const Portion(surahs: {67}, juz: {30});
+    _portionVerses = portion.expand();
+    cards = {};
+    for (final v in _portionVerses) {
+      final r = rng.nextDouble();
+      if (r < 0.4) continue; // not practised yet
+      final wrong = r < 0.47 ? 1 + rng.nextInt(2) : 0;
+      cards[v.key] = CardState(
+        box: wrong > 0 ? 1 : 1 + rng.nextInt(5),
+        dueDay: r < 0.55 ? today : today + 1 + rng.nextInt(12),
+        correct: 1 + rng.nextInt(4),
+        wrong: wrong,
+        lastDay: today - rng.nextInt(7),
+      );
+    }
+    history = {
+      for (var i = 0; i < 12; i++)
+        today - i: () {
+          final n = 8 + rng.nextInt(18);
+          return DayStat(n, (n * (0.7 + rng.nextDouble() * 0.25)).round());
+        }()
+    };
+    notifyListeners();
   }
 
   Future<void> resetProgress() async {
