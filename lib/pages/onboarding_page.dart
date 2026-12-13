@@ -112,7 +112,9 @@ class _Welcome extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 40),
-        Container(
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Container(
           width: 72,
           height: 72,
           alignment: Alignment.center,
@@ -122,6 +124,7 @@ class _Welcome extends StatelessWidget {
           ),
           child: Icon(Icons.menu_book_rounded,
               color: scheme.onPrimary, size: 34),
+          ),
         ),
         const SizedBox(height: 28),
         Text(t.appName,
