@@ -2,7 +2,7 @@ name: Build and preview
 
 on:
   push:
-    branches: [mvp]
+    branches: [master]
   workflow_dispatch:
 
 permissions:
