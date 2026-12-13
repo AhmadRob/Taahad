@@ -1,34 +1,43 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:provider/provider.dart';
 
-import 'pages/home_page.dart';
+import 'core/theme.dart';
+import 'pages/onboarding_page.dart';
+import 'pages/shell_page.dart';
+import 'services/reminder_service.dart';
+import 'state/app_state.dart';
 
-void main() {
-  runApp(const MyApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  SystemChrome.setSystemUIOverlayStyle(
+      const SystemUiOverlayStyle(statusBarColor: Colors.transparent));
+  final state = await AppState.load();
+  await ReminderService.init();
+  runApp(ChangeNotifierProvider.value(value: state, child: const TaahadApp()));
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class TaahadApp extends StatelessWidget {
+  const TaahadApp({super.key});
 
-  // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
-    // Set the status bar color to transparent
-    SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-      statusBarColor: Colors.transparent, // Status bar color
-      statusBarIconBrightness: Brightness.dark, // For Android
-      statusBarBrightness: Brightness.light, // For iOS
-    ));
-
+    final state = context.watch<AppState>();
     return MaterialApp(
-      debugShowCheckedModeBanner: false, // Hide the debug banner
-      title: 'Quran Demo', // Application title
-      home: const HomePage(), // The starting widget of the app
-      theme: ThemeData(
-        textTheme: GoogleFonts
-            .amiriTextTheme(), // Set global text theme using Google Fonts
-      ),
+      debugShowCheckedModeBanner: false,
+      title: state.t.appName,
+      theme: AppTheme.light(),
+      darkTheme: AppTheme.dark(),
+      themeMode: state.settings.themeMode,
+      locale: Locale(state.settings.lang),
+      supportedLocales: const [Locale('ar'), Locale('en')],
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      home: state.onboarded ? const ShellPage() : const OnboardingPage(),
     );
   }
 }

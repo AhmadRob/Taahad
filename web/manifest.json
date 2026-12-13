@@ -1,11 +1,11 @@
 {
-    "name": "quran_demo_app",
-    "short_name": "quran_demo_app",
+    "name": "Taahad",
+    "short_name": "Taahad",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "Revise the parts of the Quran you have memorized.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

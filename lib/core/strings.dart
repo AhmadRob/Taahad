@@ -1,0 +1,242 @@
+import '../data/quran_source.dart';
+import '../models/portion.dart';
+import '../models/question.dart';
+import '../models/verse_ref.dart';
+
+/// All interface text, Arabic first, with English.
+class Strings {
+  Strings(this.lang);
+  final String lang;
+
+  bool get isAr => lang == 'ar';
+  String _p(String ar, String en) => isAr ? ar : en;
+
+  // ---- numbers & counting -------------------------------------------------
+
+  static const _arDigits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+
+  /// Number in the interface's digits.
+  String number(int n) => isAr
+      ? '$n'.split('').map((c) {
+          final d = int.tryParse(c);
+          return d == null ? c : _arDigits[d];
+        }).join()
+      : '$n';
+
+  String percent(double ratio) {
+    final v = (ratio * 100).round();
+    return isAr ? '${number(v)}٪' : '$v%';
+  }
+
+  /// Arabic noun agreement: one, two, 3–10, 11+.
+  String _ar(int n, String one, String two, String few, String many) {
+    if (n == 1) return one;
+    if (n == 2) return two;
+    if (n >= 3 && n <= 10) return '${number(n)} $few';
+    return '${number(n)} $many';
+  }
+
+  String _en(int n, String one, String many) => n == 1 ? '1 $one' : '$n $many';
+
+  String _verses(int n) => isAr
+      ? (n == 0 ? 'لا آيات' : _ar(n, 'آية واحدة', 'آيتان', 'آيات', 'آية'))
+      : _en(n, 'verse', 'verses');
+
+  // ---- Quran names ----------------------------------------------------------
+
+  String surahName(int s) =>
+      isAr ? QuranSource.surahNameArabic(s) : QuranSource.surahNameLatin(s);
+
+  String verseRef(VerseRef v) => isAr
+      ? '${surahName(v.surah)} · الآية ${number(v.ayah)}'
+      : '${surahName(v.surah)} · ${v.ayah}';
+
+  String juzName(int j) => isAr ? 'الجزء ${number(j)}' : 'Juz ${number(j)}';
+
+  String juzStart(int j) {
+    final ranges = QuranSource.juzRanges(j);
+    final first = ranges.keys.reduce((a, b) => a < b ? a : b);
+    final ayah = ranges[first]![0];
+    return isAr
+        ? 'يبدأ من ${surahName(first)} ${number(ayah)}'
+        : 'Starts at ${surahName(first)} $ayah';
+  }
+
+  String portionSummary(Portion p) {
+    if (p.isEmpty) return _p('لم تختر شيئًا بعد', 'Nothing chosen yet');
+    final parts = <String>[];
+    if (p.surahs.isNotEmpty) {
+      final n = p.surahs.length;
+      parts.add(isAr
+          ? _ar(n, 'سورة واحدة', 'سورتان', 'سور', 'سورة')
+          : _en(n, 'surah', 'surahs'));
+    }
+    if (p.juz.isNotEmpty) {
+      final n = p.juz.length;
+      parts.add(isAr
+          ? _ar(n, 'جزء واحد', 'جزآن', 'أجزاء', 'جزءًا')
+          : _en(n, 'juz', 'juz'));
+    }
+    return parts.join(' · ');
+  }
+
+  String weekdayShort(DateTime d) {
+    const ar = ['إثن', 'ثلا', 'أرب', 'خمي', 'جمع', 'سبت', 'أحد'];
+    const en = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    return (isAr ? ar : en)[d.weekday - 1];
+  }
+
+  // ---- general ----------------------------------------------------------------
+
+  String get appName => _p('تعاهد', 'Taahad');
+  String get tagline => _p('راجع ما حفظت من القرآن، كل يوم، بأسئلة قصيرة.',
+      'Revise the Quran you have memorized, a little every day.');
+  String get greeting => _p('السلام عليكم', 'Assalamu alaikum');
+  String get navHome => _p('الرئيسية', 'Home');
+  String get navProgress => _p('التقدّم', 'Progress');
+  String get navSettings => _p('الإعدادات', 'Settings');
+  String get save => _p('حفظ', 'Save');
+  String get cancel => _p('إلغاء', 'Cancel');
+  String get edit => _p('تعديل', 'Edit');
+  String get clear => _p('مسح الكل', 'Clear');
+  String get done => _p('تم', 'Done');
+  String get next => _p('التالي', 'Next');
+  String get version => _p('الإصدار', 'Version');
+
+  // ---- onboarding -------------------------------------------------------------
+
+  String get getStarted => _p('ابدأ', 'Get started');
+  String get startRevising => _p('ابدأ المراجعة', 'Start revising');
+  String get featurePortion =>
+      _p('اختر ما حفظته بالسورة أو بالجزء', 'Choose what you memorized, by surah or juz');
+  String get featureQuiz => _p('أسئلة: الآية التالية والسابقة، السورة، وإكمال الآية',
+      'Questions: next and previous verse, surah, and completing the verse');
+  String get featureSchedule => _p('ما تخطئ فيه يعود إليك أسرع',
+      'Verses you miss come back sooner');
+  String get featureProgress =>
+      _p('تابع تقدّمك وسلسلة أيامك', 'Track your progress and daily streak');
+  String get whatMemorized => _p('ماذا حفظت؟', 'What have you memorized?');
+  String get whatMemorizedHint => _p(
+      'ستأتي الأسئلة مما تختاره فقط، ويمكنك تغييره لاحقًا.',
+      'Questions will come only from what you choose. You can change it later.');
+
+  // ---- portion picker ---------------------------------------------------------
+
+  String get yourPortion => _p('محفوظك', 'Your portion');
+  String get bySurah => _p('السور', 'Surahs');
+  String get byJuz => _p('الأجزاء', 'Juz');
+  String get juzAmma => _p('جزء عمّ', 'Juz Amma');
+  String get juzTabarak => _p('جزء تبارك', 'Juz Tabarak');
+  String get wholeQuran => _p('القرآن كاملًا', 'Whole Quran');
+  String get searchSurah => _p('ابحث عن سورة', 'Search surahs');
+  String get pickSomething =>
+      _p('اختر سورة أو جزءًا واحدًا على الأقل', 'Choose at least one surah or juz');
+  String versesSelected(int n) =>
+      isAr ? 'المختار: ${_verses(n)}' : '${_verses(n)} selected';
+  String verseCountLabel(int n) => _verses(n);
+
+  // ---- home ---------------------------------------------------------------------
+
+  String get todaysRevision => _p('مراجعة اليوم', "Today's revision");
+  String dueVerses(int n) =>
+      isAr ? '${_verses(n)} للمراجعة' : '${_verses(n)} due';
+  String get allCaughtUp => _p('لا مراجعات مستحقة', 'All caught up');
+  String newVerses(int n) => isAr
+      ? '${_verses(n)} لم تُراجع بعد'
+      : '${_verses(n)} not practised yet';
+  String get portionFullySeen =>
+      _p('راجعت كل محفوظك مرة على الأقل', 'You have practised your whole portion');
+  String get startSession => _p('ابدأ الجلسة', 'Start session');
+  String get nothingToQuiz => _p('لا توجد أسئلة متاحة. اختر محفوظك أولًا.',
+      'No questions available. Choose your portion first.');
+  String get dayStreak => _p('أيام متتالية', 'Day streak');
+  String get accuracy => _p('الدقّة', 'Accuracy');
+  String get mastered => _p('آيات متقنة', 'Mastered');
+  String get reviewMistakes => _p('راجع أخطاءك', 'Review your mistakes');
+  String weakVersesCount(int n) =>
+      isAr ? '${_verses(n)} تحتاج إلى مراجعة' : '${_verses(n)} need work';
+
+  // ---- quiz -------------------------------------------------------------------
+
+  String questionTitle(QuestionType type) => switch (type) {
+        QuestionType.nextVerse => _p('ما الآية التالية؟', 'What comes next?'),
+        QuestionType.previousVerse =>
+          _p('ما الآية السابقة؟', 'What comes before?'),
+        QuestionType.whichSurah =>
+          _p('من أي سورة هذه الآية؟', 'Which surah is this from?'),
+        QuestionType.completeVerse => _p('أكمل الآية', 'Complete the verse'),
+      };
+  String get wellDone => _p('أحسنت', 'Well done');
+  String get notQuite => _p('الإجابة الصحيحة مظلّلة', 'The right answer is marked');
+  String get seeResults => _p('عرض النتيجة', 'See results');
+  String get leaveSessionTitle => _p('إنهاء الجلسة؟', 'Leave the session?');
+  String get leaveSessionBody => _p('إجاباتك حتى الآن محفوظة.',
+      'Your answers so far are saved.');
+  String get keepGoing => _p('متابعة', 'Keep going');
+  String get leave => _p('إنهاء', 'Leave');
+
+  // ---- results ----------------------------------------------------------------
+
+  String resultHeadline(double r) {
+    if (r >= 0.9) return _p('ما شاء الله!', 'Excellent!');
+    if (r >= 0.7) return _p('أحسنت', 'Well done');
+    if (r >= 0.4) return _p('جيد، واصل', 'Good — keep going');
+    return _p('راجع وحاول مرة أخرى', 'Review and try again');
+  }
+
+  String scoreLine(int correct, int total) => isAr
+      ? '${number(correct)} من ${number(total)} إجابات صحيحة'
+      : '$correct of $total correct';
+  String get yourMistakes => _p('أخطاؤك', 'Your mistakes');
+  String get retryMistakes => _p('أعد أسئلة الأخطاء', 'Retry mistakes');
+
+  // ---- progress ---------------------------------------------------------------
+
+  String get answered => _p('إجابات', 'Answered');
+  String get mastery => _p('الإتقان', 'Mastery');
+  String masteredOf(int m, int n) => isAr
+      ? '${number(m)} من ${_verses(n)} متقنة'
+      : '$m of ${_verses(n)} mastered';
+  String get masteryHint => _p(
+      'تُعدّ الآية متقنة بعد عدة إجابات صحيحة متتالية في أيام مختلفة.',
+      'A verse counts as mastered after several right answers on different days.');
+  String get last7Days => _p('آخر ٧ أيام', 'Last 7 days');
+  String get weakVerses => _p('آيات تحتاج مراجعة', 'Verses that need work');
+  String get bySurahTitle => _p('حسب السورة', 'By surah');
+  String get notStarted => _p('لم تبدأ', 'Not started');
+  String seenOf(int seen, int n) => isAr
+      ? 'روجعت ${number(seen)} من ${_verses(n)}'
+      : '$seen of ${_verses(n)} practised';
+
+  // ---- settings ---------------------------------------------------------------
+
+  String get language => _p('اللغة', 'Language');
+  String get appearance => _p('المظهر', 'Appearance');
+  String get themeAuto => _p('تلقائي', 'Auto');
+  String get themeLight => _p('فاتح', 'Light');
+  String get themeDark => _p('داكن', 'Dark');
+  String get quranFontSize => _p('حجم خط القرآن', 'Quran font size');
+  String get revision => _p('المراجعة', 'Revision');
+  String get questionsPerSession =>
+      _p('عدد الأسئلة في الجلسة', 'Questions per session');
+  String get questionTypes => _p('أنواع الأسئلة', 'Question types');
+  String get keepOneType =>
+      _p('أبقِ نوعًا واحدًا على الأقل', 'Keep at least one question type');
+  String get reminder => _p('التذكير', 'Reminder');
+  String get dailyReminder => _p('تذكير يومي بالمراجعة', 'Daily revision reminder');
+  String get reminderTime => _p('وقت التذكير', 'Reminder time');
+  String get reminderPhoneOnly =>
+      _p('متاح على الجوال فقط', 'Available on phones only');
+  String get reminderDenied => _p('لم يُسمح بالإشعارات. فعّلها من إعدادات الجهاز.',
+      'Notifications are off. Turn them on in your device settings.');
+  String get reminderTitle => _p('حان وقت التعاهد', 'Time to revise');
+  String get reminderBody =>
+      _p('دقائق قليلة مع محفوظك اليوم.', 'A few minutes with your portion today.');
+  String get data => _p('البيانات', 'Data');
+  String get resetProgress => _p('مسح التقدّم', 'Reset progress');
+  String get resetTitle => _p('مسح كل التقدّم؟', 'Reset all progress?');
+  String get resetBody => _p(
+      'ستُحذف نتائجك وجدول المراجعة. يبقى محفوظك والإعدادات كما هي.',
+      'Your results and revision schedule will be deleted. Your portion and settings stay.');
+  String get reset => _p('مسح', 'Reset');
+}
