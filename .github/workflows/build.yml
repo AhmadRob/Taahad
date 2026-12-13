@@ -35,7 +35,7 @@ jobs:
         run: |
           mkdir -p site && cp -r build/web site/Taahad
           python3 -m http.server 8080 --directory site >/dev/null 2>&1 &
-          pip install --quiet playwright
+          python3 -m pip install --quiet --break-system-packages playwright
           python3 -m playwright install --with-deps chromium >/dev/null
           python3 tool/screenshots.py http://localhost:8080/Taahad/ screenshots
       - uses: actions/upload-artifact@v4
