@@ -37,12 +37,7 @@ jobs:
           python3 -m http.server 8080 --directory site >/dev/null 2>&1 &
           python3 -m pip install --quiet --break-system-packages playwright
           python3 -m playwright install --with-deps chromium >/dev/null
-          python3 tool/screenshots.py http://localhost:8080/Taahad/ screenshots
-      - uses: actions/upload-artifact@v4
-        with:
-          name: screenshots
-          path: screenshots
-          if-no-files-found: ignore
+          python3 tool/screenshots.py http://localhost:8080/Taahad/ build/web/screenshots
       - name: Publish to gh-pages branch
         uses: peaceiris/actions-gh-pages@v4
         with:
