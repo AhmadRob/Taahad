@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 
 import '../core/theme.dart';
 import '../models/question.dart';
+import '../models/verse_ref.dart';
+import '../services/recitation.dart';
 import '../state/app_state.dart';
 import '../widgets/common.dart';
 import 'results_page.dart';
@@ -42,7 +44,14 @@ class _QuizPageState extends State<QuizPage> {
     context.read<AppState>().recordAnswer(_q, correct);
   }
 
+  @override
+  void dispose() {
+    Recitation.stop();
+    super.dispose();
+  }
+
   void _next() {
+    Recitation.stop();
     if (_index + 1 >= widget.questions.length) {
       Navigator.of(context).pushReplacement(MaterialPageRoute(
           builder: (_) => ResultsPage(answers: _answers)));
@@ -87,7 +96,9 @@ class _QuizPageState extends State<QuizPage> {
     final scale = state.settings.quranFontScale;
     final q = _q;
     final total = widget.questions.length;
-    final showSurah = q.type != QuestionType.whichSurah;
+    final showSurah = q.page == null &&
+        q.type != QuestionType.whichSurah &&
+        q.type != QuestionType.similarSurah;
 
     return Scaffold(
       body: SafeArea(
@@ -134,13 +145,27 @@ class _QuizPageState extends State<QuizPage> {
                       color: scheme.primary,
                       borderRadius: BorderRadius.circular(22),
                     ),
-                    child: Text(
-                      q.prompt,
-                      textAlign: TextAlign.center,
-                      textDirection: TextDirection.rtl,
-                      style: AppTheme.quran(context,
-                          size: 22, scale: scale, color: scheme.onPrimary),
-                    ),
+                    child: q.page != null
+                        ? Column(
+                            children: [
+                              Text(t.pageLabel(q.page!),
+                                  style: theme.textTheme.headlineMedium
+                                      ?.copyWith(
+                                          color: scheme.onPrimary,
+                                          fontWeight: FontWeight.w700)),
+                              const SizedBox(height: 4),
+                              Text(t.surahName(q.anchor.surah),
+                                  style: theme.textTheme.bodyLarge?.copyWith(
+                                      color: scheme.onPrimary.withAlpha(200))),
+                            ],
+                          )
+                        : Text(
+                            q.prompt,
+                            textAlign: TextAlign.center,
+                            textDirection: TextDirection.rtl,
+                            style: AppTheme.quran(context,
+                                size: 22, scale: scale, color: scheme.onPrimary),
+                          ),
                   ),
                   const SizedBox(height: 22),
                   for (var i = 0; i < q.options.length; i++)
@@ -175,6 +200,8 @@ class _QuizPageState extends State<QuizPage> {
             : _FeedbackBar(
                 correct: _selected == q.correctIndex,
                 reference: t.verseRef(q.answerRef),
+                verse: q.answerRef,
+                note: q.lookAlike == null ? null : t.lookAlikeLine(q.lookAlike!),
                 isLast: _index + 1 >= total,
                 onNext: _next,
               ),
@@ -259,12 +286,16 @@ class _FeedbackBar extends StatelessWidget {
   const _FeedbackBar({
     required this.correct,
     required this.reference,
+    required this.verse,
+    this.note,
     required this.isLast,
     required this.onNext,
   });
 
   final bool correct;
   final String reference;
+  final VerseRef verse;
+  final String? note;
   final bool isLast;
   final VoidCallback onNext;
 
@@ -299,9 +330,15 @@ class _FeedbackBar extends StatelessWidget {
                         Text(reference,
                             style: theme.textTheme.bodySmall?.copyWith(
                                 color: theme.colorScheme.onSurfaceVariant)),
+                        if (note != null)
+                          Text(note!,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                  color: theme.colorScheme.primary,
+                                  fontWeight: FontWeight.w600)),
                       ],
                     ),
                   ),
+                  _ListenButton(verse: verse, label: t.listen),
                 ],
               ),
               const SizedBox(height: 14),
@@ -314,6 +351,42 @@ class _FeedbackBar extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Plays the correct verse; tap again to stop.
+class _ListenButton extends StatelessWidget {
+  const _ListenButton({required this.verse, required this.label});
+  final VerseRef verse;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return StreamBuilder(
+      stream: Recitation.state,
+      builder: (context, snap) {
+        final st = snap.data;
+        final busy = Recitation.current == verse &&
+            st != null &&
+            st.playing &&
+            st.processingState.name != 'completed';
+        final loading = busy &&
+            (st.processingState.name == 'loading' ||
+                st.processingState.name == 'buffering');
+        return TextButton.icon(
+          onPressed: () => busy ? Recitation.stop() : Recitation.play(verse),
+          icon: loading
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2))
+              : Icon(busy ? Icons.stop_rounded : Icons.volume_up_rounded),
+          label: Text(label),
+          style: TextButton.styleFrom(foregroundColor: scheme.primary),
+        );
+      },
     );
   }
 }

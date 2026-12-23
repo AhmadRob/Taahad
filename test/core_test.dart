@@ -6,33 +6,50 @@ import 'package:taahad/data/quran_source.dart';
 import 'package:taahad/models/portion.dart';
 import 'package:taahad/models/question.dart';
 import 'package:taahad/models/verse_ref.dart';
-import 'package:taahad/services/leitner.dart';
+import 'package:taahad/models/card_state.dart';
+import 'package:taahad/services/fsrs.dart';
+import 'package:taahad/services/similar_verses.dart';
 import 'package:taahad/services/question_generator.dart';
 
 void main() {
-  group('Leitner schedule', () {
-    test('a new verse answered right moves to box 2', () {
-      final c = Leitner.review(null, true, 100);
-      expect(c.box, 2);
-      expect(c.dueDay, 100 + Leitner.intervalDays[2]!);
-      expect(c.correct, 1);
+  group('FSRS memory engine', () {
+    test('a right answer on a new verse schedules it days ahead', () {
+      final c = Fsrs.review(null, true, 100);
+      expect(c.stability, closeTo(Fsrs.w[2], 1e-9));
+      expect(c.dueDay, greaterThan(100));
+      expect(c.lastCorrect, isTrue);
     });
 
-    test('a wrong answer sends the verse back to box 1, due today', () {
-      final up = Leitner.review(Leitner.review(null, true, 100), true, 103);
-      final down = Leitner.review(up, false, 110);
-      expect(down.box, 1);
-      expect(down.dueDay, 110);
-      expect(down.wrong, 1);
-      expect(down.correct, 2);
+    test('a wrong answer is due again today and lowers stability', () {
+      var c = Fsrs.review(null, true, 100);
+      c = Fsrs.review(c, true, c.dueDay);
+      final before = c.stability;
+      final after = Fsrs.review(c, false, c.dueDay + 2);
+      expect(after.dueDay, c.dueDay + 2);
+      expect(after.stability, lessThan(before));
+      expect(after.isWeak, isTrue);
     });
 
-    test('box never goes above the maximum', () {
-      var c = Leitner.review(null, true, 0);
-      for (var i = 0; i < 10; i++) {
-        c = Leitner.review(c, true, i);
+    test('spaced right answers grow stability', () {
+      var c = Fsrs.review(null, true, 0);
+      final first = c.stability;
+      for (var i = 0; i < 4; i++) {
+        c = Fsrs.review(c, true, c.dueDay);
       }
-      expect(c.box, Leitner.maxBox);
+      expect(c.stability, greaterThan(first * 5));
+      expect(c.isMastered, isTrue);
+    });
+
+    test('recall chance is 90% after one stability period', () {
+      expect(Fsrs.retrievability(10, 10), closeTo(0.9, 1e-6));
+      expect(Fsrs.intervalDays(10), 10);
+    });
+
+    test('old v1.0 saved cards still load', () {
+      final c = CardState.fromJson(
+          {'b': 4, 'd': 500, 'c': 3, 'w': 1, 'l': 490});
+      expect(c.stability, 14);
+      expect(c.lastCorrect, isTrue);
     });
   });
 
@@ -102,6 +119,45 @@ void main() {
           .where((w) => w.isNotEmpty)
           .join(' ');
       expect('$head ${q.correctOption}', full);
+    });
+  });
+
+  group('Pages', () {
+    test('Al-Fatiha is page 1 and Al-Baqarah starts page 2', () {
+      expect(QuranSource.page(1, 1), 1);
+      expect(QuranSource.page(2, 1), 2);
+      expect(QuranSource.versesOnPage(1).length, 7);
+    });
+
+    test('page start question only on the first verse of a page', () {
+      final gen = QuestionGenerator(Random(2));
+      expect(gen.build(const VerseRef(2, 1), {QuestionType.pageStart}),
+          isNotNull);
+      expect(gen.build(const VerseRef(2, 2), {QuestionType.pageStart}),
+          isNull);
+    });
+  });
+
+  group('Similar verses', () {
+    final pairs = buildSimilarPairs(0);
+
+    test('finds many look-alike pairs', () {
+      expect(pairs.length, greaterThan(200));
+    });
+
+    test('no pair is two identical texts or two neighbours', () {
+      for (final r in pairs.take(300)) {
+        final a = QuranSource.verse(r[0], r[1]);
+        final b = QuranSource.verse(r[2], r[3]);
+        expect(a == b, isFalse);
+        if (r[0] == r[2]) expect((r[1] - r[3]).abs() > 1, isTrue);
+      }
+    });
+
+    test('differences marks only changed words', () {
+      final d = SimilarVerses.differences(
+          ['a', 'b', 'c', 'd'], ['a', 'x', 'c', 'd']);
+      expect(d, [false, true, false, false]);
     });
   });
 

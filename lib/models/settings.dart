@@ -22,6 +22,8 @@ class AppSettings {
       QuestionType.previousVerse,
       QuestionType.whichSurah,
       QuestionType.completeVerse,
+      QuestionType.pageStart,
+      QuestionType.pageEnd,
     },
     this.reminderOn = false,
     this.reminderHour = 20,

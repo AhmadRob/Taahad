@@ -18,6 +18,37 @@ class QuranSource {
 
   static String verseEndSymbol(int ayah) => q.getVerseEndSymbol(ayah);
 
+  static const int pageCount = 604;
+
+  static int juzOf(int surah, int ayah) => q.getJuzNumber(surah, ayah);
+
+  /// Madinah Mushaf page of a verse.
+  static int page(int surah, int ayah) => q.getPageNumber(surah, ayah);
+
+  /// Streamed recitation of one verse (Mishary Alafasy).
+  static String audioUrl(int surah, int ayah) =>
+      q.getAudioURLByVerse(surah, ayah);
+
+  static List<List<int>>? _pages;
+
+  /// Verses on each page, in order: index 0 = page 1. Each entry is [surah, ayah].
+  static List<List<int>> versesOnPage(int page) {
+    _pages ??= _buildPages();
+    return _pages![page - 1];
+  }
+
+  static List<List<int>> _buildPages() {
+    final pages = List.generate(pageCount, (_) => <List<int>>[]);
+    for (var s = 1; s <= surahCount; s++) {
+      final count = verseCount(s);
+      for (var a = 1; a <= count; a++) {
+        final p = page(s, a).clamp(1, pageCount).toInt();
+        pages[p - 1].add([s, a]);
+      }
+    }
+    return pages;
+  }
+
   /// surah -> [firstAyah, lastAyah] for one juz.
   static Map<int, List<int>> juzRanges(int juz) =>
       q.getSurahAndVersesFromJuz(juz);

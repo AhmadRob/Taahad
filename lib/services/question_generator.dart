@@ -3,6 +3,7 @@ import 'dart:math';
 import '../data/quran_source.dart';
 import '../models/question.dart';
 import '../models/verse_ref.dart';
+import 'similar_verses.dart';
 
 /// Builds quiz questions for a verse.
 class QuestionGenerator {
@@ -28,6 +29,10 @@ class QuestionGenerator {
         QuestionType.previousVerse => _neighbour(verse, -1),
         QuestionType.whichSurah => _whichSurah(verse, portionSurahs),
         QuestionType.completeVerse => _complete(verse),
+        QuestionType.pageStart => _pageEdge(verse, start: true),
+        QuestionType.pageEnd => _pageEdge(verse, start: false),
+        QuestionType.similarComplete => _similarComplete(verse),
+        QuestionType.similarSurah => _similarSurah(verse, portionSurahs),
       };
       if (q != null) return q;
     }
@@ -102,6 +107,7 @@ class QuestionGenerator {
       correct: '${v.surah}',
       distractors: picked.map((s) => '$s').toList(),
       answerRef: v,
+      optionsAreSurahs: true,
     );
   }
 
@@ -136,6 +142,126 @@ class QuestionGenerator {
       correct: correct,
       distractors: distractors,
       answerRef: v,
+    );
+  }
+
+  // ---- page start / page end -------------------------------------------
+
+  static const int _snippetWords = 9;
+
+  Question? _pageEdge(VerseRef v, {required bool start}) {
+    final page = QuranSource.page(v.surah, v.ayah);
+    final verses = QuranSource.versesOnPage(page);
+    if (verses.isEmpty) return null;
+    final edge = start ? verses.first : verses.last;
+    if (edge[0] != v.surah || edge[1] != v.ayah) return null;
+
+    String snippetOf(int p) {
+      final vs = QuranSource.versesOnPage(p);
+      final e = start ? vs.first : vs.last;
+      final w = _words(QuranSource.verse(e[0], e[1]));
+      if (w.length <= _snippetWords) return w.join(' ');
+      return start
+          ? '${w.take(_snippetWords).join(' ')} …'
+          : '… ${w.skip(w.length - _snippetWords).join(' ')}';
+    }
+
+    final correct = snippetOf(page);
+    final candidates = [
+      for (final d in [1, -1, 2, -2, 3])
+        if (page + d >= 1 && page + d <= QuranSource.pageCount)
+          snippetOf(page + d)
+    ];
+    final distractors = _pickDistinct(candidates,
+        exclude: {correct},
+        fallback: () =>
+            snippetOf(_rng.nextInt(QuranSource.pageCount) + 1));
+
+    return _assemble(
+      type: start ? QuestionType.pageStart : QuestionType.pageEnd,
+      anchor: v,
+      prompt: '',
+      correct: correct,
+      distractors: distractors,
+      answerRef: v,
+      page: page,
+    );
+  }
+
+  // ---- similar verses (mutashabihat) -------------------------------------
+
+  /// Shows the shared opening of two look-alike verses; you pick the
+  /// ending that belongs to this one. The other verse's ending is a choice.
+  Question? _similarComplete(VerseRef v) {
+    final partners = SimilarVerses.partnersOf(v);
+    if (partners.isEmpty) return null;
+    final (orig, norm) = SimilarVerses.words(QuranSource.verse(v.surah, v.ayah));
+
+    for (final pair in partners) {
+      final o = pair.other(v);
+      final (oOrig, oNorm) =
+          SimilarVerses.words(QuranSource.verse(o.surah, o.ayah));
+      var k = 0;
+      while (k < norm.length && k < oNorm.length && norm[k] == oNorm[k]) {
+        k++;
+      }
+      if (k < 2 || k >= norm.length || k >= oNorm.length) continue;
+      final correct = orig.sublist(k).join(' ');
+      final lookAlikeTail = oOrig.sublist(k).join(' ');
+      if (correct == lookAlikeTail) continue;
+
+      final others = <String>[lookAlikeTail];
+      for (final p2 in partners) {
+        final o2 = p2.other(v);
+        if (o2 == o) continue;
+        final (w2, _) = SimilarVerses.words(QuranSource.verse(o2.surah, o2.ayah));
+        if (w2.length > k) others.add(w2.sublist(k).join(' '));
+      }
+      final distractors = _pickDistinct(others,
+          exclude: {correct}, fallback: () => _tailOf(_randomVerseText()));
+      return _assemble(
+        type: QuestionType.similarComplete,
+        anchor: v,
+        prompt: '${orig.take(k).join(' ')} …',
+        correct: correct,
+        distractors: distractors,
+        answerRef: v,
+        lookAlike: o,
+      );
+    }
+    return null;
+  }
+
+  /// Shows a verse that has a look-alike in another surah; pick its surah.
+  Question? _similarSurah(VerseRef v, Iterable<int> portionSurahs) {
+    final partners = SimilarVerses.partnersOf(v)
+        .where((p) => p.other(v).surah != v.surah)
+        .toList();
+    if (partners.isEmpty) return null;
+    final text = QuranSource.verse(v.surah, v.ayah);
+    final blocked = {...QuranSource.surahsContaining(text), v.surah};
+    final picked = <int>[];
+    for (final p in partners) {
+      final s = p.other(v).surah;
+      if (!blocked.contains(s) && !picked.contains(s)) picked.add(s);
+    }
+    for (final s in [...portionSurahs.toList()..shuffle(_rng)]) {
+      if (picked.length >= optionCount - 1) break;
+      if (!blocked.contains(s) && !picked.contains(s)) picked.add(s);
+    }
+    while (picked.length < optionCount - 1) {
+      final s = _rng.nextInt(QuranSource.surahCount) + 1;
+      if (!blocked.contains(s) && !picked.contains(s)) picked.add(s);
+    }
+    return _assemble(
+      type: QuestionType.similarSurah,
+      anchor: v,
+      prompt: text + QuranSource.verseEndSymbol(v.ayah),
+      correct: '${v.surah}',
+      distractors: picked.take(optionCount - 1).map((s) => '$s').toList(),
+      answerRef: v,
+      optionsAreSurahs: true,
+      lookAlike: partners.first.other(v),
     );
   }
 
@@ -187,6 +313,9 @@ class QuestionGenerator {
     required String correct,
     required List<String> distractors,
     required VerseRef answerRef,
+    bool optionsAreSurahs = false,
+    int? page,
+    VerseRef? lookAlike,
   }) {
     final options = [correct, ...distractors]..shuffle(_rng);
     return Question(
@@ -196,6 +325,9 @@ class QuestionGenerator {
       options: options,
       correctIndex: options.indexOf(correct),
       answerRef: answerRef,
+      optionsAreSurahs: optionsAreSurahs,
+      page: page,
+      lookAlike: lookAlike,
     );
   }
 }

@@ -112,7 +112,7 @@ class SettingsPage extends StatelessWidget {
               Text(t.questionTypes,
                   style: theme.textTheme.titleSmall
                       ?.copyWith(fontWeight: FontWeight.w600)),
-              for (final type in QuestionType.values)
+              for (final type in QuestionType.daily)
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
                   title: Text(t.questionTitle(type)),

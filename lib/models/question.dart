@@ -1,6 +1,26 @@
 import 'verse_ref.dart';
 
-enum QuestionType { nextVerse, previousVerse, whichSurah, completeVerse }
+enum QuestionType {
+  nextVerse,
+  previousVerse,
+  whichSurah,
+  completeVerse,
+  pageStart,
+  pageEnd,
+  // Similar-verses trainer only:
+  similarComplete,
+  similarSurah;
+
+  /// Types the user can switch on in Settings for daily sessions.
+  static const daily = [
+    nextVerse,
+    previousVerse,
+    whichSurah,
+    completeVerse,
+    pageStart,
+    pageEnd,
+  ];
+}
 
 class Question {
   final QuestionType type;
@@ -19,6 +39,15 @@ class Question {
   /// Where the correct answer comes from (shown after answering).
   final VerseRef answerRef;
 
+  /// Options are surah numbers; the UI shows names.
+  final bool optionsAreSurahs;
+
+  /// For page questions: the Mushaf page asked about.
+  final int? page;
+
+  /// For similar-verses questions: the look-alike verse.
+  final VerseRef? lookAlike;
+
   const Question({
     required this.type,
     required this.anchor,
@@ -26,9 +55,11 @@ class Question {
     required this.options,
     required this.correctIndex,
     required this.answerRef,
+    this.optionsAreSurahs = false,
+    this.page,
+    this.lookAlike,
   });
 
-  bool get optionsAreSurahs => type == QuestionType.whichSurah;
   String get correctOption => options[correctIndex];
 }
 

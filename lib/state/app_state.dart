@@ -6,14 +6,16 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/day.dart';
 import '../core/strings.dart';
+import '../data/quran_source.dart';
 import '../models/card_state.dart';
 import '../models/portion.dart';
 import '../models/question.dart';
 import '../models/settings.dart';
 import '../models/verse_ref.dart';
-import '../services/leitner.dart';
+import '../services/fsrs.dart';
 import '../services/question_generator.dart';
 import '../services/reminder_service.dart';
+import '../services/similar_verses.dart';
 
 /// Answers on one day.
 class DayStat {
@@ -160,7 +162,7 @@ class AppState extends ChangeNotifier {
     final today = todayNumber();
     return _portionVerses.where((v) {
       final c = cards[v.key];
-      return c != null && Leitner.isDue(c, today);
+      return c != null && Fsrs.isDue(c, today);
     }).length;
   }
 
@@ -181,16 +183,16 @@ class AppState extends ChangeNotifier {
       final c = cards[v.key];
       if (c == null) {
         fresh.add(v);
-      } else if (Leitner.isDue(c, today)) {
+      } else if (Fsrs.isDue(c, today)) {
         due.add(v);
       } else {
         ahead.add(v);
       }
     }
-    due.sort((a, b) {
-      final ca = cards[a.key]!, cb = cards[b.key]!;
-      return ca.dueDay != cb.dueDay ? ca.dueDay - cb.dueDay : ca.box - cb.box;
-    });
+    // Weakest memory first.
+    due.sort((a, b) => cards[a.key]!
+        .retrievability(today)
+        .compareTo(cards[b.key]!.retrievability(today)));
     fresh.shuffle();
     ahead.sort((a, b) => cards[a.key]!.dueDay - cards[b.key]!.dueDay);
 
@@ -209,9 +211,48 @@ class AppState extends ChangeNotifier {
     return questions;
   }
 
+  /// A session from look-alike pairs: one question per pair, on the verse
+  /// that is in the portion.
+  List<Question> buildSimilarSession(List<SimilarPair> pairs) {
+    final inPortion = _portionVerses.toSet();
+    final surahs = portionSurahs;
+    final used = <VerseRef>{};
+    final questions = <Question>[];
+    for (final p in pairs) {
+      if (questions.length >= settings.sessionLength) break;
+      for (final v in [p.a, p.b]) {
+        if (!inPortion.contains(v) || used.contains(v)) continue;
+        final q = _generator.build(
+            v, {QuestionType.similarComplete, QuestionType.similarSurah},
+            portionSurahs: surahs);
+        if (q != null) {
+          questions.add(q);
+          used.add(v);
+          break;
+        }
+      }
+    }
+    return questions..shuffle();
+  }
+
+  /// Look-alike pairs touching the portion, both-in-portion first.
+  List<SimilarPair> similarInPortion() {
+    final inPortion = _portionVerses.toSet();
+    final list = SimilarVerses.pairs
+        .where((p) => inPortion.contains(p.a) || inPortion.contains(p.b))
+        .toList();
+    int rank(SimilarPair p) =>
+        (inPortion.contains(p.a) ? 1 : 0) + (inPortion.contains(p.b) ? 1 : 0);
+    list.sort((x, y) {
+      final r = rank(y) - rank(x);
+      return r != 0 ? r : y.score.compareTo(x.score);
+    });
+    return list;
+  }
+
   Future<void> recordAnswer(Question q, bool correct) async {
     final today = todayNumber();
-    cards[q.anchor.key] = Leitner.review(cards[q.anchor.key], correct, today);
+    cards[q.anchor.key] = Fsrs.review(cards[q.anchor.key], correct, today);
     final d = history[today] ?? const DayStat(0, 0);
     history[today] = DayStat(d.answered + 1, d.correct + (correct ? 1 : 0));
     notifyListeners();
@@ -290,6 +331,36 @@ class AppState extends ChangeNotifier {
     return weak.take(limit).toList();
   }
 
+  // ---- memory (FSRS) ---------------------------------------------------------
+
+  /// Recall chance today for a verse, or null if never practised.
+  double? recallOf(VerseRef v) => cards[v.key]?.retrievability(todayNumber());
+
+  /// Average recall chance today over the practised verses in [verses].
+  double? retentionOf(Iterable<VerseRef> verses) {
+    final today = todayNumber();
+    var sum = 0.0, n = 0;
+    for (final v in verses) {
+      final c = cards[v.key];
+      if (c == null) continue;
+      sum += c.retrievability(today);
+      n++;
+    }
+    return n == 0 ? null : sum / n;
+  }
+
+  double? get retention => retentionOf(_portionVerses);
+
+  /// Portion verses grouped by Mushaf page, in page order.
+  Map<int, List<VerseRef>> get portionByPage {
+    final map = <int, List<VerseRef>>{};
+    for (final v in _portionVerses) {
+      map.putIfAbsent(QuranSource.page(v.surah, v.ayah), () => []).add(v);
+    }
+    return Map.fromEntries(
+        map.entries.toList()..sort((a, b) => a.key - b.key));
+  }
+
   /// Sample data for the web demo mode (screenshots). Not saved.
   Future<void> seedDemo({required String lang, required bool dark}) async {
     final rng = Random(42);
@@ -304,12 +375,19 @@ class AppState extends ChangeNotifier {
       final r = rng.nextDouble();
       if (r < 0.4) continue; // not practised yet
       final wrong = r < 0.47 ? 1 + rng.nextInt(2) : 0;
+      // Later surahs of juz 30 were learned longer ago in this sample.
+      final age = rng.nextInt(9);
+      final stability = wrong > 0
+          ? 0.6 + rng.nextDouble() * 2
+          : (v.surah >= 100 ? 25 : 3) + rng.nextDouble() * 30;
       cards[v.key] = CardState(
-        box: wrong > 0 ? 1 : 1 + rng.nextInt(5),
-        dueDay: r < 0.55 ? today : today + 1 + rng.nextInt(12),
+        stability: stability,
+        difficulty: 3 + rng.nextDouble() * 5,
+        dueDay: today - age + Fsrs.intervalDays(stability),
         correct: 1 + rng.nextInt(4),
         wrong: wrong,
-        lastDay: today - rng.nextInt(7),
+        lastDay: today - age,
+        lastCorrect: wrong == 0,
       );
     }
     history = {

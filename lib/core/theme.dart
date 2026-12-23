@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 /// Minimal teal theme, built on the original app's colours.
 class AppColors {
@@ -9,10 +8,14 @@ class AppColors {
   static const tealLight = Color(0xFF4DB6AC); // teal.shade300 (dark mode)
   static const correct = Color(0xFF2E7D5B);
   static const wrong = Color(0xFFC0473D);
+  static const fading = Color(0xFFD99A2B);
 }
 
 class AppTheme {
   AppTheme._();
+
+  static const uiFont = 'IBMPlexSansArabic';
+  static const quranFont = 'AmiriQuran';
 
   static ThemeData light() => _build(Brightness.light);
   static ThemeData dark() => _build(Brightness.dark);
@@ -32,11 +35,12 @@ class AppTheme {
       outlineVariant:
           isDark ? const Color(0xFF26322F) : const Color(0xFFE3EAE8),
     );
-    final base = ThemeData(useMaterial3: true, colorScheme: scheme);
+    final base = ThemeData(
+        useMaterial3: true, colorScheme: scheme, fontFamily: AppTheme.uiFont);
     return base.copyWith(
       scaffoldBackgroundColor:
           isDark ? const Color(0xFF0E1413) : const Color(0xFFF4F7F6),
-      textTheme: GoogleFonts.ibmPlexSansArabicTextTheme(base.textTheme)
+      textTheme: base.textTheme
           .apply(bodyColor: scheme.onSurface, displayColor: scheme.onSurface),
       appBarTheme: AppBarTheme(
         backgroundColor: Colors.transparent,
@@ -44,7 +48,7 @@ class AppTheme {
         elevation: 0,
         centerTitle: false,
         foregroundColor: scheme.onSurface,
-        titleTextStyle: GoogleFonts.ibmPlexSansArabic(
+        titleTextStyle: const TextStyle(fontFamily: AppTheme.uiFont).copyWith(
             fontSize: 20, fontWeight: FontWeight.w700, color: scheme.onSurface),
       ),
       navigationBarTheme: NavigationBarThemeData(
@@ -60,7 +64,7 @@ class AppTheme {
           minimumSize: const Size.fromHeight(54),
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          textStyle: GoogleFonts.ibmPlexSansArabic(
+          textStyle: const TextStyle(fontFamily: AppTheme.uiFont).copyWith(
               fontSize: 16, fontWeight: FontWeight.w600),
         ),
       ),
@@ -70,7 +74,7 @@ class AppTheme {
           side: BorderSide(color: scheme.outlineVariant),
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          textStyle: GoogleFonts.ibmPlexSansArabic(
+          textStyle: const TextStyle(fontFamily: AppTheme.uiFont).copyWith(
               fontSize: 16, fontWeight: FontWeight.w600),
         ),
       ),
@@ -80,9 +84,10 @@ class AppTheme {
   /// Style for Quran text.
   static TextStyle quran(BuildContext context,
           {double size = 22, Color? color, double scale = 1}) =>
-      GoogleFonts.amiri(
+      TextStyle(
+        fontFamily: quranFont,
         fontSize: size * scale,
-        height: 2.0,
+        height: 2.1,
         color: color ?? Theme.of(context).colorScheme.onSurface,
       );
 }

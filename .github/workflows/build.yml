@@ -2,7 +2,7 @@ name: Build and preview
 
 on:
   push:
-    branches: [master]
+    branches: [master, next]
   workflow_dispatch:
 
 permissions:
@@ -28,21 +28,31 @@ jobs:
       - name: Test
         run: flutter test
         continue-on-error: true
+      - name: Where to publish
+        id: dest
+        run: |
+          if [ "${{ github.ref_name }}" = "master" ]; then
+            echo "dir=" >> "$GITHUB_OUTPUT"; echo "href=/Taahad/" >> "$GITHUB_OUTPUT"
+          else
+            echo "dir=${{ github.ref_name }}" >> "$GITHUB_OUTPUT"; echo "href=/Taahad/${{ github.ref_name }}/" >> "$GITHUB_OUTPUT"
+          fi
       - name: Build web
-        run: flutter build web --release --base-href /Taahad/
+        run: flutter build web --release --base-href ${{ steps.dest.outputs.href }}
       - name: Screenshots (demo mode)
         continue-on-error: true
         run: |
-          mkdir -p site && cp -r build/web site/Taahad
+          mkdir -p "site${{ steps.dest.outputs.href }}" && cp -r build/web/. "site${{ steps.dest.outputs.href }}"
           python3 -m http.server 8080 --directory site >/dev/null 2>&1 &
           python3 -m pip install --quiet --break-system-packages playwright
           python3 -m playwright install --with-deps chromium >/dev/null
-          python3 tool/screenshots.py http://localhost:8080/Taahad/ build/web/screenshots
+          python3 tool/screenshots.py http://localhost:8080${{ steps.dest.outputs.href }} build/web/screenshots
       - name: Publish to gh-pages branch
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: build/web
+          destination_dir: ${{ steps.dest.outputs.dir }}
+          keep_files: true
 
   android:
     runs-on: ubuntu-latest

@@ -6,6 +6,7 @@ import '../state/app_state.dart';
 import '../widgets/common.dart';
 import 'portion_page.dart';
 import 'quiz_page.dart';
+import 'similar_page.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -31,7 +32,7 @@ class HomePage extends StatelessWidget {
     final due = state.dueCount;
     final fresh = state.newCount;
     final weak = state.weakVerses();
-    final acc = state.accuracy;
+    final retention = state.retention;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
@@ -96,9 +97,9 @@ class HomePage extends StatelessWidget {
             const SizedBox(width: 10),
             Expanded(
                 child: StatTile(
-                    icon: Icons.track_changes_rounded,
-                    value: acc == null ? '—' : t.percent(acc),
-                    label: t.accuracy)),
+                    icon: Icons.psychology_outlined,
+                    value: retention == null ? '—' : t.percent(retention),
+                    label: t.retentionLabel)),
             const SizedBox(width: 10),
             Expanded(
                 child: StatTile(
@@ -136,6 +137,32 @@ class HomePage extends StatelessWidget {
             ),
           ),
         ],
+
+        const SizedBox(height: 14),
+        Panel(
+          onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const SimilarPage())),
+          child: Row(
+            children: [
+              Icon(Icons.compare_arrows_rounded, color: scheme.primary),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(t.similarTitle,
+                        style: theme.textTheme.titleSmall
+                            ?.copyWith(fontWeight: FontWeight.w600)),
+                    Text(t.similarHome,
+                        style: theme.textTheme.bodySmall
+                            ?.copyWith(color: scheme.onSurfaceVariant)),
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_right_rounded, color: scheme.onSurfaceVariant),
+            ],
+          ),
+        ),
 
         SectionLabel(t.yourPortion),
         Panel(

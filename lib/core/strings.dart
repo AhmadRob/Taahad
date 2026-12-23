@@ -47,9 +47,14 @@ class Strings {
   String surahName(int s) =>
       isAr ? QuranSource.surahNameArabic(s) : QuranSource.surahNameLatin(s);
 
-  String verseRef(VerseRef v) => isAr
-      ? '${surahName(v.surah)} · الآية ${number(v.ayah)}'
-      : '${surahName(v.surah)} · ${v.ayah}';
+  String verseRef(VerseRef v) {
+    final p = QuranSource.page(v.surah, v.ayah);
+    return isAr
+        ? '${surahName(v.surah)} · الآية ${number(v.ayah)} · ص ${number(p)}'
+        : '${surahName(v.surah)} · ${v.ayah} · p. $p';
+  }
+
+  String pageLabel(int p) => isAr ? 'الصفحة ${number(p)}' : 'Page $p';
 
   String juzName(int j) => isAr ? 'الجزء ${number(j)}' : 'Juz ${number(j)}';
 
@@ -165,7 +170,21 @@ class Strings {
         QuestionType.whichSurah =>
           _p('من أي سورة هذه الآية؟', 'Which surah is this from?'),
         QuestionType.completeVerse => _p('أكمل الآية', 'Complete the verse'),
+        QuestionType.pageStart =>
+          _p('بمَ تبدأ هذه الصفحة؟', 'How does this page begin?'),
+        QuestionType.pageEnd =>
+          _p('بمَ تنتهي هذه الصفحة؟', 'How does this page end?'),
+        QuestionType.similarComplete =>
+          _p('أكمل الآية، واحذر المتشابه', 'Complete it — watch the look-alike'),
+        QuestionType.similarSurah =>
+          _p('لهذه الآية شبيهة، فمن أي سورة هي؟',
+              'This verse has a look-alike. Which surah is it?'),
       };
+  String get listen => _p('استمع', 'Listen');
+  String get stopAudio => _p('إيقاف', 'Stop');
+  String lookAlikeLine(VerseRef v) => isAr
+      ? 'الشبيهة: ${verseRef(v)}'
+      : 'Look-alike: ${verseRef(v)}';
   String get wellDone => _p('أحسنت', 'Well done');
   String get notQuite => _p('الإجابة الصحيحة مظلّلة', 'The right answer is marked');
   String get seeResults => _p('عرض النتيجة', 'See results');
@@ -207,6 +226,48 @@ class Strings {
   String seenOf(int seen, int n) => isAr
       ? 'روجعت ${number(seen)} من ${_verses(n)}'
       : '$seen of ${_verses(n)} practised';
+
+  // ---- memory map -------------------------------------------------------------
+
+  String get navMap => _p('الخريطة', 'Map');
+  String get memoryMap => _p('خريطة الحفظ', 'Memory map');
+  String get memoryMapHint => _p(
+      'كل مربع صفحة من المصحف. اللون يبيّن قوة حفظك لها اليوم، ويبهت إذا طالت المدة دون مراجعة.',
+      'Each square is a Mushaf page. Its colour shows how well you remember it today, and fades as time passes without revision.');
+  String get retentionLabel => _p('الثبات المتوقّع', 'Estimated retention');
+  String get retentionHint => _p(
+      'احتمال أن تتذكر آيات محفوظك اليوم، محسوبًا من تاريخ إجاباتك.',
+      'The chance you recall your portion today, estimated from your answer history.');
+  String get legendStrong => _p('قوي', 'Strong');
+  String get legendFading => _p('يبهت', 'Fading');
+  String get legendWeak => _p('ضعيف', 'Weak');
+  String get legendNew => _p('لم يُراجع', 'Not practised');
+  String get revisePage => _p('راجع هذه الصفحة', 'Revise this page');
+  String get reviseJuz => _p('راجع هذا الجزء', 'Revise this juz');
+  String pagesCount(int n) => isAr
+      ? _ar(n, 'صفحة واحدة', 'صفحتان', 'صفحات', 'صفحة')
+      : _en(n, 'page', 'pages');
+  String get weakestFirst => _p('الأضعف أولًا', 'Weakest first');
+
+  // ---- similar verses -----------------------------------------------------------
+
+  String get similarVerses => _p('المتشابهات', 'Similar verses');
+  String get similarTitle => _p('مدرّب المتشابهات', 'Look-alike trainer');
+  String get similarHint => _p(
+      'آيات في محفوظك تشبه آيات أخرى. الكلمات المختلفة مظلّلة.',
+      'Verses in your portion that look like other verses. The words that differ are highlighted.');
+  String similarCount(int n) => isAr
+      ? (n == 0
+          ? 'لا متشابهات في محفوظك'
+          : _ar(n, 'زوج واحد', 'زوجان', 'أزواج', 'زوجًا'))
+      : (n == 0 ? 'No look-alikes in your portion' : _en(n, 'pair', 'pairs'));
+  String get findingSimilar =>
+      _p('جارٍ البحث عن المتشابهات…', 'Finding look-alike verses…');
+  String get drillSimilar => _p('تدرّب عليها', 'Drill them');
+  String get similarHome =>
+      _p('آيات تتشابه وقد تخلط بينها', 'Verses that look alike and get mixed up');
+  String get inYourPortion => _p('في محفوظك', 'In your portion');
+  String get outsidePortion => _p('خارج محفوظك', 'Outside your portion');
 
   // ---- settings ---------------------------------------------------------------
 

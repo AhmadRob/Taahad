@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../state/app_state.dart';
 import 'home_page.dart';
+import 'map_page.dart';
 import 'progress_page.dart';
 import 'settings_page.dart';
 
@@ -24,7 +25,12 @@ class _ShellPageState extends State<ShellPage> {
       body: SafeArea(
         child: IndexedStack(
           index: _index,
-          children: const [HomePage(), ProgressPage(), SettingsPage()],
+          children: const [
+            HomePage(),
+            MapPage(),
+            ProgressPage(),
+            SettingsPage()
+          ],
         ),
       ),
       bottomNavigationBar: NavigationBar(
@@ -35,6 +41,10 @@ class _ShellPageState extends State<ShellPage> {
               icon: const Icon(Icons.home_outlined),
               selectedIcon: const Icon(Icons.home_rounded),
               label: t.navHome),
+          NavigationDestination(
+              icon: const Icon(Icons.grid_view_outlined),
+              selectedIcon: const Icon(Icons.grid_view_rounded),
+              label: t.navMap),
           NavigationDestination(
               icon: const Icon(Icons.insights_outlined),
               selectedIcon: const Icon(Icons.insights_rounded),

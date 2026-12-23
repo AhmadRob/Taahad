@@ -3,12 +3,15 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import 'data/quran_source.dart';
 import 'models/question.dart';
 import 'models/verse_ref.dart';
 import 'pages/onboarding_page.dart';
 import 'pages/quiz_page.dart';
 import 'pages/results_page.dart';
 import 'pages/shell_page.dart';
+import 'pages/similar_page.dart';
+import 'services/similar_verses.dart';
 import 'services/question_generator.dart';
 import 'state/app_state.dart';
 
@@ -37,15 +40,45 @@ class Demo {
         return const OnboardingPage();
       case 'portion':
         return const OnboardingPage(startStep: 1);
-      case 'progress':
+      case 'map':
         return const ShellPage(initialIndex: 1);
-      case 'settings':
+      case 'progress':
         return const ShellPage(initialIndex: 2);
+      case 'settings':
+        return const ShellPage(initialIndex: 3);
+      case 'similar':
+        await SimilarVerses.load();
+        return const SimilarPage();
       case 'quiz':
         final type = QuestionType.values.firstWhere(
             (t) => t.name == p['type'],
             orElse: () => QuestionType.nextVerse);
-        final q = gen.build(const VerseRef(67, 2), {type})!;
+        if (type == QuestionType.similarComplete ||
+            type == QuestionType.similarSurah) {
+          await SimilarVerses.load();
+        }
+        // A verse that fits each question type, inside the demo portion.
+        final mulkPage = QuranSource.versesOnPage(QuranSource.page(67, 1));
+        final inPortion = state.portionVerses.toSet();
+        final similar = state.similarInPortion();
+        final verse = switch (type) {
+          QuestionType.pageStart => VerseRef(mulkPage.first[0], mulkPage.first[1]),
+          QuestionType.pageEnd => VerseRef(mulkPage.last[0], mulkPage.last[1]),
+          QuestionType.similarComplete || QuestionType.similarSurah =>
+            similar.isEmpty
+                ? const VerseRef(67, 2)
+                : (inPortion.contains(similar.first.a)
+                    ? similar.first.a
+                    : similar.first.b),
+          _ => const VerseRef(67, 2),
+        };
+        Question? q = gen.build(verse, {type});
+        for (final pair in similar) {
+          if (q != null) break;
+          final v = inPortion.contains(pair.a) ? pair.a : pair.b;
+          q = gen.build(v, {type});
+        }
+        q ??= gen.build(const VerseRef(67, 2), {QuestionType.nextVerse})!;
         final pick = p['pick'];
         return QuizPage(
           questions: [q, q, q, q, q, q, q, q, q, q],

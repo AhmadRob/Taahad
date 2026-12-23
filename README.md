@@ -4,19 +4,19 @@ Taahad helps you revise the parts of the Quran you have memorized, a few minutes
 
 You choose your portion (by surah or by juz). The app then asks short questions from that portion only, and uses a simple spaced-repetition schedule: verses you get wrong come back sooner, verses you know well come back less often.
 
-## Features (v1.0)
+## Features (v1.1)
 
 - **Your portion** — pick memorized surahs and/or juz, with shortcuts for Juz Amma, Juz Tabarak and the whole Quran.
-- **Four question types**
-  - What comes next? (الآية التالية)
-  - What comes before? (الآية السابقة)
-  - Which surah is this from? (من أي سورة)
-  - Complete the verse (أكمل الآية)
-- **Daily revision** — due verses first, then new ones (Leitner boxes: 1, 3, 7, 14, 30 days).
-- **Progress** — day streak, accuracy, mastered verses, last 7 days, accuracy per surah, and a list of weak verses to review.
-- **Daily reminder** — a local notification at the time you choose (Android and iOS).
-- **Arabic and English interface**, right-to-left layout, light and dark mode, adjustable Quran font size.
-- Works offline after the first launch. No account; all data stays on the device.
+- **Six question types** — next verse, previous verse, which surah, complete the verse, how a Mushaf page begins, and how it ends.
+- **FSRS memory engine** — estimates the chance you still remember each verse today and schedules revision just before it fades. Weakest verses come first.
+- **Memory map** — your portion as Mushaf pages, coloured by memory strength, with estimated retention per juz. Tap a page to revise it.
+- **Look-alike trainer (mutashabihat)** — finds verses that read almost the same anywhere in the Quran, highlights the words that differ, and drills them.
+- **Recitation** — listen to the correct verse after each answer (Mishary Alafasy, streamed).
+- **Progress** — day streak, accuracy, mastered verses, last 7 days, per-surah stats, weak verses.
+- **Daily reminder**, **Arabic and English**, RTL, light and dark mode, adjustable Quran font size.
+- Fonts are bundled (Amiri Quran, IBM Plex Sans Arabic), so it works offline. No account; all data stays on the device.
+
+Live web version: https://ahmadrob.github.io/Taahad/ · demo with sample progress: https://ahmadrob.github.io/Taahad/?demo=1&lang=en · privacy policy: https://ahmadrob.github.io/Taahad/privacy.html
 
 ## Run it
 
@@ -45,6 +45,5 @@ test/core_test.dart         schedule, portion, generator and strings tests
 
 ## Before publishing
 
-- Change the Android `applicationId` / `namespace` (currently `com.example.quran_demo_app`) and the iOS bundle id.
-- Add a release signing config and an app icon.
-- Bundle the Amiri and IBM Plex Sans Arabic fonts as assets if the app must look right offline on first launch (google_fonts downloads them once).
+- Add a release signing config (upload key). App ID is `com.ahmadrob.taahad`.
+- Store listing text: see `docs/store-listing.md`.

@@ -124,7 +124,7 @@ class _MistakeCard extends StatelessWidget {
               style: theme.textTheme.labelMedium
                   ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
           const SizedBox(height: 6),
-          Text(q.prompt,
+          Text(q.page != null ? t.pageLabel(q.page!) : q.prompt,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               textDirection: TextDirection.rtl,
