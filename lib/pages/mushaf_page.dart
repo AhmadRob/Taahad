@@ -135,8 +135,8 @@ class _PageTextState extends State<_PageText> {
   /// still reads like a Mushaf.
   Color? _tint(double? r, Palette p) {
     if (r == null) return null;
-    if (r >= 0.9) return p.accent.withAlpha(30);
-    if (r >= 0.8) return p.accent.withAlpha(16);
+    if (r >= 0.9) return p.accent.withAlpha(22);
+    if (r >= 0.8) return p.accent.withAlpha(12);
     return p.bad.withAlpha(42);
   }
 
