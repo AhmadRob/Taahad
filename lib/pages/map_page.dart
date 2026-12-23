@@ -8,13 +8,21 @@ import '../state/app_state.dart';
 import '../widgets/common.dart';
 import 'home_page.dart';
 
-/// Colour for a recall chance (null = never practised).
-Color strengthColor(double? r, ColorScheme scheme) {
-  if (r == null) return scheme.outlineVariant;
-  if (r >= 0.9) return scheme.primary;
-  if (r >= 0.8) return scheme.primary.withAlpha(140);
-  if (r >= 0.7) return AppColors.fading;
-  return AppColors.wrong;
+/// Colour for a recall chance (null = never practised). One hue for good
+/// memory; amber and red only when it needs attention.
+Color strengthColor(double? r, Palette p) {
+  if (r == null) return p.sunken;
+  if (r >= 0.9) return p.accent;
+  if (r >= 0.8) return Color.alphaBlend(p.accent.withAlpha(130), p.surface);
+  if (r >= 0.7) return p.warn;
+  return p.bad;
+}
+
+Color _onStrength(double? r, Palette p) {
+  if (r == null) return p.muted;
+  if (r >= 0.9) return p.onAccent;
+  if (r >= 0.8) return p.ink;
+  return Colors.white;
 }
 
 /// The whole portion as Mushaf pages, coloured by memory strength today.
@@ -25,12 +33,11 @@ class MapPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = context.watch<AppState>();
     final t = state.t;
+    final p = Palette.of(context);
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     final retention = state.retention;
     final byPage = state.portionByPage;
 
-    // Group pages by juz (juz of the page's first verse in the portion).
     final byJuz = <int, List<int>>{};
     byPage.forEach((page, verses) {
       final j = QuranSource.juzOf(verses.first.surah, verses.first.ayah);
@@ -38,51 +45,33 @@ class MapPage extends StatelessWidget {
     });
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+      padding: const EdgeInsets.fromLTRB(
+          Gap.page, 0, Gap.page, Gap.navClearance),
       children: [
-        Text(t.memoryMap,
-            style: theme.textTheme.headlineMedium
-                ?.copyWith(fontWeight: FontWeight.w700)),
-        const SizedBox(height: 4),
-        Text(t.memoryMapHint,
-            style: theme.textTheme.bodyMedium
-                ?.copyWith(color: scheme.onSurfaceVariant, height: 1.5)),
-        const SizedBox(height: 16),
+        PageHeader(title: t.memoryMap, subtitle: t.memoryMapHint),
         Panel(
+          padding: const EdgeInsets.all(Gap.xl),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Expanded(
-                    child: Text(t.retentionLabel,
-                        style: theme.textTheme.titleSmall
-                            ?.copyWith(fontWeight: FontWeight.w600)),
-                  ),
-                  Text(retention == null ? '—' : t.percent(retention),
-                      style: theme.textTheme.headlineMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: strengthColor(retention, scheme))),
-                ],
-              ),
-              const SizedBox(height: 10),
-              SlimBar(
-                  value: retention ?? 0,
-                  color: strengthColor(retention, scheme)),
-              const SizedBox(height: 10),
-              Text(t.retentionHint,
-                  style: theme.textTheme.bodySmall
-                      ?.copyWith(color: scheme.onSurfaceVariant)),
-              const SizedBox(height: 14),
+              Text(t.retentionLabel, style: theme.textTheme.labelMedium),
+              const SizedBox(height: Gap.xs),
+              Text(retention == null ? '—' : t.percent(retention),
+                  style: theme.textTheme.headlineMedium
+                      ?.copyWith(fontSize: 40, height: 1.1)),
+              const SizedBox(height: Gap.m),
+              SlimBar(value: retention ?? 0),
+              const SizedBox(height: Gap.m),
+              Text(t.retentionHint, style: theme.textTheme.bodySmall),
+              const SizedBox(height: Gap.l),
               Wrap(
-                spacing: 14,
-                runSpacing: 8,
+                spacing: Gap.l,
+                runSpacing: Gap.s,
                 children: [
-                  _Legend(color: strengthColor(0.95, scheme), label: t.legendStrong),
-                  _Legend(color: strengthColor(0.75, scheme), label: t.legendFading),
-                  _Legend(color: strengthColor(0.5, scheme), label: t.legendWeak),
-                  _Legend(color: strengthColor(null, scheme), label: t.legendNew),
+                  _Legend(color: strengthColor(0.95, p), label: t.legendStrong),
+                  _Legend(color: strengthColor(0.75, p), label: t.legendFading),
+                  _Legend(color: strengthColor(0.5, p), label: t.legendWeak),
+                  _Legend(color: strengthColor(null, p), label: t.legendNew),
                 ],
               ),
             ],
@@ -91,8 +80,8 @@ class MapPage extends StatelessWidget {
         for (final e in byJuz.entries) ...[
           _JuzHeader(juz: e.key, pages: e.value, byPage: byPage),
           Wrap(
-            spacing: 8,
-            runSpacing: 8,
+            spacing: Gap.s,
+            runSpacing: Gap.s,
             children: [
               for (final page in e.value)
                 _PageTile(page: page, verses: byPage[page]!),
@@ -115,30 +104,30 @@ class _JuzHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = context.watch<AppState>();
     final t = state.t;
+    final p = Palette.of(context);
     final theme = Theme.of(context);
-    final verses = [for (final p in pages) ...byPage[p]!];
+    final verses = [for (final pg in pages) ...byPage[pg]!];
     final r = state.retentionOf(verses);
     return Padding(
-      padding: const EdgeInsetsDirectional.only(top: 22, bottom: 10, start: 2),
+      padding: const EdgeInsets.only(top: Gap.xxl, bottom: Gap.m),
       child: Row(
         children: [
           Expanded(
-            child: Text('${t.juzName(juz)} · ${t.pagesCount(pages.length)}',
-                style: theme.textTheme.titleSmall
-                    ?.copyWith(fontWeight: FontWeight.w700)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(t.juzName(juz), style: theme.textTheme.titleMedium),
+                Text(
+                    '${t.pagesCount(pages.length)}${r == null ? '' : ' · ${t.percent(r)}'}',
+                    style: theme.textTheme.bodySmall),
+              ],
+            ),
           ),
-          if (r != null)
-            Text(t.percent(r),
-                style: theme.textTheme.labelLarge?.copyWith(
-                    color: strengthColor(r, theme.colorScheme),
-                    fontWeight: FontWeight.w700)),
-          const SizedBox(width: 4),
-          IconButton(
-            tooltip: t.reviseJuz,
-            visualDensity: VisualDensity.compact,
-            icon: Icon(Icons.play_circle_outline_rounded,
-                color: theme.colorScheme.primary),
+          TextButton.icon(
             onPressed: () => HomePage.startSession(context, only: verses),
+            icon: const Icon(Icons.play_arrow_rounded, size: 20),
+            label: Text(t.revise),
+            style: TextButton.styleFrom(foregroundColor: p.accent),
           ),
         ],
       ),
@@ -154,23 +143,23 @@ class _PageTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = context.watch<AppState>();
-    final scheme = Theme.of(context).colorScheme;
+    final p = Palette.of(context);
     final r = state.retentionOf(verses);
-    final color = strengthColor(r, scheme);
-    final onColor = r == null ? scheme.onSurfaceVariant : Colors.white;
     return Material(
-      color: color,
+      color: strengthColor(r, p),
       borderRadius: BorderRadius.circular(10),
       child: InkWell(
         borderRadius: BorderRadius.circular(10),
         onTap: () => _showPage(context, page, verses),
         child: SizedBox(
           width: 44,
-          height: 54,
+          height: 52,
           child: Center(
             child: Text(state.t.number(page),
-                style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                    color: onColor, fontWeight: FontWeight.w600)),
+                style: Theme.of(context)
+                    .textTheme
+                    .labelMedium
+                    ?.copyWith(color: _onStrength(r, p))),
           ),
         ),
       ),
@@ -186,17 +175,17 @@ void _showPage(BuildContext context, int page, List<VerseRef> verses) {
     isScrollControlled: true,
     showDragHandle: true,
     builder: (ctx) {
+      final p = Palette.of(ctx);
       final theme = Theme.of(ctx);
-      final scheme = theme.colorScheme;
       final r = state.retentionOf(verses);
       final surahs = {for (final v in verses) v.surah}.toList();
       return DraggableScrollableSheet(
         expand: false,
-        initialChildSize: 0.6,
+        initialChildSize: 0.62,
         maxChildSize: 0.92,
         builder: (ctx, controller) => ListView(
           controller: controller,
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+          padding: const EdgeInsets.fromLTRB(Gap.page, 0, Gap.page, Gap.xxl),
           children: [
             Row(
               children: [
@@ -204,22 +193,17 @@ void _showPage(BuildContext context, int page, List<VerseRef> verses) {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(t.pageLabel(page),
-                          style: theme.textTheme.titleLarge
-                              ?.copyWith(fontWeight: FontWeight.w700)),
+                      Text(t.pageLabel(page), style: theme.textTheme.titleLarge),
                       Text(surahs.map(t.surahName).join(' · '),
-                          style: theme.textTheme.bodyMedium
-                              ?.copyWith(color: scheme.onSurfaceVariant)),
+                          style: theme.textTheme.bodySmall),
                     ],
                   ),
                 ),
                 Text(r == null ? t.legendNew : t.percent(r),
-                    style: theme.textTheme.titleLarge?.copyWith(
-                        color: strengthColor(r, scheme),
-                        fontWeight: FontWeight.w700)),
+                    style: theme.textTheme.titleLarge),
               ],
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: Gap.l),
             FilledButton(
               onPressed: () {
                 Navigator.pop(ctx);
@@ -227,32 +211,34 @@ void _showPage(BuildContext context, int page, List<VerseRef> verses) {
               },
               child: Text(t.revisePage),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: Gap.l),
             for (final v in verses)
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6),
+                padding: const EdgeInsets.symmetric(vertical: Gap.xs),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Padding(
                       padding: const EdgeInsets.only(top: 14),
                       child: Container(
-                        width: 10,
-                        height: 10,
+                        width: 8,
+                        height: 8,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: strengthColor(state.recallOf(v), scheme),
+                          color: state.recallOf(v) == null
+                              ? p.line
+                              : strengthColor(state.recallOf(v), p),
                         ),
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: Gap.m),
                     Expanded(
                       child: Text(
                         QuranSource.verse(v.surah, v.ayah) +
                             QuranSource.verseEndSymbol(v.ayah),
                         textDirection: TextDirection.rtl,
                         style: AppTheme.quran(ctx,
-                            size: 19, scale: state.settings.quranFontScale),
+                            size: 20, scale: state.settings.quranFontScale),
                       ),
                     ),
                   ],
@@ -276,12 +262,12 @@ class _Legend extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
-          width: 12,
-          height: 12,
-          decoration: BoxDecoration(
-              color: color, borderRadius: BorderRadius.circular(4)),
+          width: 10,
+          height: 10,
+          decoration:
+              BoxDecoration(color: color, borderRadius: BorderRadius.circular(3)),
         ),
-        const SizedBox(width: 6),
+        const SizedBox(width: Gap.xs + 2),
         Text(label, style: Theme.of(context).textTheme.bodySmall),
       ],
     );

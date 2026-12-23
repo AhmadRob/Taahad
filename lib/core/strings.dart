@@ -1,4 +1,6 @@
+import '../data/hadiths.dart';
 import '../data/quran_source.dart';
+import 'theme.dart';
 import '../models/portion.dart';
 import '../models/question.dart';
 import '../models/verse_ref.dart';
@@ -301,4 +303,37 @@ class Strings {
       'ستُحذف نتائجك وجدول المراجعة. يبقى محفوظك والإعدادات كما هي.',
       'Your results and revision schedule will be deleted. Your portion and settings stay.');
   String get reset => _p('مسح', 'Reset');
+
+  // ---- v1.2: design, Friday, hadith ------------------------------------------
+
+  String get practice => _p('التدريب', 'Practice');
+  String get dueToday => _p('للمراجعة اليوم', 'due today');
+  String get revise => _p('راجع', 'Revise');
+  String get hadithOfDay => _p('حديث اليوم', 'Hadith of the day');
+  String hadithText(Hadith h) => isAr ? '«${h.ar}»' : '“${h.en}”';
+  String hadithSource(Hadith h) => isAr ? h.sourceAr : h.sourceEn;
+  String hadithLine(Hadith h) =>
+      isAr ? '«${h.ar}» — ${h.sourceAr}' : '“${h.en}” — ${h.sourceEn}';
+  String get fridayLabel => _p('يوم الجمعة', 'Friday');
+  String get fridayTitle => _p('يوم الجمعة: سورة الكهف', 'Friday: Surat al-Kahf');
+  String get readKahf => _p('اقرأ سورة الكهف', 'Read Surat al-Kahf');
+  String get kahfDone => _p('قرأتَ الكهف اليوم', 'Al-Kahf read today');
+  String get markRead => _p('تمّت القراءة', 'I have read it');
+  String get featureSimilar => _p('مدرّب للآيات المتشابهة', 'A trainer for look-alike verses');
+  String get styleLabel => _p('الطابع', 'Style');
+  String styleName(AppStyle s) => switch (s) {
+        AppStyle.teal => _p('أخضر', 'Teal'),
+        AppStyle.mushaf => _p('ورق المصحف', 'Mushaf'),
+        AppStyle.minimal => _p('أبيض', 'White'),
+      };
+  String get reminders => _p('التذكيرات', 'Reminders');
+  String get dailyReminderHint =>
+      _p('مع حديث صحيح عن القرآن', 'With an authentic hadith about the Quran');
+  String get fridayReminder => _p('تذكير الكهف يوم الجمعة', 'Al-Kahf on Friday');
+  String get fridayReminderHint =>
+      _p('كل جمعة الساعة ١٠ صباحًا', 'Every Friday at 10:00 am');
+  String get about => _p('عن التطبيق', 'About');
+  String get aboutText => _p(
+      'نص القرآن وخطه من مجمع الملك فهد لطباعة المصحف الشريف (رواية حفص). التلاوة بصوت الشيخ مشاري العفاسي. الأحاديث من الصحيحين، وحديث الكهف صححه الألباني.',
+      'Quran text and font: King Fahd Glorious Quran Printing Complex (Hafs). Recitation: Mishary Alafasy. Hadiths from Bukhari and Muslim; the Al-Kahf hadith graded sahih by al-Albani.');
 }

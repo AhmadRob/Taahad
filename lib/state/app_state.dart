@@ -6,6 +6,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/day.dart';
 import '../core/strings.dart';
+import '../core/theme.dart';
+import '../data/hadiths.dart';
 import '../data/quran_source.dart';
 import '../models/card_state.dart';
 import '../models/portion.dart';
@@ -51,12 +53,16 @@ class AppState extends ChangeNotifier {
   static const _kPortion = 'portion';
   static const _kCards = 'cards';
   static const _kHistory = 'history';
+  static const _kKahf = 'kahfDay';
 
   bool onboarded = false;
   AppSettings settings = const AppSettings();
   Portion portion = const Portion();
   Map<String, CardState> cards = {};
   Map<int, DayStat> history = {};
+
+  /// Day number of the last Friday the user marked Al-Kahf as read.
+  int kahfDoneDay = -1;
 
   List<VerseRef> _portionVerses = const [];
   List<VerseRef> get portionVerses => _portionVerses;
@@ -68,6 +74,7 @@ class AppState extends ChangeNotifier {
     final s = AppState._(prefs);
     try {
       s.onboarded = prefs.getBool(_kOnboarded) ?? false;
+      s.kahfDoneDay = prefs.getInt(_kKahf) ?? -1;
       final st = prefs.getString(_kSettings);
       if (st != null) s.settings = AppSettings.fromJson(jsonDecode(st));
       final p = prefs.getString(_kPortion);
@@ -128,12 +135,12 @@ class AppState extends ChangeNotifier {
     settings = s;
     await _saveSettings();
     notifyListeners();
-    if (langChanged && settings.reminderOn) await _reschedule();
+    if (langChanged) await _rescheduleAll();
   }
 
-  /// Turns the reminder on/off. Returns false if permission was refused.
+  /// Daily revision reminder. Returns false if permission was refused.
   Future<bool> setReminder({required bool on, int? hour, int? minute}) async {
-    if (on && !settings.reminderOn) {
+    if (on && !settings.reminderOn && !settings.fridayReminder) {
       final ok = await ReminderService.requestPermission();
       if (!ok) return false;
     }
@@ -141,20 +148,72 @@ class AppState extends ChangeNotifier {
         reminderOn: on, reminderHour: hour, reminderMinute: minute);
     await _saveSettings();
     notifyListeners();
-    if (on) {
-      await _reschedule();
-    } else {
-      await ReminderService.cancel();
-    }
+    await _scheduleDaily();
     return true;
   }
 
-  Future<void> _reschedule() => ReminderService.scheduleDaily(
-        hour: settings.reminderHour,
-        minute: settings.reminderMinute,
-        title: t.reminderTitle,
-        body: t.reminderBody,
+  /// Friday Al-Kahf reminder. Returns false if permission was refused.
+  Future<bool> setFridayReminder(bool on) async {
+    if (on && !settings.reminderOn && !settings.fridayReminder) {
+      final ok = await ReminderService.requestPermission();
+      if (!ok) return false;
+    }
+    settings = settings.copyWith(fridayReminder: on);
+    await _saveSettings();
+    notifyListeners();
+    await _scheduleFriday();
+    return true;
+  }
+
+  Future<void> _rescheduleAll() async {
+    await _scheduleDaily();
+    await _scheduleFriday();
+  }
+
+  /// One reminder per weekday, each with a different hadith.
+  Future<void> _scheduleDaily() => ReminderService.replace(
+        ReminderService.dailyIds,
+        !settings.reminderOn
+            ? const []
+            : [
+                for (var d = 1; d <= 7; d++)
+                  WeeklyReminder(
+                    ReminderService.dailyBase + d,
+                    d,
+                    settings.reminderHour,
+                    settings.reminderMinute,
+                    t.reminderTitle,
+                    t.hadithLine(Hadiths.daily[(d - 1) % Hadiths.daily.length]),
+                  ),
+              ],
       );
+
+  /// Friday 10:00: read Al-Kahf.
+  Future<void> _scheduleFriday() => ReminderService.replace(
+        [ReminderService.fridayId],
+        !settings.fridayReminder
+            ? const []
+            : [
+                WeeklyReminder(ReminderService.fridayId, DateTime.friday, 10, 0,
+                    t.fridayTitle, t.hadithLine(Hadiths.kahf)),
+              ],
+      );
+
+  // ---- Friday ------------------------------------------------------------------
+
+  /// Demo mode can force Friday for screenshots.
+  bool forceFriday = false;
+
+  bool get isFriday =>
+      forceFriday || DateTime.now().weekday == DateTime.friday;
+
+  bool get kahfDoneToday => kahfDoneDay == todayNumber();
+
+  Future<void> markKahfRead() async {
+    kahfDoneDay = todayNumber();
+    await _prefs.setInt(_kKahf, kahfDoneDay);
+    notifyListeners();
+  }
 
   // ---- sessions --------------------------------------------------------------
 
@@ -362,12 +421,15 @@ class AppState extends ChangeNotifier {
   }
 
   /// Sample data for the web demo mode (screenshots). Not saved.
-  Future<void> seedDemo({required String lang, required bool dark}) async {
+  Future<void> seedDemo(
+      {required String lang, required bool dark, AppStyle style = AppStyle.teal}) async {
     final rng = Random(42);
     final today = todayNumber();
     onboarded = true;
     settings = settings.copyWith(
-        lang: lang, themeMode: dark ? ThemeMode.dark : ThemeMode.light);
+        lang: lang,
+        style: style,
+        themeMode: dark ? ThemeMode.dark : ThemeMode.light);
     portion = const Portion(surahs: {67}, juz: {30});
     _portionVerses = portion.expand();
     cards = {};

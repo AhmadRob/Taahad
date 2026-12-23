@@ -29,7 +29,7 @@ class SimilarVerses {
       _byVerse?[v] ?? const [];
 
   static Future<void> load() => _loading ??= () async {
-        final raw = await compute(buildSimilarPairs, 0);
+        final raw = await compute(buildSimilarPairs, QuranSource.allPlain);
         final list = [
           for (final r in raw)
             SimilarPair(VerseRef(r[0], r[1]), VerseRef(r[2], r[3]), r[4] / 1000)
@@ -97,16 +97,18 @@ class SimilarVerses {
   }
 }
 
-/// Runs in a background isolate. Returns [s1, a1, s2, a2, score*1000] rows.
-List<List<int>> buildSimilarPairs(int _) {
+/// Runs in a background isolate. [plain] holds the plain text of every verse
+/// in Mushaf order. Returns [s1, a1, s2, a2, score*1000] rows.
+List<List<int>> buildSimilarPairs(List<String> plain) {
   const minWords = 4, maxBucket = 16, minScore = 0.3;
   final refs = <List<int>>[];
   final shingles = <Set<String>>[];
   final texts = <String>[];
+  var idx = 0;
   for (var s = 1; s <= QuranSource.surahCount; s++) {
     final count = QuranSource.verseCount(s);
-    for (var a = 1; a <= count; a++) {
-      final (_, norm) = SimilarVerses.words(QuranSource.verse(s, a));
+    for (var a = 1; a <= count; a++, idx++) {
+      final (_, norm) = SimilarVerses.words(plain[idx]);
       if (norm.length < minWords) continue;
       final set = <String>{};
       for (var i = 0; i + 2 < norm.length; i++) {

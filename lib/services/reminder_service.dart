@@ -3,13 +3,30 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
-/// Daily revision reminder (Android and iOS; does nothing on web/desktop).
+/// One scheduled reminder: shown every week on [weekday] (1 = Monday) at
+/// [hour]:[minute] local time.
+class WeeklyReminder {
+  final int id;
+  final int weekday;
+  final int hour;
+  final int minute;
+  final String title;
+  final String body;
+  const WeeklyReminder(
+      this.id, this.weekday, this.hour, this.minute, this.title, this.body);
+}
+
+/// Local reminders (Android and iOS; nothing on web or desktop).
 class ReminderService {
   ReminderService._();
 
   static final _plugin = FlutterLocalNotificationsPlugin();
   static bool _ready = false;
-  static const int _id = 1;
+
+  /// Daily revision reminders use ids 101..107 (one per weekday, so each day
+  /// can carry a different hadith). The Friday Al-Kahf reminder uses 200.
+  static const int dailyBase = 100;
+  static const int fridayId = 200;
 
   static bool get isSupported =>
       !kIsWeb &&
@@ -49,43 +66,48 @@ class ReminderService {
         false;
   }
 
-  static Future<void> scheduleDaily({
-    required int hour,
-    required int minute,
-    required String title,
-    required String body,
-  }) async {
-    if (!_ready) return;
-    await _plugin.cancel(_id);
+  static const _details = NotificationDetails(
+    android: AndroidNotificationDetails(
+      'revision',
+      'Revision reminders',
+      channelDescription: 'Daily revision and Friday Al-Kahf reminders',
+      styleInformation: BigTextStyleInformation(''),
+    ),
+    iOS: DarwinNotificationDetails(),
+  );
 
-    // Work out the next local occurrence, then schedule it in UTC so we
-    // don't need the device's time-zone name. Repeats daily at that time.
+  /// Replaces every reminder whose id is in [ids] with [reminders].
+  static Future<void> replace(
+      Iterable<int> ids, List<WeeklyReminder> reminders) async {
+    if (!_ready) return;
+    for (final id in ids) {
+      await _plugin.cancel(id);
+    }
+    for (final r in reminders) {
+      await _plugin.zonedSchedule(
+        r.id,
+        r.title,
+        r.body,
+        _nextWeekly(r.weekday, r.hour, r.minute),
+        _details,
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        uiLocalNotificationDateInterpretation:
+            UILocalNotificationDateInterpretation.absoluteTime,
+        matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
+      );
+    }
+  }
+
+  /// Next local occurrence, expressed in UTC so no time-zone name is needed.
+  static tz.TZDateTime _nextWeekly(int weekday, int hour, int minute) {
     final now = DateTime.now();
     var next = DateTime(now.year, now.month, now.day, hour, minute);
-    if (!next.isAfter(now)) next = next.add(const Duration(days: 1));
-    final when = tz.TZDateTime.from(next.toUtc(), tz.UTC);
-
-    await _plugin.zonedSchedule(
-      _id,
-      title,
-      body,
-      when,
-      const NotificationDetails(
-        android: AndroidNotificationDetails(
-          'daily_revision',
-          'Daily revision',
-          channelDescription: 'A daily reminder to revise your portion',
-        ),
-        iOS: DarwinNotificationDetails(),
-      ),
-      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-      uiLocalNotificationDateInterpretation:
-          UILocalNotificationDateInterpretation.absoluteTime,
-      matchDateTimeComponents: DateTimeComponents.time,
-    );
+    while (next.weekday != weekday || !next.isAfter(now)) {
+      next = next.add(const Duration(days: 1));
+    }
+    return tz.TZDateTime.from(next.toUtc(), tz.UTC);
   }
 
-  static Future<void> cancel() async {
-    if (_ready) await _plugin.cancel(_id);
-  }
+  static Iterable<int> get dailyIds =>
+      [for (var d = 1; d <= 7; d++) dailyBase + d];
 }

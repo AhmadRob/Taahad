@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../core/theme.dart';
 import '../data/quran_source.dart';
 import '../models/portion.dart';
 import '../state/app_state.dart';
@@ -44,7 +45,7 @@ class _PortionPickerState extends State<PortionPicker> {
   Widget build(BuildContext context) {
     final t = context.watch<AppState>().t;
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
+    final p = Palette.of(context);
 
     final surahs = [
       for (var s = 1; s <= QuranSource.surahCount; s++)
@@ -58,28 +59,26 @@ class _PortionPickerState extends State<PortionPicker> {
     ];
 
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: SizedBox(
-            width: double.infinity,
-            child: SegmentedButton<bool>(
-              showSelectedIcon: false,
-              segments: [
-                ButtonSegment(value: false, label: Text(t.bySurah)),
-                ButtonSegment(value: true, label: Text(t.byJuz)),
-              ],
-              selected: {_byJuz},
-              onSelectionChanged: (v) => setState(() => _byJuz = v.first),
-            ),
+          padding: const EdgeInsets.symmetric(horizontal: Gap.page),
+          child: SegmentedButton<bool>(
+            showSelectedIcon: false,
+            segments: [
+              ButtonSegment(value: false, label: Text(t.bySurah)),
+              ButtonSegment(value: true, label: Text(t.byJuz)),
+            ],
+            selected: {_byJuz},
+            onSelectionChanged: (v) => setState(() => _byJuz = v.first),
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: Gap.m),
         SizedBox(
-          height: 40,
+          height: 36,
           child: ListView(
             scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 20),
+            padding: const EdgeInsets.symmetric(horizontal: Gap.page),
             children: [
               _Preset(
                   label: t.juzAmma,
@@ -93,13 +92,9 @@ class _PortionPickerState extends State<PortionPicker> {
                   label: t.wholeQuran,
                   selected: _juz.length == QuranSource.juzCount,
                   onTap: () {
-                    if (_juz.length == QuranSource.juzCount) {
-                      _juz = {};
-                    } else {
-                      _juz = {
-                        for (var j = 1; j <= QuranSource.juzCount; j++) j
-                      };
-                    }
+                    _juz = _juz.length == QuranSource.juzCount
+                        ? {}
+                        : {for (var j = 1; j <= QuranSource.juzCount; j++) j};
                     _changed();
                   }),
               if (_surahs.isNotEmpty || _juz.isNotEmpty)
@@ -116,64 +111,46 @@ class _PortionPickerState extends State<PortionPicker> {
         ),
         if (!_byJuz)
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+            padding: const EdgeInsets.fromLTRB(Gap.page, Gap.m, Gap.page, 0),
             child: TextField(
               onChanged: (v) => setState(() => _query = v.trim()),
               decoration: InputDecoration(
                 hintText: t.searchSurah,
                 prefixIcon: const Icon(Icons.search_rounded),
-                filled: true,
-                fillColor: scheme.surface,
-                isDense: true,
-                border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: BorderSide(color: scheme.outlineVariant)),
-                enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: BorderSide(color: scheme.outlineVariant)),
               ),
             ),
           ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(24, 14, 24, 6),
-          child: Row(
-            children: [
-              Text(t.versesSelected(_verseCount),
-                  style: theme.textTheme.labelLarge
-                      ?.copyWith(color: scheme.primary)),
-            ],
-          ),
+          padding: const EdgeInsets.fromLTRB(Gap.page, Gap.l, Gap.page, Gap.xs),
+          child: Text(t.versesSelected(_verseCount),
+              style: theme.textTheme.labelMedium?.copyWith(color: p.accent)),
         ),
         Expanded(
-          child: _byJuz
-              ? ListView.builder(
-                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
-                  itemCount: QuranSource.juzCount,
-                  itemBuilder: (_, i) {
-                    final j = i + 1;
-                    return _Row(
-                      number: j,
-                      title: t.juzName(j),
-                      subtitle: t.juzStart(j),
-                      selected: _juz.contains(j),
-                      onTap: () => _toggleJuz(j),
-                    );
-                  },
-                )
-              : ListView.builder(
-                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
-                  itemCount: surahs.length,
-                  itemBuilder: (_, i) {
-                    final s = surahs[i];
-                    return _Row(
-                      number: s,
-                      title: t.surahName(s),
-                      subtitle: t.verseCountLabel(QuranSource.verseCount(s)),
-                      selected: _surahs.contains(s),
-                      onTap: () => _toggleSurah(s),
-                    );
-                  },
-                ),
+          child: ListView.builder(
+            padding: const EdgeInsets.fromLTRB(
+                Gap.page - Gap.s, 0, Gap.page - Gap.s, Gap.l),
+            itemCount: _byJuz ? QuranSource.juzCount : surahs.length,
+            itemBuilder: (_, i) {
+              if (_byJuz) {
+                final j = i + 1;
+                return _Row(
+                  number: j,
+                  title: t.juzName(j),
+                  subtitle: t.juzStart(j),
+                  selected: _juz.contains(j),
+                  onTap: () => _toggleJuz(j),
+                );
+              }
+              final s = surahs[i];
+              return _Row(
+                number: s,
+                title: t.surahName(s),
+                subtitle: t.verseCountLabel(QuranSource.verseCount(s)),
+                selected: _surahs.contains(s),
+                onTap: () => _toggleSurah(s),
+              );
+            },
+          ),
         ),
       ],
     );
@@ -189,14 +166,27 @@ class _Preset extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = Palette.of(context);
     return Padding(
-      padding: const EdgeInsetsDirectional.only(end: 8),
-      child: FilterChip(
-        label: Text(label),
-        selected: selected,
-        showCheckmark: false,
-        onSelected: (_) => onTap(),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      padding: const EdgeInsetsDirectional.only(end: Gap.s),
+      child: Material(
+        color: selected ? p.accentSoft : p.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(Gap.radiusSmall),
+          side: BorderSide(color: selected ? Colors.transparent : p.line),
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(Gap.radiusSmall),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Gap.m),
+            child: Center(
+              child: Text(label,
+                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      color: selected ? p.accent : p.ink)),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -220,54 +210,43 @@ class _Row extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
+    final p = Palette.of(context);
     final t = context.watch<AppState>().t;
     return InkWell(
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(Gap.radiusSmall),
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: Gap.s, vertical: Gap.s + 2),
         child: Row(
           children: [
-            Container(
-              width: 36,
-              height: 36,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: scheme.primaryContainer,
-                borderRadius: BorderRadius.circular(10),
-              ),
+            SizedBox(
+              width: 32,
               child: Text(t.number(number),
-                  style: theme.textTheme.labelMedium
-                      ?.copyWith(color: scheme.onPrimaryContainer)),
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.labelMedium),
             ),
-            const SizedBox(width: 14),
+            const SizedBox(width: Gap.m),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title,
-                      style: theme.textTheme.bodyLarge
-                          ?.copyWith(fontWeight: FontWeight.w600)),
-                  Text(subtitle,
-                      style: theme.textTheme.bodySmall
-                          ?.copyWith(color: scheme.onSurfaceVariant)),
+                  Text(title, style: theme.textTheme.titleMedium),
+                  Text(subtitle, style: theme.textTheme.bodySmall),
                 ],
               ),
             ),
             AnimatedContainer(
               duration: const Duration(milliseconds: 160),
-              width: 24,
-              height: 24,
+              width: 22,
+              height: 22,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: selected ? scheme.primary : Colors.transparent,
+                color: selected ? p.accent : Colors.transparent,
                 border: Border.all(
-                    color: selected ? scheme.primary : scheme.outlineVariant,
-                    width: 2),
+                    color: selected ? p.accent : p.line, width: 1.5),
               ),
               child: selected
-                  ? Icon(Icons.check_rounded, size: 16, color: scheme.onPrimary)
+                  ? Icon(Icons.check_rounded, size: 14, color: p.onAccent)
                   : null,
             ),
           ],

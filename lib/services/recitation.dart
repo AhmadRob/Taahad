@@ -4,22 +4,33 @@ import 'package:just_audio/just_audio.dart';
 import '../data/quran_source.dart';
 import '../models/verse_ref.dart';
 
-/// Plays one verse, streamed (Mishary Alafasy).
+/// Streams recitation (Mishary Alafasy): one verse, or a whole surah.
 class Recitation {
   Recitation._();
 
   static AudioPlayer? _player;
   static AudioPlayer get player => _player ??= AudioPlayer();
 
-  static VerseRef? _current;
-  static VerseRef? get current => _current;
+  static String? _current;
+
+  /// What is playing: 'v:2:255' for a verse, 's:18' for a surah.
+  static String? get current => _current;
+
+  static String verseKey(VerseRef v) => 'v:${v.surah}:${v.ayah}';
+  static String surahKey(int s) => 's:$s';
 
   static Stream<PlayerState> get state => player.playerStateStream;
 
-  static Future<void> play(VerseRef v) async {
+  static Future<void> play(VerseRef v) =>
+      _play(verseKey(v), QuranSource.audioUrl(v.surah, v.ayah));
+
+  static Future<void> playSurah(int s) =>
+      _play(surahKey(s), QuranSource.surahAudioUrl(s));
+
+  static Future<void> _play(String key, String url) async {
     try {
-      _current = v;
-      await player.setUrl(QuranSource.audioUrl(v.surah, v.ayah));
+      _current = key;
+      await player.setUrl(url);
       player.play(); // completes when playback ends; don't wait for it
     } catch (e) {
       debugPrint('Recitation failed: $e');
@@ -32,4 +43,16 @@ class Recitation {
       await _player?.stop();
     } catch (_) {}
   }
+
+  /// True while [key] is loading or playing.
+  static bool isActive(String key, PlayerState? st) =>
+      _current == key &&
+      st != null &&
+      st.playing &&
+      st.processingState != ProcessingState.completed;
+
+  static bool isLoading(PlayerState? st) =>
+      st != null &&
+      (st.processingState == ProcessingState.loading ||
+          st.processingState == ProcessingState.buffering);
 }

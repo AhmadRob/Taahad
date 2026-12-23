@@ -16,62 +16,60 @@ class SettingsPage extends StatelessWidget {
     final state = context.watch<AppState>();
     final t = state.t;
     final s = state.settings;
+    final p = Palette.of(context);
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
+
+    Widget full(Widget child) => SizedBox(width: double.infinity, child: child);
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
+      padding: const EdgeInsets.fromLTRB(
+          Gap.page, 0, Gap.page, Gap.navClearance),
       children: [
-        Text(t.navSettings,
-            style: theme.textTheme.headlineMedium
-                ?.copyWith(fontWeight: FontWeight.w700)),
-
-        // Language
-        SectionLabel(t.language),
-        SizedBox(
-          width: double.infinity,
-          child: SegmentedButton<String>(
-            showSelectedIcon: false,
-            segments: const [
-              ButtonSegment(value: 'ar', label: Text('العربية')),
-              ButtonSegment(value: 'en', label: Text('English')),
-            ],
-            selected: {s.lang},
-            onSelectionChanged: (v) =>
-                state.updateSettings(s.copyWith(lang: v.first)),
-          ),
-        ),
+        PageHeader(title: t.navSettings),
 
         // Appearance
-        SectionLabel(t.appearance),
-        SizedBox(
-          width: double.infinity,
-          child: SegmentedButton<ThemeMode>(
-            showSelectedIcon: false,
-            segments: [
-              ButtonSegment(value: ThemeMode.system, label: Text(t.themeAuto)),
-              ButtonSegment(value: ThemeMode.light, label: Text(t.themeLight)),
-              ButtonSegment(value: ThemeMode.dark, label: Text(t.themeDark)),
+        SectionLabel(t.styleLabel),
+        Row(
+          children: [
+            for (final style in AppStyle.values) ...[
+              if (style != AppStyle.values.first) const SizedBox(width: Gap.s),
+              Expanded(
+                child: _StyleSwatch(
+                  style: style,
+                  label: t.styleName(style),
+                  selected: s.style == style,
+                  onTap: () => state.updateSettings(s.copyWith(style: style)),
+                ),
+              ),
             ],
-            selected: {s.themeMode},
-            onSelectionChanged: (v) =>
-                state.updateSettings(s.copyWith(themeMode: v.first)),
-          ),
+          ],
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: Gap.m),
+        full(SegmentedButton<ThemeMode>(
+          showSelectedIcon: false,
+          segments: [
+            ButtonSegment(value: ThemeMode.system, label: Text(t.themeAuto)),
+            ButtonSegment(value: ThemeMode.light, label: Text(t.themeLight)),
+            ButtonSegment(value: ThemeMode.dark, label: Text(t.themeDark)),
+          ],
+          selected: {s.themeMode},
+          onSelectionChanged: (v) =>
+              state.updateSettings(s.copyWith(themeMode: v.first)),
+        )),
+        const SizedBox(height: Gap.m),
         Panel(
+          padding: const EdgeInsets.fromLTRB(Gap.l, Gap.l, Gap.l, Gap.s),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(t.quranFontSize,
-                  style: theme.textTheme.titleSmall
-                      ?.copyWith(fontWeight: FontWeight.w600)),
-              const SizedBox(height: 8),
-              Text('بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ',
-                  textAlign: TextAlign.center,
-                  textDirection: TextDirection.rtl,
-                  style: AppTheme.quran(context,
-                      size: 22, scale: s.quranFontScale)),
+              Text(t.quranFontSize, style: theme.textTheme.titleMedium),
+              const SizedBox(height: Gap.s),
+              Center(
+                child: Text('بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ',
+                    textDirection: TextDirection.rtl,
+                    style: AppTheme.quran(context,
+                        size: 22, scale: s.quranFontScale)),
+              ),
               Slider(
                 value: s.quranFontScale,
                 min: 0.8,
@@ -84,177 +82,259 @@ class SettingsPage extends StatelessWidget {
           ),
         ),
 
+        SectionLabel(t.language),
+        full(SegmentedButton<String>(
+          showSelectedIcon: false,
+          segments: const [
+            ButtonSegment(value: 'ar', label: Text('العربية')),
+            ButtonSegment(value: 'en', label: Text('English')),
+          ],
+          selected: {s.lang},
+          onSelectionChanged: (v) =>
+              state.updateSettings(s.copyWith(lang: v.first)),
+        )),
+
         // Revision
         SectionLabel(t.revision),
         Panel(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(t.questionsPerSession,
-                  style: theme.textTheme.titleSmall
-                      ?.copyWith(fontWeight: FontWeight.w600)),
-              const SizedBox(height: 10),
-              SizedBox(
-                width: double.infinity,
-                child: SegmentedButton<int>(
-                  showSelectedIcon: false,
-                  segments: [
-                    for (final n in const [5, 10, 20])
-                      ButtonSegment(value: n, label: Text(t.number(n))),
-                  ],
-                  selected: {s.sessionLength},
-                  onSelectionChanged: (v) =>
-                      state.updateSettings(s.copyWith(sessionLength: v.first)),
-                ),
-              ),
-              const SizedBox(height: 16),
-              Text(t.questionTypes,
-                  style: theme.textTheme.titleSmall
-                      ?.copyWith(fontWeight: FontWeight.w600)),
-              for (final type in QuestionType.daily)
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(t.questionTitle(type)),
-                  value: s.questionTypes.contains(type),
-                  onChanged: (on) {
-                    final types = {...s.questionTypes};
-                    if (on) {
-                      types.add(type);
-                    } else {
-                      types.remove(type);
-                    }
-                    if (types.isEmpty) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text(t.keepOneType)));
-                      return;
-                    }
-                    state.updateSettings(s.copyWith(questionTypes: types));
-                  },
-                ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 10),
-        Panel(
-          onTap: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const PortionPage())),
-          child: Row(
-            children: [
-              Icon(Icons.bookmark_outline_rounded, color: scheme.primary),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(t.yourPortion,
-                        style: theme.textTheme.titleSmall
-                            ?.copyWith(fontWeight: FontWeight.w600)),
-                    Text(t.portionSummary(state.portion),
-                        style: theme.textTheme.bodySmall
-                            ?.copyWith(color: scheme.onSurfaceVariant)),
-                  ],
-                ),
-              ),
-              Text(t.edit,
-                  style: theme.textTheme.labelLarge
-                      ?.copyWith(color: scheme.primary)),
-            ],
-          ),
-        ),
-
-        // Reminder
-        SectionLabel(t.reminder),
-        Panel(
-          padding: const EdgeInsets.fromLTRB(20, 6, 12, 6),
-          child: Column(
-            children: [
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(t.dailyReminder),
-                subtitle: ReminderService.isSupported
-                    ? null
-                    : Text(t.reminderPhoneOnly),
-                value: s.reminderOn,
-                onChanged: !ReminderService.isSupported
-                    ? null
-                    : (on) async {
-                        final ok = await state.setReminder(on: on);
-                        if (!ok && context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text(t.reminderDenied)));
-                        }
-                      },
-              ),
-              if (s.reminderOn)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(t.reminderTime),
-                  trailing: Text(
-                    MaterialLocalizations.of(context).formatTimeOfDay(
-                        TimeOfDay(
-                            hour: s.reminderHour, minute: s.reminderMinute)),
-                    style: theme.textTheme.titleMedium
-                        ?.copyWith(color: scheme.primary),
-                  ),
-                  onTap: () async {
-                    final picked = await showTimePicker(
-                      context: context,
-                      initialTime: TimeOfDay(
-                          hour: s.reminderHour, minute: s.reminderMinute),
-                    );
-                    if (picked != null) {
-                      await state.setReminder(
-                          on: true,
-                          hour: picked.hour,
-                          minute: picked.minute);
-                    }
-                  },
-                ),
-            ],
-          ),
-        ),
-
-        // Data
-        SectionLabel(t.data),
-        Panel(
-          onTap: () async {
-            final yes = await showDialog<bool>(
-              context: context,
-              builder: (ctx) => AlertDialog(
-                title: Text(t.resetTitle),
-                content: Text(t.resetBody),
-                actions: [
-                  TextButton(
-                      onPressed: () => Navigator.pop(ctx, false),
-                      child: Text(t.cancel)),
-                  TextButton(
-                      onPressed: () => Navigator.pop(ctx, true),
-                      style: TextButton.styleFrom(
-                          foregroundColor: AppColors.wrong),
-                      child: Text(t.reset)),
+              Text(t.questionsPerSession, style: theme.textTheme.titleMedium),
+              const SizedBox(height: Gap.m),
+              full(SegmentedButton<int>(
+                showSelectedIcon: false,
+                segments: [
+                  for (final n in const [5, 10, 20])
+                    ButtonSegment(value: n, label: Text(t.number(n))),
                 ],
-              ),
-            );
-            if (yes == true) await state.resetProgress();
-          },
-          child: Row(
-            children: [
-              const Icon(Icons.restart_alt_rounded, color: AppColors.wrong),
-              const SizedBox(width: 14),
-              Text(t.resetProgress,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                      color: AppColors.wrong, fontWeight: FontWeight.w600)),
+                selected: {s.sessionLength},
+                onSelectionChanged: (v) =>
+                    state.updateSettings(s.copyWith(sessionLength: v.first)),
+              )),
             ],
           ),
         ),
-        const SizedBox(height: 24),
-        Center(
-          child: Text('${t.appName} · ${t.version} 1.0.0',
-              style: theme.textTheme.bodySmall
-                  ?.copyWith(color: scheme.onSurfaceVariant)),
+        const SizedBox(height: Gap.m),
+        ListGroup(children: [
+          for (final type in QuestionType.daily)
+            _SwitchRow(
+              title: t.questionTitle(type),
+              value: s.questionTypes.contains(type),
+              onChanged: (on) {
+                final types = {...s.questionTypes};
+                if (on) {
+                  types.add(type);
+                } else {
+                  types.remove(type);
+                }
+                if (types.isEmpty) {
+                  ScaffoldMessenger.of(context)
+                      .showSnackBar(SnackBar(content: Text(t.keepOneType)));
+                  return;
+                }
+                state.updateSettings(s.copyWith(questionTypes: types));
+              },
+            ),
+        ]),
+        const SizedBox(height: Gap.m),
+        ListGroup(children: [
+          ListRow(
+            icon: Icons.bookmark_outline_rounded,
+            title: t.yourPortion,
+            subtitle: t.portionSummary(state.portion),
+            onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const PortionPage())),
+          ),
+        ]),
+
+        // Reminders
+        SectionLabel(t.reminders),
+        ListGroup(children: [
+          _SwitchRow(
+            title: t.dailyReminder,
+            subtitle: ReminderService.isSupported ? t.dailyReminderHint : t.reminderPhoneOnly,
+            value: s.reminderOn,
+            onChanged: !ReminderService.isSupported
+                ? null
+                : (on) async {
+                    final ok = await state.setReminder(on: on);
+                    if (!ok && context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text(t.reminderDenied)));
+                    }
+                  },
+          ),
+          if (s.reminderOn)
+            ListRow(
+              title: t.reminderTime,
+              trailing: Text(
+                MaterialLocalizations.of(context).formatTimeOfDay(
+                    TimeOfDay(hour: s.reminderHour, minute: s.reminderMinute)),
+                style: theme.textTheme.labelLarge?.copyWith(color: p.accent),
+              ),
+              onTap: () async {
+                final picked = await showTimePicker(
+                  context: context,
+                  initialTime:
+                      TimeOfDay(hour: s.reminderHour, minute: s.reminderMinute),
+                );
+                if (picked != null) {
+                  await state.setReminder(
+                      on: true, hour: picked.hour, minute: picked.minute);
+                }
+              },
+            ),
+          _SwitchRow(
+            title: t.fridayReminder,
+            subtitle: ReminderService.isSupported ? t.fridayReminderHint : t.reminderPhoneOnly,
+            value: s.fridayReminder,
+            onChanged: !ReminderService.isSupported
+                ? null
+                : (on) async {
+                    final ok = await state.setFridayReminder(on);
+                    if (!ok && context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text(t.reminderDenied)));
+                    }
+                  },
+          ),
+        ]),
+
+        // Data and about
+        SectionLabel(t.data),
+        ListGroup(children: [
+          ListRow(
+            icon: Icons.restart_alt_rounded,
+            title: t.resetProgress,
+            titleColor: p.bad,
+            trailing: const SizedBox.shrink(),
+            onTap: () async {
+              final yes = await showDialog<bool>(
+                context: context,
+                builder: (ctx) => AlertDialog(
+                  title: Text(t.resetTitle),
+                  content: Text(t.resetBody),
+                  actions: [
+                    TextButton(
+                        onPressed: () => Navigator.pop(ctx, false),
+                        child: Text(t.cancel)),
+                    TextButton(
+                        onPressed: () => Navigator.pop(ctx, true),
+                        style: TextButton.styleFrom(foregroundColor: p.bad),
+                        child: Text(t.reset)),
+                  ],
+                ),
+              );
+              if (yes == true) await state.resetProgress();
+            },
+          ),
+        ]),
+        SectionLabel(t.about),
+        Panel(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(t.aboutText, style: theme.textTheme.bodySmall),
+              const SizedBox(height: Gap.s),
+              Text('${t.appName} · ${t.version} 1.1.0',
+                  style: theme.textTheme.labelMedium),
+            ],
+          ),
         ),
       ],
+    );
+  }
+}
+
+class _SwitchRow extends StatelessWidget {
+  const _SwitchRow(
+      {required this.title, this.subtitle, required this.value, this.onChanged});
+  final String title;
+  final String? subtitle;
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListRow(
+      title: title,
+      subtitle: subtitle,
+      onTap: onChanged == null ? null : () => onChanged!(!value),
+      trailing: Switch(value: value, onChanged: onChanged),
+    );
+  }
+}
+
+/// A small preview of one style: its background, a card and the accent.
+class _StyleSwatch extends StatelessWidget {
+  const _StyleSwatch({
+    required this.style,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final AppStyle style;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final current = Palette.of(context);
+    final s = Palette.forStyle(style, Theme.of(context).brightness);
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.all(Gap.s),
+        decoration: BoxDecoration(
+          color: s.bg,
+          borderRadius: BorderRadius.circular(Gap.radius),
+          border: Border.all(
+              color: selected ? current.accent : current.line,
+              width: selected ? 2 : 1),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(
+              height: 44,
+              padding: const EdgeInsets.all(Gap.s),
+              decoration: BoxDecoration(
+                color: s.surface,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: s.line),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Container(
+                      height: 4,
+                      width: 34,
+                      decoration: BoxDecoration(
+                          color: s.muted.withAlpha(110),
+                          borderRadius: BorderRadius.circular(2))),
+                  Container(
+                      height: 10,
+                      decoration: BoxDecoration(
+                          color: s.accent,
+                          borderRadius: BorderRadius.circular(4))),
+                ],
+              ),
+            ),
+            const SizedBox(height: Gap.s),
+            Text(label,
+                textAlign: TextAlign.center,
+                style: Theme.of(context)
+                    .textTheme
+                    .labelLarge
+                    ?.copyWith(color: s.ink)),
+          ],
+        ),
+      ),
     );
   }
 }

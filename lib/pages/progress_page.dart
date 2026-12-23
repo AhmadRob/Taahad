@@ -14,73 +14,50 @@ class ProgressPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = context.watch<AppState>();
     final t = state.t;
+    final p = Palette.of(context);
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     final acc = state.accuracy;
     final days = state.recentDays();
-    final maxDay =
-        days.fold<int>(0, (m, d) => d.answered > m ? d.answered : m);
+    final maxDay = days.fold<int>(0, (m, d) => d.answered > m ? d.answered : m);
     final surahs = state.surahStats();
-    final weak = state.weakVerses(10);
+    final weak = state.weakVerses(8);
     final portionSize = state.portionVerses.length;
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+      padding: const EdgeInsets.fromLTRB(
+          Gap.page, 0, Gap.page, Gap.navClearance),
       children: [
-        Text(t.navProgress,
-            style: theme.textTheme.headlineMedium
-                ?.copyWith(fontWeight: FontWeight.w700)),
-        const SizedBox(height: 16),
-        Row(
-          children: [
-            Expanded(
-                child: StatTile(
-                    icon: Icons.local_fire_department_outlined,
-                    value: t.number(state.streak),
-                    label: t.dayStreak)),
-            const SizedBox(width: 10),
-            Expanded(
-                child: StatTile(
-                    icon: Icons.task_alt_rounded,
-                    value: t.number(state.totalAnswered),
-                    label: t.answered)),
-            const SizedBox(width: 10),
-            Expanded(
-                child: StatTile(
-                    icon: Icons.track_changes_rounded,
-                    value: acc == null ? '—' : t.percent(acc),
-                    label: t.accuracy)),
-          ],
-        ),
+        PageHeader(title: t.navProgress),
+        StatStrip(items: [
+          (t.number(state.streak), t.dayStreak),
+          (t.number(state.totalAnswered), t.answered),
+          (acc == null ? '—' : t.percent(acc), t.accuracy),
+        ]),
 
-        // Mastery of the whole portion
         SectionLabel(t.mastery),
         Panel(
+          padding: const EdgeInsets.all(Gap.xl),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                  t.masteredOf(state.masteredCount, portionSize),
-                  style: theme.textTheme.titleSmall
-                      ?.copyWith(fontWeight: FontWeight.w600)),
-              const SizedBox(height: 12),
+              Text(t.masteredOf(state.masteredCount, portionSize),
+                  style: theme.textTheme.titleMedium),
+              const SizedBox(height: Gap.m),
               SlimBar(
                   value: portionSize == 0
                       ? 0.0
                       : state.masteredCount / portionSize),
-              const SizedBox(height: 8),
-              Text(t.masteryHint,
-                  style: theme.textTheme.bodySmall
-                      ?.copyWith(color: scheme.onSurfaceVariant)),
+              const SizedBox(height: Gap.m),
+              Text(t.masteryHint, style: theme.textTheme.bodySmall),
             ],
           ),
         ),
 
-        // Last 7 days
         SectionLabel(t.last7Days),
         Panel(
+          padding: const EdgeInsets.fromLTRB(Gap.l, Gap.xl, Gap.l, Gap.l),
           child: SizedBox(
-            height: 120,
+            height: 116,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
@@ -89,28 +66,25 @@ class ProgressPage extends StatelessWidget {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
-                        if (days[i].answered > 0)
-                          Text(t.number(days[i].answered),
-                              style: theme.textTheme.labelSmall?.copyWith(
-                                  color: scheme.onSurfaceVariant)),
-                        const SizedBox(height: 4),
+                        Text(days[i].answered > 0 ? t.number(days[i].answered) : '',
+                            style: theme.textTheme.labelSmall),
+                        const SizedBox(height: Gap.xs),
                         Container(
-                          width: 18,
+                          width: 14,
                           height: maxDay == 0
                               ? 4.0
-                              : 4.0 + 70.0 * days[i].answered / maxDay,
+                              : 4.0 + 64.0 * days[i].answered / maxDay,
                           decoration: BoxDecoration(
-                            color: days[i].answered == 0
-                                ? scheme.outlineVariant
-                                : scheme.primary,
-                            borderRadius: BorderRadius.circular(6),
+                            color: days[i].answered == 0 ? p.line : p.accent,
+                            borderRadius: BorderRadius.circular(7),
                           ),
                         ),
-                        const SizedBox(height: 6),
-                        Text(t.weekdayShort(
-                            DateTime.now().subtract(Duration(days: 6 - i))),
+                        const SizedBox(height: Gap.s),
+                        Text(
+                            t.weekdayShort(DateTime.now()
+                                .subtract(Duration(days: 6 - i))),
                             style: theme.textTheme.labelSmall?.copyWith(
-                                color: scheme.onSurfaceVariant)),
+                                color: i == days.length - 1 ? p.ink : p.muted)),
                       ],
                     ),
                   ),
@@ -119,90 +93,72 @@ class ProgressPage extends StatelessWidget {
           ),
         ),
 
-        // Weak verses
         if (weak.isNotEmpty) ...[
-          SectionLabel(t.weakVerses),
-          Panel(
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            child: Column(
-              children: [
-                for (final v in weak)
-                  ListTile(
-                    dense: true,
-                    title: Text(QuranSource.verse(v.surah, v.ayah),
+          SectionLabel(t.weakVerses,
+              trailing: TextButton(
+                onPressed: () => HomePage.startSession(context, only: weak),
+                child: Text(t.revise),
+              )),
+          ListGroup(children: [
+            for (final v in weak)
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                    horizontal: Gap.l, vertical: Gap.m),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(QuranSource.verse(v.surah, v.ayah),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         textDirection: TextDirection.rtl,
-                        style: AppTheme.quran(context, size: 17)),
-                    subtitle: Text(t.verseRef(v)),
-                  ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
-                  child: FilledButton.tonal(
-                    onPressed: () =>
-                        HomePage.startSession(context, only: weak),
-                    child: Text(t.reviewMistakes),
-                  ),
+                        style: AppTheme.quran(context, size: 19)),
+                    Text(t.verseRef(v), style: theme.textTheme.bodySmall),
+                  ],
                 ),
-              ],
-            ),
-          ),
+              ),
+          ]),
         ],
 
-        // Per surah
         SectionLabel(t.bySurahTitle),
         if (surahs.isEmpty)
-          Text(t.pickSomething,
-              style: theme.textTheme.bodyMedium
-                  ?.copyWith(color: scheme.onSurfaceVariant))
+          Text(t.pickSomething, style: theme.textTheme.bodySmall)
         else
-          Panel(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
-            child: Column(
-              children: [
-                for (final s in surahs)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 10),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+          ListGroup(children: [
+            for (final s in surahs)
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                    horizontal: Gap.l, vertical: Gap.m),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
                       children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text(t.surahName(s.surah),
-                                  style: theme.textTheme.bodyLarge?.copyWith(
-                                      fontWeight: FontWeight.w600)),
-                            ),
-                            Text(
-                              s.accuracy == null
-                                  ? t.notStarted
-                                  : t.percent(s.accuracy!),
-                              style: theme.textTheme.labelLarge?.copyWith(
-                                  color: s.accuracy == null
-                                      ? scheme.onSurfaceVariant
-                                      : _accColor(s.accuracy!, scheme)),
-                            ),
-                          ],
+                        Expanded(
+                            child: Text(t.surahName(s.surah),
+                                style: theme.textTheme.titleMedium)),
+                        Text(
+                          s.accuracy == null
+                              ? t.notStarted
+                              : t.percent(s.accuracy!),
+                          style: theme.textTheme.labelLarge?.copyWith(
+                              color: s.accuracy == null
+                                  ? p.muted
+                                  : s.accuracy! < 0.5
+                                      ? p.bad
+                                      : p.ink),
                         ),
-                        const SizedBox(height: 8),
-                        SlimBar(value: s.seen / s.verses),
-                        const SizedBox(height: 4),
-                        Text(t.seenOf(s.seen, s.verses),
-                            style: theme.textTheme.bodySmall?.copyWith(
-                                color: scheme.onSurfaceVariant)),
                       ],
                     ),
-                  ),
-              ],
-            ),
-          ),
+                    const SizedBox(height: Gap.s),
+                    SlimBar(value: s.seen / s.verses),
+                    const SizedBox(height: Gap.xs),
+                    Text(t.seenOf(s.seen, s.verses),
+                        style: theme.textTheme.bodySmall),
+                  ],
+                ),
+              ),
+          ]),
       ],
     );
-  }
-
-  Color _accColor(double a, ColorScheme scheme) {
-    if (a >= 0.8) return AppColors.correct;
-    if (a < 0.5) return AppColors.wrong;
-    return scheme.primary;
   }
 }

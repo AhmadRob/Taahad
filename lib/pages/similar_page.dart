@@ -25,7 +25,7 @@ class _SimilarPageState extends State<SimilarPage> {
     final state = context.watch<AppState>();
     final t = state.t;
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
+    final p = Palette.of(context);
 
     return Scaffold(
       appBar: AppBar(title: Text(t.similarTitle)),
@@ -37,11 +37,9 @@ class _SimilarPageState extends State<SimilarPage> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const CircularProgressIndicator(),
-                  const SizedBox(height: 16),
-                  Text(t.findingSimilar,
-                      style: theme.textTheme.bodyMedium
-                          ?.copyWith(color: scheme.onSurfaceVariant)),
+                  const CircularProgressIndicator(strokeWidth: 3),
+                  const SizedBox(height: Gap.l),
+                  Text(t.findingSimilar, style: theme.textTheme.bodySmall),
                 ],
               ),
             );
@@ -49,45 +47,55 @@ class _SimilarPageState extends State<SimilarPage> {
           final pairs = state.similarInPortion();
           final inPortion = state.portionVerses.toSet();
           return ListView(
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+            padding: const EdgeInsets.fromLTRB(Gap.page, 0, Gap.page, Gap.xxl),
             children: [
               Text(t.similarHint,
-                  style: theme.textTheme.bodyMedium
-                      ?.copyWith(color: scheme.onSurfaceVariant, height: 1.5)),
-              const SizedBox(height: 6),
-              Text(t.similarCount(pairs.length),
-                  style: theme.textTheme.titleSmall?.copyWith(
-                      color: scheme.primary, fontWeight: FontWeight.w700)),
-              const SizedBox(height: 14),
-              if (pairs.isNotEmpty)
-                FilledButton.icon(
-                  icon: const Icon(Icons.compare_arrows_rounded),
-                  label: Text(t.drillSimilar),
-                  onPressed: () {
-                    final qs = state.buildSimilarSession(pairs);
-                    if (qs.isEmpty) return;
-                    Navigator.of(context).push(MaterialPageRoute(
-                        builder: (_) => QuizPage(questions: qs)));
-                  },
+                  style: theme.textTheme.bodyMedium?.copyWith(color: p.muted)),
+              const SizedBox(height: Gap.l),
+              Panel(
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(t.similarCount(pairs.length),
+                          style: theme.textTheme.titleMedium),
+                    ),
+                    if (pairs.isNotEmpty)
+                      FilledButton(
+                        style: FilledButton.styleFrom(
+                            minimumSize: const Size(0, 44),
+                            padding:
+                                const EdgeInsets.symmetric(horizontal: Gap.l)),
+                        onPressed: () {
+                          final qs = state.buildSimilarSession(pairs);
+                          if (qs.isEmpty) return;
+                          Navigator.of(context).push(MaterialPageRoute(
+                              builder: (_) => QuizPage(questions: qs)));
+                        },
+                        child: Text(t.drillSimilar),
+                      ),
+                  ],
                 ),
-              const SizedBox(height: 8),
-              for (final p in pairs.take(80))
+              ),
+              const SizedBox(height: Gap.m),
+              for (final pair in pairs.take(80))
                 Padding(
-                  padding: const EdgeInsets.only(top: 10),
+                  padding: const EdgeInsets.only(bottom: Gap.s),
                   child: Panel(
-                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         _VerseDiff(
-                            verse: p.a,
-                            other: p.b,
-                            inPortion: inPortion.contains(p.a)),
-                        Divider(height: 22, color: scheme.outlineVariant),
+                            verse: pair.a,
+                            other: pair.b,
+                            inPortion: inPortion.contains(pair.a)),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: Gap.m),
+                          child: Divider(height: 1, color: p.line),
+                        ),
                         _VerseDiff(
-                            verse: p.b,
-                            other: p.a,
-                            inPortion: inPortion.contains(p.b)),
+                            verse: pair.b,
+                            other: pair.a,
+                            inPortion: inPortion.contains(pair.b)),
                       ],
                     ),
                   ),
@@ -113,13 +121,14 @@ class _VerseDiff extends StatelessWidget {
     final state = context.watch<AppState>();
     final t = state.t;
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
+    final p = Palette.of(context);
     final (orig, norm) =
         SimilarVerses.words(QuranSource.verse(verse.surah, verse.ayah));
     final (_, otherNorm) =
         SimilarVerses.words(QuranSource.verse(other.surah, other.ayah));
     final diff = SimilarVerses.differences(norm, otherNorm);
-    final base = AppTheme.quran(context, size: 19, scale: state.settings.quranFontScale);
+    final base =
+        AppTheme.quran(context, size: 20, scale: state.settings.quranFontScale);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -127,39 +136,17 @@ class _VerseDiff extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: Text(t.verseRef(verse),
-                  style: theme.textTheme.labelMedium?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                      fontWeight: FontWeight.w600)),
-            ),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-              decoration: BoxDecoration(
-                color: inPortion
-                    ? scheme.primaryContainer
-                    : scheme.outlineVariant.withAlpha(120),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Text(inPortion ? t.inYourPortion : t.outsidePortion,
-                  style: theme.textTheme.labelSmall?.copyWith(
-                      color: inPortion
-                          ? scheme.onPrimaryContainer
-                          : scheme.onSurfaceVariant)),
-            ),
+                child: Text(t.verseRef(verse), style: theme.textTheme.labelMedium)),
+            Tag(inPortion ? t.inYourPortion : t.outsidePortion, strong: inPortion),
           ],
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: Gap.xs),
         Text.rich(
           TextSpan(children: [
             for (var i = 0; i < orig.length; i++)
               TextSpan(
                 text: '${orig[i]} ',
-                style: diff[i]
-                    ? base.copyWith(
-                        color: scheme.primary,
-                        fontWeight: FontWeight.w700,
-                        backgroundColor: scheme.primaryContainer)
-                    : base,
+                style: diff[i] ? base.copyWith(color: p.accent) : base,
               ),
           ]),
           textDirection: TextDirection.rtl,

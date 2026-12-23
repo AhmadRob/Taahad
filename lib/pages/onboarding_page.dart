@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../core/theme.dart';
 import '../models/portion.dart';
 import '../state/app_state.dart';
 import '../widgets/portion_picker.dart';
@@ -32,6 +33,8 @@ class _OnboardingPageState extends State<OnboardingPage> {
   Widget build(BuildContext context) {
     final state = context.watch<AppState>();
     final t = state.t;
+    final theme = Theme.of(context);
+    final p = Palette.of(context);
     return Scaffold(
       body: SafeArea(
         child: AnimatedSwitcher(
@@ -43,32 +46,37 @@ class _OnboardingPageState extends State<OnboardingPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(8, 8, 20, 0),
-                      child: IconButton(
-                        onPressed: () => setState(() => _step = 0),
-                        icon: const BackButtonIcon(),
+                      padding: const EdgeInsetsDirectional.fromSTEB(
+                          Gap.page - 8, Gap.s, Gap.page, 0),
+                      child: SizedBox(
+                        width: 40,
+                        height: 40,
+                        child: InkResponse(
+                          onTap: () => setState(() => _step = 0),
+                          radius: 22,
+                          child: Icon(Icons.arrow_back_rounded, color: p.ink),
+                        ),
                       ),
                     ),
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(24, 4, 24, 4),
-                      child: Text(t.whatMemorized,
-                          style: Theme.of(context)
-                              .textTheme
-                              .headlineSmall
-                              ?.copyWith(fontWeight: FontWeight.w700)),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
-                      child: Text(t.whatMemorizedHint,
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .onSurfaceVariant)),
+                      padding: const EdgeInsets.fromLTRB(
+                          Gap.page, Gap.m, Gap.page, Gap.xl),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(t.whatMemorized,
+                              style: theme.textTheme.headlineMedium),
+                          const SizedBox(height: Gap.xs),
+                          Text(t.whatMemorizedHint,
+                              style: theme.textTheme.bodyMedium
+                                  ?.copyWith(color: p.muted)),
+                        ],
+                      ),
                     ),
                     Expanded(
                       child: PortionPicker(
                         initial: _portion,
-                        onChanged: (p) => _portion = p,
+                        onChanged: (v) => _portion = v,
                       ),
                     ),
                   ],
@@ -77,11 +85,10 @@ class _OnboardingPageState extends State<OnboardingPage> {
       ),
       bottomNavigationBar: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+          padding: const EdgeInsets.fromLTRB(Gap.page, Gap.s, Gap.page, Gap.m),
           child: FilledButton(
-            onPressed: _step == 0
-                ? () => setState(() => _step = 1)
-                : () => _finish(state),
+            onPressed:
+                _step == 0 ? () => setState(() => _step = 1) : () => _finish(state),
             child: Text(_step == 0 ? t.getStarted : t.startRevising),
           ),
         ),
@@ -98,10 +105,10 @@ class _Welcome extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = state.t;
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
+    final p = Palette.of(context);
     final isAr = state.settings.lang == 'ar';
     return ListView(
-      padding: const EdgeInsets.fromLTRB(28, 12, 28, 24),
+      padding: const EdgeInsets.fromLTRB(Gap.page, Gap.s, Gap.page, Gap.xxl),
       children: [
         Align(
           alignment: AlignmentDirectional.centerEnd,
@@ -111,65 +118,37 @@ class _Welcome extends StatelessWidget {
             child: Text(isAr ? 'English' : 'العربية'),
           ),
         ),
-        const SizedBox(height: 40),
+        const SizedBox(height: Gap.xxl * 1.5),
         Align(
           alignment: AlignmentDirectional.centerStart,
-          child: Container(
-          width: 72,
-          height: 72,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: scheme.primary,
-            borderRadius: BorderRadius.circular(22),
-          ),
-          child: Icon(Icons.menu_book_rounded,
-              color: scheme.onPrimary, size: 34),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(18),
+            child: Image.asset('assets/icon-1024.png', width: 64, height: 64),
           ),
         ),
-        const SizedBox(height: 28),
-        Text(t.appName,
-            style: theme.textTheme.displaySmall
-                ?.copyWith(fontWeight: FontWeight.w700)),
-        const SizedBox(height: 8),
+        const SizedBox(height: Gap.xl),
+        Text(t.appName, style: theme.textTheme.headlineMedium?.copyWith(fontSize: 36)),
+        const SizedBox(height: Gap.s),
         Text(t.tagline,
-            style: theme.textTheme.titleMedium
-                ?.copyWith(color: scheme.onSurfaceVariant, height: 1.6)),
-        const SizedBox(height: 40),
-        _Feature(icon: Icons.bookmark_added_outlined, text: t.featurePortion),
-        _Feature(icon: Icons.quiz_outlined, text: t.featureQuiz),
-        _Feature(icon: Icons.event_repeat_outlined, text: t.featureSchedule),
-        _Feature(icon: Icons.insights_outlined, text: t.featureProgress),
-      ],
-    );
-  }
-}
-
-class _Feature extends StatelessWidget {
-  const _Feature({required this.icon, required this.text});
-  final IconData icon;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 18),
-      child: Row(
-        children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: theme.colorScheme.primaryContainer,
-              borderRadius: BorderRadius.circular(12),
+            style: theme.textTheme.bodyLarge?.copyWith(color: p.muted)),
+        const SizedBox(height: Gap.xxl * 1.5),
+        for (final (icon, text) in [
+          (Icons.bookmark_outline_rounded, t.featurePortion),
+          (Icons.quiz_outlined, t.featureQuiz),
+          (Icons.grid_view_outlined, t.featureSchedule),
+          (Icons.compare_arrows_rounded, t.featureSimilar),
+        ])
+          Padding(
+            padding: const EdgeInsets.only(bottom: Gap.l),
+            child: Row(
+              children: [
+                Icon(icon, size: 22, color: p.accent),
+                const SizedBox(width: Gap.m),
+                Expanded(child: Text(text, style: theme.textTheme.bodyLarge)),
+              ],
             ),
-            child: Icon(icon,
-                size: 20, color: theme.colorScheme.onPrimaryContainer),
           ),
-          const SizedBox(width: 14),
-          Expanded(child: Text(text, style: theme.textTheme.bodyLarge)),
-        ],
-      ),
+      ],
     );
   }
 }

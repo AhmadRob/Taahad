@@ -31,6 +31,12 @@ class _QuizPageState extends State<QuizPage> {
   Question get _q => widget.questions[_index];
   bool get _answered => _selected != null;
 
+  @override
+  void dispose() {
+    Recitation.stop();
+    super.dispose();
+  }
+
   void _choose(int i) {
     if (_answered) return; // locked after the first tap
     final correct = i == _q.correctIndex;
@@ -44,17 +50,11 @@ class _QuizPageState extends State<QuizPage> {
     context.read<AppState>().recordAnswer(_q, correct);
   }
 
-  @override
-  void dispose() {
-    Recitation.stop();
-    super.dispose();
-  }
-
   void _next() {
     Recitation.stop();
     if (_index + 1 >= widget.questions.length) {
-      Navigator.of(context).pushReplacement(MaterialPageRoute(
-          builder: (_) => ResultsPage(answers: _answers)));
+      Navigator.of(context).pushReplacement(
+          MaterialPageRoute(builder: (_) => ResultsPage(answers: _answers)));
       return;
     }
     setState(() {
@@ -79,8 +79,7 @@ class _QuizPageState extends State<QuizPage> {
               onPressed: () => Navigator.pop(ctx, false),
               child: Text(t.keepGoing)),
           TextButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: Text(t.leave)),
+              onPressed: () => Navigator.pop(ctx, true), child: Text(t.leave)),
         ],
       ),
     );
@@ -91,8 +90,8 @@ class _QuizPageState extends State<QuizPage> {
   Widget build(BuildContext context) {
     final state = context.watch<AppState>();
     final t = state.t;
+    final p = Palette.of(context);
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     final scale = state.settings.quranFontScale;
     final q = _q;
     final total = widget.questions.length;
@@ -104,73 +103,70 @@ class _QuizPageState extends State<QuizPage> {
       body: SafeArea(
         child: Column(
           children: [
-            // Top bar: close, progress, counter
+            // Top bar. The close icon sits 8px inside its tap area, so the
+            // row starts 8px early to line the icon up with the page margin.
             Padding(
-              padding: const EdgeInsets.fromLTRB(8, 8, 20, 8),
+              padding: const EdgeInsetsDirectional.fromSTEB(
+                  Gap.page - 8, Gap.s, Gap.page, Gap.s),
               child: Row(
                 children: [
-                  IconButton(
-                      onPressed: _close, icon: const Icon(Icons.close_rounded)),
-                  const SizedBox(width: 4),
+                  SizedBox(
+                    width: 40,
+                    height: 40,
+                    child: InkResponse(
+                      onTap: _close,
+                      radius: 22,
+                      child: Icon(Icons.close_rounded, size: 24, color: p.ink),
+                    ),
+                  ),
+                  const SizedBox(width: Gap.s),
                   Expanded(
                       child: SlimBar(
                           value: (_index + (_answered ? 1 : 0)) / total)),
-                  const SizedBox(width: 14),
+                  const SizedBox(width: Gap.m),
                   Text('${t.number(_index + 1)} / ${t.number(total)}',
-                      style: theme.textTheme.labelLarge
-                          ?.copyWith(color: scheme.onSurfaceVariant)),
+                      style: theme.textTheme.labelMedium),
                 ],
               ),
             ),
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+                padding: const EdgeInsets.fromLTRB(
+                    Gap.page, Gap.l, Gap.page, Gap.xxl),
                 children: [
-                  Text(t.questionTitle(q.type),
-                      style: theme.textTheme.titleMedium
-                          ?.copyWith(fontWeight: FontWeight.w700)),
+                  Text(t.questionTitle(q.type), style: theme.textTheme.titleLarge),
                   if (showSurah)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 2),
-                      child: Text(t.surahName(q.anchor.surah),
-                          style: theme.textTheme.bodyMedium
-                              ?.copyWith(color: scheme.onSurfaceVariant)),
-                    ),
-                  const SizedBox(height: 14),
-                  // The question verse
+                    Text(t.surahName(q.anchor.surah),
+                        style: theme.textTheme.bodySmall),
+                  const SizedBox(height: Gap.l),
+                  // The question
                   Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 22, vertical: 24),
+                        horizontal: Gap.xl, vertical: Gap.xl),
                     decoration: BoxDecoration(
-                      color: scheme.primary,
-                      borderRadius: BorderRadius.circular(22),
+                      color: p.sunken,
+                      borderRadius: BorderRadius.circular(Gap.radius),
                     ),
                     child: q.page != null
                         ? Column(
                             children: [
                               Text(t.pageLabel(q.page!),
-                                  style: theme.textTheme.headlineMedium
-                                      ?.copyWith(
-                                          color: scheme.onPrimary,
-                                          fontWeight: FontWeight.w700)),
-                              const SizedBox(height: 4),
+                                  style: theme.textTheme.headlineMedium),
                               Text(t.surahName(q.anchor.surah),
-                                  style: theme.textTheme.bodyLarge?.copyWith(
-                                      color: scheme.onPrimary.withAlpha(200))),
+                                  style: theme.textTheme.bodySmall),
                             ],
                           )
                         : Text(
                             q.prompt,
                             textAlign: TextAlign.center,
                             textDirection: TextDirection.rtl,
-                            style: AppTheme.quran(context,
-                                size: 22, scale: scale, color: scheme.onPrimary),
+                            style: AppTheme.quran(context, size: 23, scale: scale),
                           ),
                   ),
-                  const SizedBox(height: 22),
+                  const SizedBox(height: Gap.xl),
                   for (var i = 0; i < q.options.length; i++)
                     Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
+                      padding: const EdgeInsets.only(bottom: Gap.s),
                       child: _OptionTile(
                         text: q.optionsAreSurahs
                             ? t.surahName(int.parse(q.options[i]))
@@ -195,6 +191,7 @@ class _QuizPageState extends State<QuizPage> {
       ),
       bottomNavigationBar: AnimatedSize(
         duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOutCubic,
         child: !_answered
             ? const SizedBox(width: double.infinity)
             : _FeedbackBar(
@@ -229,38 +226,26 @@ class _OptionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final (Color border, Color fill, IconData? icon, Color? iconColor) =
-        switch (state) {
-      _OptionState.correct => (
-          AppColors.correct,
-          AppColors.correct.withAlpha(24),
-          Icons.check_circle_rounded,
-          AppColors.correct
-        ),
-      _OptionState.wrong => (
-          AppColors.wrong,
-          AppColors.wrong.withAlpha(20),
-          Icons.cancel_rounded,
-          AppColors.wrong
-        ),
-      _ => (scheme.outlineVariant, scheme.surface, null, null),
+    final p = Palette.of(context);
+    final tone = switch (state) {
+      _OptionState.correct => p.good,
+      _OptionState.wrong => p.bad,
+      _ => null,
     };
     final style = isQuran
-        ? AppTheme.quran(context, size: 19, scale: scale)
-        : Theme.of(context)
-            .textTheme
-            .titleMedium
-            ?.copyWith(fontWeight: FontWeight.w600);
+        ? AppTheme.quran(context, size: 20, scale: scale)
+        : Theme.of(context).textTheme.titleMedium;
 
     return AnimatedOpacity(
       duration: const Duration(milliseconds: 200),
-      opacity: state == _OptionState.dimmed ? 0.45 : 1,
+      opacity: state == _OptionState.dimmed ? 0.4 : 1,
       child: Panel(
         onTap: state == _OptionState.idle ? onTap : null,
-        color: fill,
-        borderColor: border,
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+        color: tone == null
+            ? p.surface
+            : Color.alphaBlend(tone.withAlpha(22), p.surface),
+        borderColor: tone ?? p.line,
+        padding: const EdgeInsets.symmetric(horizontal: Gap.l, vertical: Gap.m),
         child: Row(
           children: [
             Expanded(
@@ -271,9 +256,14 @@ class _OptionTile extends StatelessWidget {
                 style: style,
               ),
             ),
-            if (icon != null) ...[
-              const SizedBox(width: 10),
-              Icon(icon, color: iconColor, size: 22),
+            if (tone != null) ...[
+              const SizedBox(width: Gap.s),
+              Icon(
+                  state == _OptionState.correct
+                      ? Icons.check_rounded
+                      : Icons.close_rounded,
+                  color: tone,
+                  size: 20),
             ],
           ],
         ),
@@ -302,49 +292,44 @@ class _FeedbackBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.watch<AppState>().t;
+    final p = Palette.of(context);
     final theme = Theme.of(context);
-    final color = correct ? AppColors.correct : AppColors.wrong;
+    final tone = correct ? p.good : p.bad;
     return Container(
       decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        border: Border(top: BorderSide(color: theme.colorScheme.outlineVariant)),
+        color: p.surface,
+        border: Border(top: BorderSide(color: p.line)),
       ),
       child: SafeArea(
+        top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
+          padding: const EdgeInsets.fromLTRB(Gap.page, Gap.l, Gap.page, Gap.m),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Row(
                 children: [
-                  Icon(correct ? Icons.check_circle_rounded : Icons.info_rounded,
-                      color: color),
-                  const SizedBox(width: 10),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(correct ? t.wellDone : t.notQuite,
-                            style: theme.textTheme.titleMedium?.copyWith(
-                                color: color, fontWeight: FontWeight.w700)),
-                        Text(reference,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                                color: theme.colorScheme.onSurfaceVariant)),
+                            style: theme.textTheme.titleMedium
+                                ?.copyWith(color: tone)),
+                        Text(reference, style: theme.textTheme.bodySmall),
                         if (note != null)
                           Text(note!,
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                  color: theme.colorScheme.primary,
-                                  fontWeight: FontWeight.w600)),
+                              style: theme.textTheme.bodySmall
+                                  ?.copyWith(color: p.ink)),
                       ],
                     ),
                   ),
                   _ListenButton(verse: verse, label: t.listen),
                 ],
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: Gap.m),
               FilledButton(
                 onPressed: onNext,
-                style: FilledButton.styleFrom(backgroundColor: color),
                 child: Text(isLast ? t.seeResults : t.next),
               ),
             ],
@@ -363,28 +348,21 @@ class _ListenButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     return StreamBuilder(
       stream: Recitation.state,
       builder: (context, snap) {
-        final st = snap.data;
-        final busy = Recitation.current == verse &&
-            st != null &&
-            st.playing &&
-            st.processingState.name != 'completed';
-        final loading = busy &&
-            (st.processingState.name == 'loading' ||
-                st.processingState.name == 'buffering');
+        final key = Recitation.verseKey(verse);
+        final active = Recitation.isActive(key, snap.data);
         return TextButton.icon(
-          onPressed: () => busy ? Recitation.stop() : Recitation.play(verse),
-          icon: loading
+          onPressed: () => active ? Recitation.stop() : Recitation.play(verse),
+          icon: active && Recitation.isLoading(snap.data)
               ? const SizedBox(
-                  width: 18,
-                  height: 18,
+                  width: 16,
+                  height: 16,
                   child: CircularProgressIndicator(strokeWidth: 2))
-              : Icon(busy ? Icons.stop_rounded : Icons.volume_up_rounded),
+              : Icon(active ? Icons.stop_rounded : Icons.volume_up_rounded,
+                  size: 20),
           label: Text(label),
-          style: TextButton.styleFrom(foregroundColor: scheme.primary),
         );
       },
     );

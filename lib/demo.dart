@@ -3,9 +3,11 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import 'core/theme.dart';
 import 'data/quran_source.dart';
 import 'models/question.dart';
 import 'models/verse_ref.dart';
+import 'pages/kahf_page.dart';
 import 'pages/onboarding_page.dart';
 import 'pages/quiz_page.dart';
 import 'pages/results_page.dart';
@@ -32,7 +34,12 @@ class Demo {
     if (!active) return null;
     final p = _params;
     await state.seedDemo(
-        lang: p['lang'] == 'en' ? 'en' : 'ar', dark: p['theme'] == 'dark');
+      lang: p['lang'] == 'en' ? 'en' : 'ar',
+      dark: p['theme'] == 'dark',
+      style: AppStyle.values.firstWhere((s) => s.name == p['style'],
+          orElse: () => AppStyle.teal),
+    );
+    state.forceFriday = p['friday'] == '1';
 
     final gen = QuestionGenerator(Random(3));
     switch (p['screen']) {
@@ -46,6 +53,8 @@ class Demo {
         return const ShellPage(initialIndex: 2);
       case 'settings':
         return const ShellPage(initialIndex: 3);
+      case 'kahf':
+        return const KahfPage();
       case 'similar':
         await SimilarVerses.load();
         return const SimilarPage();

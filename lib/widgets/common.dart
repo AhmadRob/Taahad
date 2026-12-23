@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
 
-/// A flat rounded surface with a hairline border — the base card of the app.
+import '../core/theme.dart';
+
+/// Base card: surface, hairline border, no shadow.
 class Panel extends StatelessWidget {
   const Panel({
     super.key,
     required this.child,
-    this.padding = const EdgeInsets.all(20),
+    this.padding = const EdgeInsets.all(Gap.l),
     this.color,
-    this.onTap,
     this.borderColor,
+    this.onTap,
   });
 
   final Widget child;
@@ -19,74 +21,227 @@ class Panel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final radius = BorderRadius.circular(20);
+    final p = Palette.of(context);
+    final radius = BorderRadius.circular(Gap.radius);
     return Material(
-      color: color ?? scheme.surface,
-      borderRadius: radius,
-      child: InkWell(
+      color: color ?? p.surface,
+      shape: RoundedRectangleBorder(
         borderRadius: radius,
+        side: BorderSide(color: borderColor ?? p.line),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
         onTap: onTap,
-        child: Container(
-          padding: padding,
-          decoration: BoxDecoration(
-            borderRadius: radius,
-            border: Border.all(
-                color: borderColor ?? scheme.outlineVariant, width: 1.2),
-          ),
-          child: child,
-        ),
+        child: Padding(padding: padding, child: child),
       ),
     );
   }
 }
 
-/// Small number + label tile.
-class StatTile extends StatelessWidget {
-  const StatTile(
-      {super.key, required this.icon, required this.value, required this.label});
+/// Screen title block. Same top spacing on every screen.
+class PageHeader extends StatelessWidget {
+  const PageHeader(
+      {super.key, required this.title, this.eyebrow, this.subtitle, this.trailing});
 
-  final IconData icon;
-  final String value;
-  final String label;
+  final String title;
+  final String? eyebrow;
+  final String? subtitle;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Panel(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    return Padding(
+      padding: const EdgeInsets.only(top: Gap.m, bottom: Gap.xl),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          Icon(icon, size: 20, color: theme.colorScheme.primary),
-          const SizedBox(height: 10),
-          Text(value,
-              style: theme.textTheme.titleLarge
-                  ?.copyWith(fontWeight: FontWeight.w700)),
-          Text(label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodySmall
-                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (eyebrow != null)
+                  Text(eyebrow!, style: theme.textTheme.bodySmall),
+                Text(title, style: theme.textTheme.headlineMedium),
+                if (subtitle != null) ...[
+                  const SizedBox(height: Gap.xs),
+                  Text(subtitle!,
+                      style: theme.textTheme.bodyMedium
+                          ?.copyWith(color: Palette.of(context).muted)),
+                ],
+              ],
+            ),
+          ),
+          if (trailing != null) trailing!,
         ],
       ),
     );
   }
 }
 
+/// Small grey label above a group.
 class SectionLabel extends StatelessWidget {
-  const SectionLabel(this.text, {super.key});
+  const SectionLabel(this.text, {super.key, this.trailing});
   final String text;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsetsDirectional.only(start: 4, top: 24, bottom: 10),
+      padding: const EdgeInsetsDirectional.only(
+          start: Gap.xs, top: Gap.xxl, bottom: Gap.s),
+      child: Row(
+        children: [
+          Expanded(
+              child: Text(text, style: Theme.of(context).textTheme.labelMedium)),
+          if (trailing != null) trailing!,
+        ],
+      ),
+    );
+  }
+}
+
+/// Rows inside one card, separated by hairlines.
+class ListGroup extends StatelessWidget {
+  const ListGroup({super.key, required this.children});
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(context);
+    return Panel(
+      padding: EdgeInsets.zero,
+      child: Column(
+        children: [
+          for (var i = 0; i < children.length; i++) ...[
+            if (i > 0)
+              Divider(height: 1, indent: Gap.l, endIndent: Gap.l, color: p.line),
+            children[i],
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// One tappable row: icon, title, optional subtitle and trailing widget.
+class ListRow extends StatelessWidget {
+  const ListRow({
+    super.key,
+    required this.title,
+    this.icon,
+    this.subtitle,
+    this.trailing,
+    this.onTap,
+    this.titleColor,
+  });
+
+  final IconData? icon;
+  final String title;
+  final String? subtitle;
+  final Widget? trailing;
+  final VoidCallback? onTap;
+  final Color? titleColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(context);
+    final theme = Theme.of(context);
+    return InkWell(
+      onTap: onTap,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 60),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: Gap.l, vertical: Gap.m),
+          child: Row(
+            children: [
+              if (icon != null) ...[
+                Icon(icon, size: 22, color: titleColor ?? p.accent),
+                const SizedBox(width: Gap.m),
+              ],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(title,
+                        style: theme.textTheme.titleMedium
+                            ?.copyWith(color: titleColor)),
+                    if (subtitle != null)
+                      Text(subtitle!, style: theme.textTheme.bodySmall),
+                  ],
+                ),
+              ),
+              if (trailing != null)
+                trailing!
+              else if (onTap != null)
+                Icon(Icons.chevron_right_rounded, size: 22, color: p.muted),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Numbers side by side in one card, split by hairlines.
+class StatStrip extends StatelessWidget {
+  const StatStrip({super.key, required this.items});
+
+  /// (value, label)
+  final List<(String, String)> items;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(context);
+    final theme = Theme.of(context);
+    return Panel(
+      padding: const EdgeInsets.symmetric(vertical: Gap.l),
+      child: IntrinsicHeight(
+        child: Row(
+          children: [
+            for (var i = 0; i < items.length; i++) ...[
+              if (i > 0) VerticalDivider(width: 1, color: p.line),
+              Expanded(
+                child: Column(
+                  children: [
+                    Text(items[i].$1, style: theme.textTheme.titleLarge),
+                    const SizedBox(height: 2),
+                    Text(items[i].$2,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall),
+                  ],
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Small rounded tag.
+class Tag extends StatelessWidget {
+  const Tag(this.text, {super.key, this.strong = false});
+  final String text;
+  final bool strong;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: Gap.s, vertical: 3),
+      decoration: BoxDecoration(
+        color: strong ? p.accentSoft : p.sunken,
+        borderRadius: BorderRadius.circular(8),
+      ),
       child: Text(text,
-          style: theme.textTheme.labelLarge?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-              fontWeight: FontWeight.w600)),
+          style: Theme.of(context)
+              .textTheme
+              .labelSmall
+              ?.copyWith(color: strong ? p.accent : p.muted)),
     );
   }
 }
@@ -99,14 +254,124 @@ class SlimBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final p = Palette.of(context);
     return ClipRRect(
       borderRadius: BorderRadius.circular(99),
       child: LinearProgressIndicator(
         value: value.clamp(0.0, 1.0).toDouble(),
-        minHeight: 6,
-        backgroundColor: scheme.outlineVariant,
-        color: color ?? scheme.primary,
+        minHeight: 4,
+        backgroundColor: p.line,
+        color: color ?? p.accent,
+      ),
+    );
+  }
+}
+
+class NavItem {
+  final IconData icon;
+  final IconData activeIcon;
+  final String label;
+  const NavItem(this.icon, this.activeIcon, this.label);
+}
+
+/// Floating pill navigation: icons only, the active tab shows its label.
+class FloatingNavBar extends StatelessWidget {
+  const FloatingNavBar(
+      {super.key, required this.items, required this.index, required this.onTap});
+
+  final List<NavItem> items;
+  final int index;
+  final ValueChanged<int> onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(context);
+    final theme = Theme.of(context);
+    return SafeArea(
+      minimum: const EdgeInsets.only(bottom: Gap.m),
+      child: Center(
+        heightFactor: 1,
+        child: Container(
+          height: 60,
+          padding: const EdgeInsets.all(6),
+          decoration: BoxDecoration(
+            color: p.surface,
+            borderRadius: BorderRadius.circular(30),
+            border: Border.all(color: p.line),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withAlpha(
+                    theme.brightness == Brightness.dark ? 60 : 14),
+                blurRadius: 24,
+                offset: const Offset(0, 8),
+              ),
+            ],
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (var i = 0; i < items.length; i++)
+                _NavButton(
+                  item: items[i],
+                  active: i == index,
+                  onTap: () => onTap(i),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _NavButton extends StatelessWidget {
+  const _NavButton(
+      {required this.item, required this.active, required this.onTap});
+  final NavItem item;
+  final bool active;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(context);
+    return Semantics(
+      button: true,
+      selected: active,
+      label: item.label,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+          height: 48,
+          padding: EdgeInsets.symmetric(horizontal: active ? 16 : 14),
+          decoration: BoxDecoration(
+            color: active ? p.accentSoft : Colors.transparent,
+            borderRadius: BorderRadius.circular(24),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(active ? item.activeIcon : item.icon,
+                  size: 22, color: active ? p.accent : p.muted),
+              AnimatedSize(
+                duration: const Duration(milliseconds: 220),
+                curve: Curves.easeOutCubic,
+                child: active
+                    ? Padding(
+                        padding: const EdgeInsetsDirectional.only(start: Gap.s),
+                        child: Text(item.label,
+                            style: Theme.of(context)
+                                .textTheme
+                                .labelLarge
+                                ?.copyWith(color: p.accent)),
+                      )
+                    : const SizedBox.shrink(),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

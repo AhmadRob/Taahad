@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../core/theme.dart';
 import '../models/portion.dart';
 import '../state/app_state.dart';
 import '../widgets/portion_picker.dart';
@@ -26,7 +27,7 @@ class _PortionPageState extends State<PortionPage> {
           initial: state.portion, onChanged: (p) => _portion = p),
       bottomNavigationBar: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+          padding: const EdgeInsets.fromLTRB(Gap.page, Gap.s, Gap.page, Gap.m),
           child: FilledButton(
               onPressed: () async {
                 if (_portion.isEmpty) {

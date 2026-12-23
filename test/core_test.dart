@@ -12,6 +12,9 @@ import 'package:taahad/services/similar_verses.dart';
 import 'package:taahad/services/question_generator.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(() async => QuranSource.init());
+
   group('FSRS memory engine', () {
     test('a right answer on a new verse schedules it days ahead', () {
       final c = Fsrs.review(null, true, 100);
@@ -123,10 +126,14 @@ void main() {
   });
 
   group('Verse text', () {
-    test('the basmala is not part of the first verse', () {
-      expect(QuranSource.verse(67, 1).startsWith('تَبَارَكَ') ||
-          !QuranSource.verse(67, 1).contains('ٱلرَّحِيمِ'), isTrue);
-      expect(QuranSource.verse(1, 1).contains('بِسْمِ'), isTrue);
+    test('the basmala is only verse 1 of Al-Fatiha', () {
+      expect(QuranSource.plain(67, 1).startsWith('تبارك'), isTrue);
+      expect(QuranSource.plain(1, 1), 'بسم الله الرحمن الرحيم');
+    });
+
+    test('verse text has no ayah number at the end', () {
+      expect(RegExp(r'[\u0660-\u0669]$').hasMatch(QuranSource.verse(2, 255)),
+          isFalse);
     });
   });
 
@@ -147,7 +154,8 @@ void main() {
   });
 
   group('Similar verses', () {
-    final pairs = buildSimilarPairs(0);
+    late final List<List<int>> pairs;
+    setUpAll(() => pairs = buildSimilarPairs(QuranSource.allPlain));
 
     test('finds many look-alike pairs', () {
       expect(pairs.length, greaterThan(150));

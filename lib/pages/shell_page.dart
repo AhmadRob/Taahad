@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../state/app_state.dart';
+import '../widgets/common.dart';
 import 'home_page.dart';
 import 'map_page.dart';
 import 'progress_page.dart';
@@ -22,37 +23,22 @@ class _ShellPageState extends State<ShellPage> {
   Widget build(BuildContext context) {
     final t = context.watch<AppState>().t;
     return Scaffold(
+      extendBody: true,
       body: SafeArea(
+        bottom: false,
         child: IndexedStack(
           index: _index,
-          children: const [
-            HomePage(),
-            MapPage(),
-            ProgressPage(),
-            SettingsPage()
-          ],
+          children: const [HomePage(), MapPage(), ProgressPage(), SettingsPage()],
         ),
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: (i) => setState(() => _index = i),
-        destinations: [
-          NavigationDestination(
-              icon: const Icon(Icons.home_outlined),
-              selectedIcon: const Icon(Icons.home_rounded),
-              label: t.navHome),
-          NavigationDestination(
-              icon: const Icon(Icons.grid_view_outlined),
-              selectedIcon: const Icon(Icons.grid_view_rounded),
-              label: t.navMap),
-          NavigationDestination(
-              icon: const Icon(Icons.insights_outlined),
-              selectedIcon: const Icon(Icons.insights_rounded),
-              label: t.navProgress),
-          NavigationDestination(
-              icon: const Icon(Icons.tune_outlined),
-              selectedIcon: const Icon(Icons.tune_rounded),
-              label: t.navSettings),
+      bottomNavigationBar: FloatingNavBar(
+        index: _index,
+        onTap: (i) => setState(() => _index = i),
+        items: [
+          NavItem(Icons.home_outlined, Icons.home_rounded, t.navHome),
+          NavItem(Icons.grid_view_outlined, Icons.grid_view_rounded, t.navMap),
+          NavItem(Icons.insights_outlined, Icons.insights_rounded, t.navProgress),
+          NavItem(Icons.tune_outlined, Icons.tune_rounded, t.navSettings),
         ],
       ),
     );

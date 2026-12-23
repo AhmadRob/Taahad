@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../core/theme.dart';
 import 'question.dart';
 
 class AppSettings {
   final String lang; // 'ar' or 'en'
+  final AppStyle style;
+  final bool fridayReminder;
   final ThemeMode themeMode;
   final double quranFontScale;
   final int sessionLength;
@@ -14,6 +17,8 @@ class AppSettings {
 
   const AppSettings({
     this.lang = 'ar',
+    this.style = AppStyle.teal,
+    this.fridayReminder = false,
     this.themeMode = ThemeMode.system,
     this.quranFontScale = 1.0,
     this.sessionLength = 10,
@@ -32,6 +37,8 @@ class AppSettings {
 
   AppSettings copyWith({
     String? lang,
+    AppStyle? style,
+    bool? fridayReminder,
     ThemeMode? themeMode,
     double? quranFontScale,
     int? sessionLength,
@@ -42,6 +49,8 @@ class AppSettings {
   }) =>
       AppSettings(
         lang: lang ?? this.lang,
+        style: style ?? this.style,
+        fridayReminder: fridayReminder ?? this.fridayReminder,
         themeMode: themeMode ?? this.themeMode,
         quranFontScale: quranFontScale ?? this.quranFontScale,
         sessionLength: sessionLength ?? this.sessionLength,
@@ -53,6 +62,8 @@ class AppSettings {
 
   Map<String, dynamic> toJson() => {
         'lang': lang,
+        'style': style.name,
+        'fri': fridayReminder,
         'theme': themeMode.index,
         'font': quranFontScale,
         'len': sessionLength,
@@ -70,6 +81,9 @@ class AppSettings {
         .toSet();
     return AppSettings(
       lang: j['lang'] as String? ?? d.lang,
+      style: AppStyle.values.firstWhere((s) => s.name == j['style'],
+          orElse: () => d.style),
+      fridayReminder: j['fri'] as bool? ?? d.fridayReminder,
       themeMode: ThemeMode.values[(j['theme'] as int?) ?? d.themeMode.index],
       quranFontScale: (j['font'] as num?)?.toDouble() ?? d.quranFontScale,
       sessionLength: j['len'] as int? ?? d.sessionLength,

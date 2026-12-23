@@ -1,59 +1,97 @@
+import 'dart:convert';
+
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:quran/quran.dart' as q;
 
-/// The only place that talks to the `quran` package.
-/// If the package API changes, fix it here and nowhere else.
+/// All Quran data used by the app.
+///
+/// Verse text and page numbers come from the King Fahd Glorious Quran
+/// Printing Complex (Hafs Uthmanic data v18), bundled in assets/quran, so
+/// they match the bundled UthmanicHafs font exactly. Names, juz ranges and
+/// audio links come from the `quran` package.
 class QuranSource {
   QuranSource._();
 
   static const int surahCount = 114;
   static const int juzCount = 30;
+  static const int pageCount = 604;
+  static const int verseTotal = 6236;
+
+  static List<String>? _text;
+  static List<String>? _plain;
+  static List<int>? _pageOf;
+  static final List<int> _offset = _buildOffsets();
+
+  static bool get isLoaded => _text != null;
+
+  /// Loads the bundled text. Call once before runApp.
+  static Future<void> init() async {
+    if (isLoaded) return;
+    final raw = await rootBundle.loadString('assets/quran/hafs.json');
+    loadFromJson(raw);
+  }
+
+  static void loadFromJson(String raw) {
+    final j = jsonDecode(raw) as Map<String, dynamic>;
+    _text = (j['text'] as List).cast<String>();
+    _plain = (j['plain'] as List).cast<String>();
+    _pageOf = (j['page'] as List).cast<int>();
+  }
+
+  static List<int> _buildOffsets() {
+    final o = List<int>.filled(surahCount + 2, 0);
+    for (var s = 1; s <= surahCount; s++) {
+      o[s + 1] = o[s] + q.getVerseCount(s);
+    }
+    return o;
+  }
+
+  /// Index of a verse in Mushaf order (0 .. 6235).
+  static int indexOf(int surah, int ayah) => _offset[surah] + ayah - 1;
 
   static int verseCount(int surah) => q.getVerseCount(surah);
 
-  /// Verse text. The package prefixes the basmala to the first verse of
-  /// most surahs; it is not part of the verse, so it is removed here.
-  static String verse(int surah, int ayah) {
-    final text = q.getVerse(surah, ayah);
-    if (ayah != 1 || surah == 1) return text;
-    return _stripBasmala(text);
-  }
+  /// Uthmani text, without the ayah number.
+  static String verse(int surah, int ayah) => _text![indexOf(surah, ayah)];
 
-  static final _marks = RegExp('[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]');
-  static String _plain(String w) =>
-      w.replaceAll(_marks, '').replaceAll(RegExp('[ٱأإآ]'), 'ا');
+  /// Plain spelling (no diacritics), used for matching.
+  static String plain(int surah, int ayah) => _plain![indexOf(surah, ayah)];
 
-  static String _stripBasmala(String text) {
-    final words = text.split(' ');
-    if (words.length > 4 &&
-        _plain(words[0]) == 'بسم' &&
-        _plain(words[1]) == 'الله' &&
-        _plain(words[2]) == 'الرحمن' &&
-        _plain(words[3]) == 'الرحيم') {
-      return words.sublist(4).join(' ').trim();
-    }
-    return text;
-  }
+  /// All plain texts in Mushaf order (for background work).
+  static List<String> get allPlain => _plain!;
+
+  /// Ayah-end mark: the UthmanicHafs font draws Arabic digits that follow a
+  /// no-break space as the ornate verse marker.
+  static String verseEndSymbol(int ayah) => '\u00a0${_arabicDigits(ayah)}';
+
+  static String _arabicDigits(int n) => '$n'
+      .split('')
+      .map((c) => String.fromCharCode(0x0660 + int.parse(c)))
+      .join();
 
   static String surahNameArabic(int surah) => q.getSurahNameArabic(surah);
 
   static String surahNameLatin(int surah) => q.getSurahName(surah);
 
-  static String verseEndSymbol(int ayah) => q.getVerseEndSymbol(ayah);
-
-  static const int pageCount = 604;
+  /// Madinah Mushaf page of a verse.
+  static int page(int surah, int ayah) => _pageOf![indexOf(surah, ayah)];
 
   static int juzOf(int surah, int ayah) => q.getJuzNumber(surah, ayah);
 
-  /// Madinah Mushaf page of a verse.
-  static int page(int surah, int ayah) => q.getPageNumber(surah, ayah);
+  /// surah -> [firstAyah, lastAyah] for one juz.
+  static Map<int, List<int>> juzRanges(int juz) =>
+      q.getSurahAndVersesFromJuz(juz);
 
   /// Streamed recitation of one verse (Mishary Alafasy).
   static String audioUrl(int surah, int ayah) =>
       q.getAudioURLByVerse(surah, ayah);
 
+  /// Streamed recitation of a whole surah (Mishary Alafasy).
+  static String surahAudioUrl(int surah) => q.getAudioURLBySurah(surah);
+
   static List<List<List<int>>>? _pages;
 
-  /// Verses on each page, in order: index 0 = page 1. Each entry is [surah, ayah].
+  /// Verses on a page, in order. Each entry is [surah, ayah].
   static List<List<int>> versesOnPage(int page) {
     _pages ??= _buildPages();
     return _pages![page - 1];
@@ -64,40 +102,43 @@ class QuranSource {
     for (var s = 1; s <= surahCount; s++) {
       final count = verseCount(s);
       for (var a = 1; a <= count; a++) {
-        final p = page(s, a).clamp(1, pageCount).toInt();
-        pages[p - 1].add([s, a]);
+        pages[page(s, a) - 1].add([s, a]);
       }
     }
     return pages;
   }
 
-  /// surah -> [firstAyah, lastAyah] for one juz.
-  static Map<int, List<int>> juzRanges(int juz) =>
-      q.getSurahAndVersesFromJuz(juz);
-
-  /// verse text -> surah of every place it appears (repeats included).
   static Map<String, List<int>>? _textIndex;
 
-  static Map<String, List<int>> get _index => _textIndex ??= _buildTextIndex();
+  static Map<String, List<int>> get _index => _textIndex ??= () {
+        final index = <String, List<int>>{};
+        for (var s = 1; s <= surahCount; s++) {
+          final count = verseCount(s);
+          for (var a = 1; a <= count; a++) {
+            index.putIfAbsent(plain(s, a), () => <int>[]).add(s);
+          }
+        }
+        return index;
+      }();
 
   /// Surahs that contain a verse with exactly this text.
-  /// Used so "which surah?" never offers a second correct answer.
-  static Set<int> surahsContaining(String text) =>
-      (_index[text] ?? const <int>[]).toSet();
+  static Set<int> surahsContaining(String text) {
+    final key = _plainOfText(text);
+    return (_index[key] ?? const <int>[]).toSet();
+  }
 
   /// How many times this exact verse text appears in the Quran.
-  /// Repeated verses (e.g. the refrain of Ar-Rahman) can't have one
-  /// "next verse", so the quiz skips that question type for them.
-  static int occurrences(String text) => _index[text]?.length ?? 0;
+  static int occurrences(String text) =>
+      _index[_plainOfText(text)]?.length ?? 0;
 
-  static Map<String, List<int>> _buildTextIndex() {
-    final index = <String, List<int>>{};
-    for (var s = 1; s <= surahCount; s++) {
-      final count = verseCount(s);
-      for (var a = 1; a <= count; a++) {
-        index.putIfAbsent(verse(s, a), () => <int>[]).add(s);
+  static final Map<String, String> _textToPlain = {};
+
+  static String _plainOfText(String text) {
+    if (_textToPlain.isEmpty) {
+      for (var i = 0; i < _text!.length; i++) {
+        _textToPlain[_text![i]] = _plain![i];
       }
     }
-    return index;
+    return _textToPlain[text] ?? text;
   }
 }

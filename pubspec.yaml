@@ -38,6 +38,10 @@ flutter:
           weight: 600
         - asset: assets/fonts/IBMPlexSansArabic-Bold.ttf
           weight: 700
-    - family: AmiriQuran
+    # King Fahd Glorious Quran Printing Complex — Uthmanic Hafs v18
+    - family: UthmanicHafs
       fonts:
-        - asset: assets/fonts/AmiriQuran-Regular.ttf
+        - asset: assets/fonts/UthmanicHafs.ttf
+  assets:
+    - assets/quran/hafs.json
+    - assets/icon-1024.png
