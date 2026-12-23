@@ -20,6 +20,9 @@ import '../services/question_generator.dart';
 import '../services/reminder_service.dart';
 import '../services/similar_verses.dart';
 
+/// Memory level of a verse or a page, strongest last.
+enum MemoryLevel { fresh, weak, steady, mastered }
+
 /// Answers on one day.
 class DayStat {
   final int answered;
@@ -589,16 +592,49 @@ class AppState extends ChangeNotifier {
   // ---- memory (FSRS) ---------------------------------------------------------
 
   /// Recall chance today for a verse, or null if never practised.
-  double? recallOf(VerseRef v) => cards[v.key]?.retrievability(todayNumber());
+  /// A verse you just missed counts as half remembered, not as fresh:
+  /// the model's recall chance is 100% on the day of any answer.
+  double? recallOf(VerseRef v) => recallFor(cards[v.key], todayNumber());
+
+  static double? recallFor(CardState? c, int today) {
+    if (c == null) return null;
+    final r = c.retrievability(today);
+    return c.lastCorrect ? r : (r < 0.5 ? r : 0.5);
+  }
+
+  /// One rule for the four levels, used by the map, the strip and the
+  /// Mushaf, so they always agree.
+  MemoryLevel levelOf(VerseRef v) => levelFor(cards[v.key], todayNumber());
+
+  static MemoryLevel levelFor(CardState? c, int today) {
+    if (c == null) return MemoryLevel.fresh;
+    final r = recallFor(c, today)!;
+    if (c.isWeak || r < 0.8) return MemoryLevel.weak;
+    if (c.isMastered && r >= 0.9) return MemoryLevel.mastered;
+    return MemoryLevel.steady;
+  }
+
+  /// A page is as weak as its weakest practised verse: one missed verse
+  /// makes the page red. Mastered only when every verse on it is.
+  MemoryLevel levelOfVerses(Iterable<VerseRef> verses) {
+    var any = false, allMastered = true;
+    for (final v in verses) {
+      final l = levelOf(v);
+      if (l == MemoryLevel.weak) return MemoryLevel.weak;
+      if (l != MemoryLevel.fresh) any = true;
+      if (l != MemoryLevel.mastered) allMastered = false;
+    }
+    if (!any) return MemoryLevel.fresh;
+    return allMastered ? MemoryLevel.mastered : MemoryLevel.steady;
+  }
 
   /// Average recall chance today over the practised verses in [verses].
   double? retentionOf(Iterable<VerseRef> verses) {
-    final today = todayNumber();
     var sum = 0.0, n = 0;
     for (final v in verses) {
-      final c = cards[v.key];
-      if (c == null) continue;
-      sum += c.retrievability(today);
+      final r = recallOf(v);
+      if (r == null) continue;
+      sum += r;
       n++;
     }
     return n == 0 ? null : sum / n;

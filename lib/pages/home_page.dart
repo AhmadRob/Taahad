@@ -280,7 +280,7 @@ class _HifzStrip extends StatelessWidget {
                     width: w,
                     height: 22,
                     decoration: BoxDecoration(
-                      color: strengthColor(state.retentionOf(byPage[pg]!), p),
+                      color: strengthColor(state.levelOfVerses(byPage[pg]!), p),
                       borderRadius: BorderRadius.circular(4),
                     ),
                   ),

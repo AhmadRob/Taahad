@@ -12,20 +12,20 @@ import 'portion_page.dart';
 import 'progress_page.dart';
 
 /// Four levels, one hue for good memory and red only when it needs work.
-/// null = never practised.
-Color strengthColor(double? r, Palette p) {
-  if (r == null) return p.sunken;
-  if (r >= 0.9) return p.accent;
-  if (r >= 0.8) return Color.alphaBlend(p.accent.withAlpha(110), p.surface);
-  return p.bad;
-}
+Color strengthColor(MemoryLevel l, Palette p) => switch (l) {
+      MemoryLevel.fresh => p.sunken,
+      MemoryLevel.weak => p.bad,
+      MemoryLevel.steady =>
+        Color.alphaBlend(p.accent.withAlpha(110), p.surface),
+      MemoryLevel.mastered => p.accent,
+    };
 
-Color _onStrength(double? r, Palette p) {
-  if (r == null) return p.muted;
-  if (r >= 0.9) return p.onAccent;
-  if (r >= 0.8) return p.ink;
-  return Colors.white;
-}
+Color _onStrength(MemoryLevel l, Palette p) => switch (l) {
+      MemoryLevel.fresh => p.muted,
+      MemoryLevel.weak => Colors.white,
+      MemoryLevel.steady => p.ink,
+      MemoryLevel.mastered => p.onAccent,
+    };
 
 /// My hifz: what you know, page by page, one juz at a time.
 class HifzPage extends StatefulWidget {
@@ -57,7 +57,7 @@ class _HifzPageState extends State<HifzPage> {
     final pages = juz == null ? <int>[] : byJuz[juz]!;
     final weakPages = [
       for (final pg in pages)
-        if ((state.retentionOf(byPage[pg]!) ?? 1) < 0.8) pg
+        if (state.levelOfVerses(byPage[pg]!) == MemoryLevel.weak) pg
     ]..sort((a, b) => (state.retentionOf(byPage[a]!) ?? 1)
         .compareTo(state.retentionOf(byPage[b]!) ?? 1));
 
@@ -85,10 +85,10 @@ class _HifzPageState extends State<HifzPage> {
           mainAxisSpacing: Gap.s,
           crossAxisSpacing: Gap.m,
           children: [
-            _Legend(color: strengthColor(0.95, p), label: t.legendStrong, hint: t.legendStrongHint),
-            _Legend(color: strengthColor(0.85, p), label: t.legendSteady, hint: t.legendSteadyHint),
-            _Legend(color: strengthColor(0.5, p), label: t.legendWeak, hint: t.legendWeakHint),
-            _Legend(color: strengthColor(null, p), label: t.legendNew, hint: t.legendNewHint),
+            _Legend(color: strengthColor(MemoryLevel.mastered, p), label: t.legendStrong, hint: t.legendStrongHint),
+            _Legend(color: strengthColor(MemoryLevel.steady, p), label: t.legendSteady, hint: t.legendSteadyHint),
+            _Legend(color: strengthColor(MemoryLevel.weak, p), label: t.legendWeak, hint: t.legendWeakHint),
+            _Legend(color: strengthColor(MemoryLevel.fresh, p), label: t.legendNew, hint: t.legendNewHint),
           ],
         ),
         const SizedBox(height: Gap.l),
@@ -245,7 +245,7 @@ class _PageTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = context.watch<AppState>();
     final p = Palette.of(context);
-    final r = state.retentionOf(verses);
+    final r = state.levelOfVerses(verses);
     return Material(
       color: strengthColor(r, p),
       borderRadius: BorderRadius.circular(10),

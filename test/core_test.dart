@@ -240,4 +240,24 @@ void main() {
           'الآيات التي أخطأت فيها تعود إليك غدًا، والباقية تعود بعد ٣ إلى ٧ أيام، ثم تتباعد كلما ثبتت.');
     });
   });
+
+  group('Memory levels (map colours)', () {
+    test('a wrong answer on a new verse is red at once', () {
+      final c = Fsrs.review(null, false, 100);
+      expect(AppState.levelFor(c, 100), MemoryLevel.weak);
+    });
+    test('one right answer is steady, not mastered', () {
+      final c = Fsrs.review(null, true, 100);
+      expect(AppState.levelFor(c, 100), MemoryLevel.steady);
+    });
+    test('never asked is not revised yet', () {
+      expect(AppState.levelFor(null, 100), MemoryLevel.fresh);
+    });
+    test('right after a mistake stays red until it holds', () {
+      var c = Fsrs.review(null, false, 100);
+      c = Fsrs.review(c, true, 100);
+      expect(AppState.levelFor(c, 100), MemoryLevel.weak);
+    });
+  });
 }
+

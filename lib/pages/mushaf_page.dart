@@ -133,12 +133,12 @@ class _PageTextState extends State<_PageText> {
 
   /// Soft tint for a verse: same order as the map, lighter so the page
   /// still reads like a Mushaf.
-  Color? _tint(double? r, Palette p) {
-    if (r == null) return null;
-    if (r >= 0.9) return p.accent.withAlpha(22);
-    if (r >= 0.8) return p.accent.withAlpha(12);
-    return p.bad.withAlpha(42);
-  }
+  Color? _tint(MemoryLevel l, Palette p) => switch (l) {
+        MemoryLevel.fresh => null,
+        MemoryLevel.weak => p.bad.withAlpha(48),
+        MemoryLevel.steady => p.accent.withAlpha(12),
+        MemoryLevel.mastered => p.accent.withAlpha(22),
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -187,7 +187,7 @@ class _PageTextState extends State<_PageText> {
       final tap = TapGestureRecognizer()
         ..onTap = () => _verseSheet(context, ref);
       _taps.add(tap);
-      final tint = state.mushafColours ? _tint(state.recallOf(ref), p) : null;
+      final tint = state.mushafColours ? _tint(state.levelOf(ref), p) : null;
       spans.add(TextSpan(
         text: '${QuranSource.verse(s, a)}${QuranSource.verseEndSymbol(a)} ',
         recognizer: tap,
@@ -240,15 +240,14 @@ void _verseSheet(BuildContext context, VerseRef v) {
     builder: (ctx) {
       final p = Palette.of(ctx);
       final theme = Theme.of(ctx);
-      final r = state.recallOf(v);
+      final r = state.levelOf(v);
       final inPortion = state.portionVerses.contains(v);
-      final level = r == null
-          ? t.legendNew
-          : r >= 0.9
-              ? t.legendStrong
-              : r >= 0.8
-                  ? t.legendSteady
-                  : t.legendWeak;
+      final level = switch (r) {
+        MemoryLevel.fresh => t.legendNew,
+        MemoryLevel.weak => t.legendWeak,
+        MemoryLevel.steady => t.legendSteady,
+        MemoryLevel.mastered => t.legendStrong,
+      };
       return SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(Gap.page, 0, Gap.page, Gap.l),
