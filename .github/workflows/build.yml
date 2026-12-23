@@ -73,3 +73,14 @@ jobs:
         with:
           name: taahad-apk
           path: build/app/outputs/flutter-apk/app-release.apk
+      # On the next branch, keep the APK on the "v1.3-preview" release so it
+      # has one direct download link.
+      - name: Attach APK to preview release
+        if: github.ref == 'refs/heads/next'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          cp build/app/outputs/flutter-apk/app-release.apk Taahad-preview.apk
+          gh release view v1.3-preview >/dev/null 2>&1 || gh release create v1.3-preview --target next --prerelease --title "v1.3 preview" --notes "Preview build from the next branch. Not on the Play Store yet."
+          gh release upload v1.3-preview Taahad-preview.apk --clobber
