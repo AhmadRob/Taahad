@@ -7,6 +7,7 @@ import '../models/verse_ref.dart';
 import '../state/app_state.dart';
 import '../widgets/common.dart';
 import 'home_page.dart';
+import 'mushaf_page.dart';
 import 'portion_page.dart';
 import 'progress_page.dart';
 
@@ -65,6 +66,8 @@ class _HifzPageState extends State<HifzPage> {
           Gap.page, 0, Gap.page, Gap.navClearance),
       children: [
         PageHeader(title: t.navHifz),
+        _ReadCard(page: state.readerPage),
+        const SizedBox(height: Gap.m),
         StatStrip(items: [
           (retention == null ? '—' : t.percent(retention), t.retentionStat),
           (t.number(state.masteredCount), t.masteredStat),
@@ -248,7 +251,8 @@ class _PageTile extends StatelessWidget {
       borderRadius: BorderRadius.circular(10),
       child: InkWell(
         borderRadius: BorderRadius.circular(10),
-        onTap: () => _showPage(context, page, verses),
+        onTap: () => Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => MushafPage(startPage: page))),
         child: SizedBox(
           width: width,
           height: 56,
@@ -306,86 +310,48 @@ class _Legend extends StatelessWidget {
   }
 }
 
-void _showPage(BuildContext context, int page, List<VerseRef> verses) {
-  final state = context.read<AppState>();
-  final t = state.t;
-  showModalBottomSheet(
-    context: context,
-    isScrollControlled: true,
-    showDragHandle: true,
-    builder: (ctx) {
-      final p = Palette.of(ctx);
-      final theme = Theme.of(ctx);
-      final r = state.retentionOf(verses);
-      final surahs = {for (final v in verses) v.surah}.toList();
-      return DraggableScrollableSheet(
-        expand: false,
-        initialChildSize: 0.62,
-        maxChildSize: 0.92,
-        builder: (ctx, controller) => ListView(
-          controller: controller,
-          padding: const EdgeInsets.fromLTRB(Gap.page, 0, Gap.page, Gap.xxl),
-          children: [
-            Row(
+/// First thing in My hifz: open the Mushaf where you stopped.
+class _ReadCard extends StatelessWidget {
+  const _ReadCard({required this.page});
+  final int page;
+
+  @override
+  Widget build(BuildContext context) {
+    final state = context.watch<AppState>();
+    final t = state.t;
+    final p = Palette.of(context);
+    final theme = Theme.of(context);
+    final first = QuranSource.versesOnPage(page).first;
+    return Panel(
+      onTap: () => Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => MushafPage(startPage: page))),
+      padding: const EdgeInsets.all(Gap.l),
+      child: Row(
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+                color: p.accentSoft,
+                borderRadius: BorderRadius.circular(Gap.radiusSmall)),
+            child: Icon(Icons.menu_book_rounded, color: p.accent, size: 22),
+          ),
+          const SizedBox(width: Gap.l),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(t.pageLabel(page), style: theme.textTheme.titleLarge),
-                      Text(surahs.map(t.surahName).join(' · '),
-                          style: theme.textTheme.bodySmall),
-                    ],
-                  ),
-                ),
-                Text(r == null ? t.legendNew : t.percent(r),
-                    style: theme.textTheme.titleLarge),
+                Text(state.lastPage == 0 ? t.openMushaf : t.continueReading,
+                    style: theme.textTheme.titleMedium),
+                Text(t.pageAndSurah(page, t.surahName(first[0])),
+                    style: theme.textTheme.bodySmall),
+                Text(t.mushafHint, style: theme.textTheme.bodySmall),
               ],
             ),
-            const SizedBox(height: Gap.l),
-            FilledButton(
-              onPressed: () {
-                Navigator.pop(ctx);
-                HomePage.startSession(context, only: verses);
-              },
-              child: Text(t.revisePage),
-            ),
-            const SizedBox(height: Gap.l),
-            for (final v in verses)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: Gap.xs),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.only(top: 14),
-                      child: Container(
-                        width: 8,
-                        height: 8,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: state.recallOf(v) == null
-                              ? p.line
-                              : strengthColor(state.recallOf(v), p),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: Gap.m),
-                    Expanded(
-                      child: Text(
-                        QuranSource.verse(v.surah, v.ayah) +
-                            QuranSource.verseEndSymbol(v.ayah),
-                        textDirection: TextDirection.rtl,
-                        style: AppTheme.quran(ctx,
-                            size: 20, scale: state.settings.quranFontScale),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-          ],
-        ),
-      );
-    },
-  );
+          ),
+          Icon(Icons.chevron_right_rounded, color: p.muted),
+        ],
+      ),
+    );
+  }
 }

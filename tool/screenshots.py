@@ -24,6 +24,8 @@ SCREENS = [
     ("practice", "screen=practice"),
     ("hifz", "screen=hifz"),
     ("listening", "screen=listening"),
+    ("mushaf", "screen=mushaf"),
+    ("mushaf-juz30", "screen=mushaf&page=590"),
     ("quiz-wrong", "screen=quiz&pick=wrong"),
     ("quiz-page", "screen=quiz&type=pageStart&pick=right"),
     ("quiz-similar", "screen=quiz&type=similarComplete&pick=right"),
@@ -36,7 +38,7 @@ SCREENS = [
 
 # Arabic: every screen in the main style; key screens in the other styles
 # and in dark mode. English: key screens in the main style.
-KEY = {"today", "today-done", "hifz", "practice", "quiz-wrong", "settings"}
+KEY = {"today", "today-done", "hifz", "mushaf", "practice", "quiz-wrong", "settings"}
 RUNS = []
 for name, q in SCREENS:
     RUNS.append(("ar", "teal", "light", name, q))

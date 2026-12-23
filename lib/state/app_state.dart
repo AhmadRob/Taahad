@@ -56,6 +56,8 @@ class AppState extends ChangeNotifier {
   static const _kHistory = 'history';
   static const _kKahf = 'kahfDay';
   static const _kGuide = 'guide';
+  static const _kLastPage = 'lastPage';
+  static const _kMushafColours = 'mushafColours';
 
   bool onboarded = false;
   AppSettings settings = const AppSettings();
@@ -68,6 +70,10 @@ class AppState extends ChangeNotifier {
 
   /// First-time guide: 0..2 = the step showing now, 3 = finished or skipped.
   int guideStep = 3;
+
+  /// Mushaf reader: last page read (0 = not opened yet) and memory colours.
+  int lastPage = 0;
+  bool mushafColours = true;
 
   List<VerseRef> _portionVerses = const [];
   List<VerseRef> get portionVerses => _portionVerses;
@@ -82,6 +88,8 @@ class AppState extends ChangeNotifier {
       s.kahfDoneDay = prefs.getInt(_kKahf) ?? -1;
       // People who used the app before the guide existed don't need it.
       s.guideStep = prefs.getInt(_kGuide) ?? (s.onboarded ? 3 : 0);
+      s.lastPage = prefs.getInt(_kLastPage) ?? 0;
+      s.mushafColours = prefs.getBool(_kMushafColours) ?? true;
       final st = prefs.getString(_kSettings);
       if (st != null) s.settings = AppSettings.fromJson(jsonDecode(st));
       final p = prefs.getString(_kPortion);
@@ -159,6 +167,28 @@ class AppState extends ChangeNotifier {
           for (var a = 1; a <= QuranSource.verseCount(settings.memorizing); a++)
             VerseRef(settings.memorizing, a)
         ];
+
+  // ---- Mushaf reader ----------------------------------------------------------
+
+  /// Where the reader opens: the last page read, else the portion's start.
+  int get readerPage {
+    if (lastPage >= 1 && lastPage <= 604) return lastPage;
+    if (_portionVerses.isEmpty) return 1;
+    final v = _portionVerses.first;
+    return QuranSource.page(v.surah, v.ayah);
+  }
+
+  Future<void> setLastPage(int page) async {
+    lastPage = page;
+    await _prefs.setInt(_kLastPage, page);
+    // No notify: the reader keeps its own page; avoids rebuilding the tabs.
+  }
+
+  Future<void> setMushafColours(bool on) async {
+    mushafColours = on;
+    await _prefs.setBool(_kMushafColours, on);
+    notifyListeners();
+  }
 
   // ---- first-time guide ---------------------------------------------------
 

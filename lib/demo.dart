@@ -9,6 +9,7 @@ import 'models/question.dart';
 import 'models/verse_ref.dart';
 import 'pages/kahf_page.dart';
 import 'pages/listening_page.dart';
+import 'pages/mushaf_page.dart';
 import 'pages/onboarding_page.dart';
 import 'pages/progress_page.dart';
 import 'pages/settings_page.dart';
@@ -64,6 +65,8 @@ class Demo {
         return const ProgressPage();
       case 'settings':
         return const SettingsPage();
+      case 'mushaf':
+        return MushafPage(startPage: int.tryParse(p['page'] ?? '') ?? 562);
       case 'listening':
         return const ListeningPage(demoRevealed: true);
       case 'kahf':

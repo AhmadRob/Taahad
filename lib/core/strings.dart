@@ -550,5 +550,14 @@ class Strings {
   String get moreStats => _p('الإحصاءات كاملة', 'All statistics');
   String get settingsTitle => _p('الإعدادات', 'Settings');
   String get dailyGoal => _p('الهدف اليومي', 'Daily goal');
+
+  // ---- Mushaf reader ----------------------------------------------------------
+
+  String get openMushaf => _p('افتح المصحف', 'Open the Mushaf');
+  String get continueReading => _p('تابع القراءة', 'Continue reading');
+  String get mushafHint => _p(
+      'الآيات ملوّنة حسب حفظك، المس آية لتستمع إليها أو تراجعها.',
+      'Verses are coloured by your memory. Tap one to listen or revise.');
+  String get showColours => _p('ألوان الحفظ', 'Memory colours');
 }
 
