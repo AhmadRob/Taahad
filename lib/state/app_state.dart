@@ -375,11 +375,12 @@ class AppState extends ChangeNotifier {
       final r = rng.nextDouble();
       if (r < 0.4) continue; // not practised yet
       final wrong = r < 0.47 ? 1 + rng.nextInt(2) : 0;
-      // Later surahs of juz 30 were learned longer ago in this sample.
-      final age = rng.nextInt(9);
+      // Each surah gets its own strength so the memory map shows a range.
+      final strength = ((v.surah * 37) % 100) / 100;
+      final age = (strength * 6).round() + rng.nextInt(12);
       final stability = wrong > 0
           ? 0.6 + rng.nextDouble() * 2
-          : (v.surah >= 100 ? 25 : 3) + rng.nextDouble() * 30;
+          : 1.5 + strength * strength * 60 + rng.nextDouble() * 4;
       cards[v.key] = CardState(
         stability: stability,
         difficulty: 3 + rng.nextDouble() * 5,

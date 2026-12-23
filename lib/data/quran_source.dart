@@ -10,7 +10,29 @@ class QuranSource {
 
   static int verseCount(int surah) => q.getVerseCount(surah);
 
-  static String verse(int surah, int ayah) => q.getVerse(surah, ayah);
+  /// Verse text. The package prefixes the basmala to the first verse of
+  /// most surahs; it is not part of the verse, so it is removed here.
+  static String verse(int surah, int ayah) {
+    final text = q.getVerse(surah, ayah);
+    if (ayah != 1 || surah == 1) return text;
+    return _stripBasmala(text);
+  }
+
+  static final _marks = RegExp('[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]');
+  static String _plain(String w) =>
+      w.replaceAll(_marks, '').replaceAll(RegExp('[ٱأإآ]'), 'ا');
+
+  static String _stripBasmala(String text) {
+    final words = text.split(' ');
+    if (words.length > 4 &&
+        _plain(words[0]) == 'بسم' &&
+        _plain(words[1]) == 'الله' &&
+        _plain(words[2]) == 'الرحمن' &&
+        _plain(words[3]) == 'الرحيم') {
+      return words.sublist(4).join(' ').trim();
+    }
+    return text;
+  }
 
   static String surahNameArabic(int surah) => q.getSurahNameArabic(surah);
 

@@ -235,6 +235,7 @@ class Strings {
       'كل مربع صفحة من المصحف. اللون يبيّن قوة حفظك لها اليوم، ويبهت إذا طالت المدة دون مراجعة.',
       'Each square is a Mushaf page. Its colour shows how well you remember it today, and fades as time passes without revision.');
   String get retentionLabel => _p('الثبات المتوقّع', 'Estimated retention');
+  String get retentionShort => _p('الثبات', 'Retention');
   String get retentionHint => _p(
       'احتمال أن تتذكر آيات محفوظك اليوم، محسوبًا من تاريخ إجاباتك.',
       'The chance you recall your portion today, estimated from your answer history.');

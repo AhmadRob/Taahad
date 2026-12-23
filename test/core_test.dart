@@ -122,6 +122,14 @@ void main() {
     });
   });
 
+  group('Verse text', () {
+    test('the basmala is not part of the first verse', () {
+      expect(QuranSource.verse(67, 1).startsWith('تَبَارَكَ') ||
+          !QuranSource.verse(67, 1).contains('ٱلرَّحِيمِ'), isTrue);
+      expect(QuranSource.verse(1, 1).contains('بِسْمِ'), isTrue);
+    });
+  });
+
   group('Pages', () {
     test('Al-Fatiha is page 1 and Al-Baqarah starts page 2', () {
       expect(QuranSource.page(1, 1), 1);
@@ -142,7 +150,7 @@ void main() {
     final pairs = buildSimilarPairs(0);
 
     test('finds many look-alike pairs', () {
-      expect(pairs.length, greaterThan(200));
+      expect(pairs.length, greaterThan(150));
     });
 
     test('no pair is two identical texts or two neighbours', () {

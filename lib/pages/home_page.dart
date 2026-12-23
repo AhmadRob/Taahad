@@ -99,7 +99,7 @@ class HomePage extends StatelessWidget {
                 child: StatTile(
                     icon: Icons.psychology_outlined,
                     value: retention == null ? '—' : t.percent(retention),
-                    label: t.retentionLabel)),
+                    label: t.retentionShort)),
             const SizedBox(width: 10),
             Expanded(
                 child: StatTile(

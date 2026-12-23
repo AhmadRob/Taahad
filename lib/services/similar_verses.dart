@@ -99,7 +99,7 @@ class SimilarVerses {
 
 /// Runs in a background isolate. Returns [s1, a1, s2, a2, score*1000] rows.
 List<List<int>> buildSimilarPairs(int _) {
-  const minWords = 4, maxBucket = 12, minScore = 0.5;
+  const minWords = 4, maxBucket = 16, minScore = 0.3;
   final refs = <List<int>>[];
   final shingles = <Set<String>>[];
   final texts = <String>[];
