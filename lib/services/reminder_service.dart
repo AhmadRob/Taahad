@@ -32,6 +32,9 @@ class ReminderService {
   static final _plugin = FlutterLocalNotificationsPlugin();
   static bool _ready = false;
 
+  /// The last scheduling error, if any (shown to the user as a short note).
+  static Object? lastError;
+
   /// Daily revision reminders use ids 101..114: one single reminder for each
   /// of the next 14 days, rebuilt every time the app opens or a revision
   /// ends. So a day whose revision is already done gets no reminder.
@@ -66,6 +69,16 @@ class ReminderService {
   /// Asks the system for permission. Returns true if reminders can be shown.
   static Future<bool> requestPermission() async {
     if (!_ready) return false;
+    try {
+      return await _requestPermission()
+          .timeout(const Duration(seconds: 30), onTimeout: () => false);
+    } catch (e) {
+      debugPrint('Permission request failed: $e');
+      return false;
+    }
+  }
+
+  static Future<bool> _requestPermission() async {
     if (defaultTargetPlatform == TargetPlatform.android) {
       final android = _plugin.resolvePlatformSpecificImplementation<
           AndroidFlutterLocalNotificationsPlugin>();
@@ -93,9 +106,12 @@ class ReminderService {
       Iterable<int> ids, List<WeeklyReminder> reminders) async {
     if (!_ready) return;
     for (final id in ids) {
-      await _plugin.cancel(id);
+      try {
+        await _plugin.cancel(id);
+      } catch (_) {}
     }
     for (final r in reminders) {
+      try {
       await _plugin.zonedSchedule(
         r.id,
         r.title,
@@ -107,6 +123,10 @@ class ReminderService {
             UILocalNotificationDateInterpretation.absoluteTime,
         matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
       );
+      } catch (e) {
+        debugPrint('Could not schedule reminder ${r.id}: $e');
+        lastError = e;
+      }
     }
   }
 
@@ -129,11 +149,14 @@ class ReminderService {
       Iterable<int> ids, List<DatedReminder> reminders) async {
     if (!_ready) return;
     for (final id in ids) {
-      await _plugin.cancel(id);
+      try {
+        await _plugin.cancel(id);
+      } catch (_) {}
     }
     final now = DateTime.now();
     for (final r in reminders) {
       if (!r.at.isAfter(now)) continue;
+      try {
       await _plugin.zonedSchedule(
         r.id,
         r.title,
@@ -144,6 +167,10 @@ class ReminderService {
         uiLocalNotificationDateInterpretation:
             UILocalNotificationDateInterpretation.absoluteTime,
       );
+      } catch (e) {
+        debugPrint('Could not schedule reminder ${r.id}: $e');
+        lastError = e;
+      }
     }
   }
 }

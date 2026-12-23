@@ -24,18 +24,35 @@ class _OnboardingPageState extends State<OnboardingPage> {
   int _length = 20;
   bool _remind = false;
 
+  bool _finishing = false;
+
+  /// Saves the choices and opens Today. A reminder problem never blocks
+  /// this: the reminder is set up after, and failures only show a note.
   Future<void> _finish(AppState state) async {
-    await state.setPortion(_portion);
-    await state.updateSettings(state.settings.copyWith(sessionLength: _length));
+    if (_finishing) return;
+    setState(() => _finishing = true);
+    final messenger = ScaffoldMessenger.of(context);
+    final t = state.t;
+    try {
+      await state.setPortion(_portion);
+      await state
+          .updateSettings(state.settings.copyWith(sessionLength: _length));
+    } finally {
+      await state.completeOnboarding();
+    }
     if (_remind) {
-      final ok = await state.setReminder(on: true, hour: 20, minute: 30);
-      if (!ok && mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(state.t.reminderDenied)));
+      try {
+        final ok = await state.setReminder(on: true, hour: 20, minute: 30);
+        if (!ok) {
+          messenger.showSnackBar(SnackBar(content: Text(t.reminderDenied)));
+        }
+      } catch (e) {
+        messenger.showSnackBar(SnackBar(content: Text(t.reminderFailed)));
       }
     }
-    await state.completeOnboarding();
-    await state.refreshToday();
+    try {
+      await state.refreshToday();
+    } catch (_) {}
   }
 
   void _next(AppState state) {
@@ -184,7 +201,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(Gap.page, Gap.s, Gap.page, Gap.m),
           child: FilledButton(
-            onPressed: () => _next(state),
+            onPressed: _finishing ? null : () => _next(state),
             child: Text(label),
           ),
         ),

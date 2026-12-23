@@ -314,6 +314,8 @@ class Strings {
       _p('متاح على الجوال فقط', 'Available on phones only');
   String get reminderDenied => _p('لم يُسمح بالإشعارات. فعّلها من إعدادات الجهاز.',
       'Notifications are off. Turn them on in your device settings.');
+  String get reminderFailed => _p('تعذّر ضبط التذكير. جرّبه لاحقًا من الإعدادات.',
+      'Could not set the reminder. Try again later in Settings.');
   String get reminderTitle => _p('حان وقت التعاهد', 'Time to revise');
   String get reminderBody =>
       _p('دقائق قليلة مع محفوظك اليوم.', 'A few minutes with your portion today.');

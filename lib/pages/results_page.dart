@@ -7,6 +7,7 @@ import '../models/question.dart';
 import '../state/app_state.dart';
 import '../widgets/common.dart';
 import 'quiz_page.dart';
+import 'shell_page.dart';
 
 class ResultsPage extends StatelessWidget {
   const ResultsPage({super.key, required this.answers, this.firstSession = false});
@@ -114,10 +115,16 @@ class ResultsPage extends StatelessWidget {
               ],
               mistakes.isEmpty
                   ? FilledButton(
-                      onPressed: () => Navigator.of(context).pop(),
+                      onPressed: () {
+                        ShellPage.tab.value = ShellPage.today;
+                        Navigator.of(context).pop();
+                      },
                       child: Text(t.backToToday))
                   : OutlinedButton(
-                      onPressed: () => Navigator.of(context).pop(),
+                      onPressed: () {
+                        ShellPage.tab.value = ShellPage.today;
+                        Navigator.of(context).pop();
+                      },
                       child: Text(t.backToToday)),
             ],
           ),

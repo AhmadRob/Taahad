@@ -27,18 +27,38 @@ class ShellPage extends StatefulWidget {
 
   static const today = 0, practice = 1, hifz = 2;
 
+  /// The open tab. Screens on top of the tabs (e.g. results) can set it.
+  static final tab = ValueNotifier<int>(0);
+
   @override
   State<ShellPage> createState() => _ShellPageState();
 }
 
 class _ShellPageState extends State<ShellPage> {
-  late int _index = widget.initialIndex;
+  int get _index => ShellPage.tab.value;
+
+  @override
+  void initState() {
+    super.initState();
+    ShellPage.tab.value = widget.initialIndex;
+    ShellPage.tab.addListener(_onTab);
+  }
+
+  void _onTab() => setState(() {});
+
+  @override
+  void dispose() {
+    ShellPage.tab.removeListener(_onTab);
+    super.dispose();
+  }
+
+  void _go(int i) => ShellPage.tab.value = i;
 
   @override
   Widget build(BuildContext context) {
     final t = context.watch<AppState>().t;
     return ShellScope(
-      go: (i) => setState(() => _index = i),
+      go: _go,
       child: Scaffold(
         extendBody: true,
         body: SafeArea(
@@ -50,7 +70,7 @@ class _ShellPageState extends State<ShellPage> {
         ),
         bottomNavigationBar: FloatingNavBar(
           index: _index,
-          onTap: (i) => setState(() => _index = i),
+          onTap: _go,
           items: [
             NavItem(Icons.wb_sunny_outlined, Icons.wb_sunny_rounded, t.navToday),
             NavItem(Icons.track_changes_outlined, Icons.track_changes_rounded,

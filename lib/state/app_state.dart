@@ -249,7 +249,11 @@ class AppState extends ChangeNotifier {
   /// Called when the app opens and after every session: reminders and the
   /// home-screen widget follow today's state.
   Future<void> refreshToday() async {
-    await _scheduleDaily();
+    try {
+      await _scheduleDaily();
+    } catch (e) {
+      debugPrint('Reminders not updated: $e');
+    }
     await HomeWidget.update(
       _prefs,
       t.appName,
