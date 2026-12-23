@@ -702,7 +702,8 @@ class AppState extends ChangeNotifier {
     for (final v in _portionVerses) {
       final r = rng.nextDouble();
       if (r < 0.4) continue; // not practised yet
-      final wrong = r < 0.47 ? 1 + rng.nextInt(2) : 0;
+      final hardPage = QuranSource.page(v.surah, v.ayah) % 7 == 3;
+      final wrong = (hardPage ? r < 0.5 : r < 0.025) ? 1 + rng.nextInt(2) : 0;
       // Each surah gets its own strength so the memory map shows a range.
       final strength = ((v.surah * 37) % 100) / 100;
       final age = (strength * 6).round() + rng.nextInt(12);
