@@ -54,7 +54,8 @@ class PageHeader extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: Gap.m, bottom: Gap.xl),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
+        crossAxisAlignment:
+            trailing != null ? CrossAxisAlignment.start : CrossAxisAlignment.end,
         children: [
           Expanded(
             child: Column(

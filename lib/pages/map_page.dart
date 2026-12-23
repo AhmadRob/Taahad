@@ -10,6 +10,7 @@ import 'home_page.dart';
 import 'mushaf_page.dart';
 import 'portion_page.dart';
 import 'progress_page.dart';
+import 'settings_page.dart';
 
 /// Four levels, one hue for good memory and red only when it needs work.
 Color strengthColor(MemoryLevel l, Palette p) => switch (l) {
@@ -65,7 +66,7 @@ class _HifzPageState extends State<HifzPage> {
       padding: const EdgeInsets.fromLTRB(
           Gap.page, 0, Gap.page, Gap.navClearance),
       children: [
-        PageHeader(title: t.navHifz),
+        PageHeader(title: t.navHifz, trailing: const SettingsButton()),
         _ReadCard(page: state.readerPage),
         const SizedBox(height: Gap.m),
         StatStrip(items: [

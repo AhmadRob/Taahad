@@ -59,12 +59,7 @@ class HomePage extends StatelessWidget {
                   ],
                 ),
               ),
-              HeaderIconButton(
-                icon: Icons.tune_rounded,
-                label: t.settingsTitle,
-                onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const SettingsPage())),
-              ),
+              const SettingsButton(),
             ],
           ),
         ),

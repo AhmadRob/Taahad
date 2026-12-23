@@ -6,6 +6,7 @@ import '../state/app_state.dart';
 import '../widgets/common.dart';
 import 'home_page.dart';
 import 'listening_page.dart';
+import 'settings_page.dart';
 import 'similar_page.dart';
 
 /// Optional drills. Today's revision is enough; these are extra.
@@ -22,7 +23,10 @@ class PracticePage extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(
           Gap.page, 0, Gap.page, Gap.navClearance),
       children: [
-        PageHeader(title: t.navPractice, subtitle: t.practiceHint),
+        PageHeader(
+            title: t.navPractice,
+            subtitle: t.practiceHint,
+            trailing: const SettingsButton()),
         _Drill(
           icon: Icons.refresh_rounded,
           title: t.myMistakes,

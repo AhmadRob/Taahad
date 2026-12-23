@@ -342,3 +342,19 @@ class _StyleSwatch extends StatelessWidget {
     );
   }
 }
+
+/// The same settings icon at the top of every tab.
+class SettingsButton extends StatelessWidget {
+  const SettingsButton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.watch<AppState>().t;
+    return HeaderIconButton(
+      icon: Icons.tune_rounded,
+      label: t.settingsTitle,
+      onTap: () => Navigator.of(context)
+          .push(MaterialPageRoute(builder: (_) => const SettingsPage())),
+    );
+  }
+}
