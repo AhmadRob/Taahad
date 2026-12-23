@@ -706,7 +706,11 @@ class AppState extends ChangeNotifier {
       final wrong = (hardPage ? r < 0.5 : r < 0.025) ? 1 + rng.nextInt(2) : 0;
       // Each surah gets its own strength so the memory map shows a range.
       final strength = ((v.surah * 37) % 100) / 100;
-      final age = (strength * 6).round() + rng.nextInt(12);
+      final age = hardPage
+          ? (strength * 6).round() + rng.nextInt(12)
+          : (rng.nextDouble() * 0.9 * Fsrs.intervalDays(
+                  1.5 + strength * strength * 60))
+              .floor();
       final stability = wrong > 0
           ? 0.6 + rng.nextDouble() * 2
           : 1.5 + strength * strength * 60 + rng.nextDouble() * 4;
