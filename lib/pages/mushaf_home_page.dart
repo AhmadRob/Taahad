@@ -243,7 +243,8 @@ class _MushafIndexState extends State<MushafIndex>
           padding: const EdgeInsets.symmetric(horizontal: Gap.page),
           child: TabBar(
             controller: _tabs,
-            labelStyle: theme.textTheme.titleMedium,
+            labelStyle: theme.textTheme.labelLarge,
+            labelPadding: const EdgeInsets.symmetric(horizontal: 4),
             indicatorSize: TabBarIndicatorSize.label,
             dividerColor: p.line,
             tabs: [

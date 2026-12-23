@@ -53,7 +53,13 @@ class _MushafPageState extends State<MushafPage> {
     });
     context.read<AppState>().setLastPage(_page);
     _clearHighlightLater();
+    // Show the controls on open, then get out of the way of the page.
+    Future.delayed(const Duration(seconds: 3), () {
+      if (mounted && !_touched) setState(() => _chrome = false);
+    });
   }
+
+  bool _touched = false;
 
   void _clearHighlightLater() {
     if (_highlight == null) return;
@@ -169,7 +175,10 @@ class _MushafPageState extends State<MushafPage> {
             child: SafeArea(
               child: GestureDetector(
                 behavior: HitTestBehavior.translucent,
-                onTap: () => setState(() => _chrome = !_chrome),
+                onTap: () => setState(() {
+                  _touched = true;
+                  _chrome = !_chrome;
+                }),
                 child: PageView.builder(
                   controller: _controller,
                   itemCount: MushafPage.pageCount,
@@ -317,8 +326,10 @@ class _MushafPageState extends State<MushafPage> {
                                 value: _dragPage ?? _page.toDouble(),
                                 label:
                                     '${t.pageShort(showPage)} · ${t.surahName(first[0])}',
-                                onChanged: (v) =>
-                                    setState(() => _dragPage = v),
+                                onChanged: (v) => setState(() {
+                                  _touched = true;
+                                  _dragPage = v;
+                                }),
                                 onChangeEnd: (v) {
                                   setState(() => _dragPage = null);
                                   _jump(v.round());
@@ -713,13 +724,20 @@ class _TextLine extends StatelessWidget {
       size = size * width / need * 0.995;
       natural = measure(size);
     }
+    // Justify with the gaps, but never spread a short line so far that
+    // the words float apart; such a line is centred instead.
+    final maxGap = size * 1.1;
+    final fullGap = words.length < 2
+        ? 0.0
+        : ((width - natural) / (words.length - 1))
+            .clamp(0.0, double.infinity)
+            .toDouble();
+    final narrow = centered || fullGap > maxGap;
     final gap = words.length < 2
         ? 0.0
         : centered
             ? size * 0.35
-            : ((width - natural) / (words.length - 1))
-                .clamp(0.0, double.infinity)
-                .toDouble();
+            : (fullGap > maxGap ? size * 0.45 : fullGap);
 
     Color? tintOf(VerseRef v) {
       if (playing == v) return p.accent.withAlpha(70);
@@ -770,7 +788,7 @@ class _TextLine extends StatelessWidget {
 
     return Center(
       child: Row(
-        mainAxisSize: centered ? MainAxisSize.min : MainAxisSize.max,
+        mainAxisSize: narrow ? MainAxisSize.min : MainAxisSize.max,
         textDirection: TextDirection.rtl,
         children: children,
       ),
