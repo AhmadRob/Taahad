@@ -6,9 +6,14 @@ class Portion {
   final Set<int> surahs;
   final Set<int> juz;
 
-  const Portion({this.surahs = const {}, this.juz = const {}});
+  /// Surahs taken out of a chosen juz (e.g. "whole Quran except Al-Baqarah").
+  final Set<int> exclude;
 
-  bool get isEmpty => surahs.isEmpty && juz.isEmpty;
+  const Portion(
+      {this.surahs = const {}, this.juz = const {}, this.exclude = const {}});
+
+  bool get isEmpty =>
+      (surahs.isEmpty && juz.isEmpty) || expand().isEmpty;
 
   /// All verses in the portion, in Mushaf order, without duplicates.
   List<VerseRef> expand() {
@@ -26,6 +31,7 @@ class Portion {
         }
       });
     }
+    seen.removeWhere((v) => exclude.contains(v.surah) && !surahs.contains(v.surah));
     final list = seen.toList()
       ..sort((x, y) =>
           x.surah != y.surah ? x.surah - y.surah : x.ayah - y.ayah);
@@ -33,10 +39,11 @@ class Portion {
   }
 
   Map<String, dynamic> toJson() =>
-      {'surahs': surahs.toList(), 'juz': juz.toList()};
+      {'surahs': surahs.toList(), 'juz': juz.toList(), 'ex': exclude.toList()};
 
   factory Portion.fromJson(Map<String, dynamic> j) => Portion(
         surahs: {...(j['surahs'] as List).cast<int>()},
         juz: {...(j['juz'] as List).cast<int>()},
+        exclude: {...((j['ex'] as List?) ?? const []).cast<int>()},
       );
 }

@@ -66,6 +66,20 @@ void main() {
       expect(const Portion(surahs: {78}, juz: {30}).expand().length, 564);
     });
 
+    test('whole Quran minus one surah', () {
+      final all = {for (var j = 1; j <= 30; j++) j};
+      final p = Portion(juz: all, exclude: {2});
+      expect(p.expand().length, 6236 - 286);
+      expect(p.expand().any((v) => v.surah == 2), isFalse);
+    });
+
+    test('summary counts what is really included', () {
+      final t = Strings('ar');
+      expect(t.portionSummary(Portion(juz: {for (var j = 1; j <= 30; j++) j})),
+          'القرآن كاملًا');
+      expect(t.portionSummary(const Portion(juz: {30})), '٣٧ سورة');
+    });
+
     test('Al-Fatiha has 7 verses', () {
       expect(const Portion(surahs: {1}).expand().length, 7);
     });

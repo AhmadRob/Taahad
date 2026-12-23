@@ -143,7 +143,7 @@ class _MistakeCard extends StatelessWidget {
         : q.correctOption;
     return Panel(
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text('${t.questionTitle(q.type)} · ${t.verseRef(q.anchor)}',
               style: theme.textTheme.labelMedium),

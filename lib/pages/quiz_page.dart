@@ -160,6 +160,7 @@ class _QuizPageState extends State<QuizPage> {
                     ),
                     child: q.page != null
                         ? Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(t.pageLabel(q.page!),
                                   style: theme.textTheme.headlineMedium),

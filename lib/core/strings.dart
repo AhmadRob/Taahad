@@ -69,22 +69,30 @@ class Strings {
         : 'Starts at ${surahName(first)} $ayah';
   }
 
+  /// What the portion really holds, counted from its verses, so a juz with
+  /// a surah taken out is described correctly.
   String portionSummary(Portion p) {
-    if (p.isEmpty) return _p('لم تختر شيئًا بعد', 'Nothing chosen yet');
+    final verses = p.expand();
+    if (verses.isEmpty) return _p('لم تختر شيئًا بعد', 'Nothing chosen yet');
+    if (verses.length == QuranSource.verseTotal) return wholeQuran;
+    final count = <int, int>{};
+    for (final v in verses) {
+      count[v.surah] = (count[v.surah] ?? 0) + 1;
+    }
+    var full = 0, part = 0;
+    count.forEach((s, n) => n >= QuranSource.verseCount(s) ? full++ : part++);
     final parts = <String>[];
-    if (p.surahs.isNotEmpty) {
-      final n = p.surahs.length;
+    if (full > 0) {
       parts.add(isAr
-          ? _ar(n, 'سورة واحدة', 'سورتان', 'سور', 'سورة')
-          : _en(n, 'surah', 'surahs'));
+          ? _ar(full, 'سورة واحدة', 'سورتان', 'سور', 'سورة')
+          : _en(full, 'surah', 'surahs'));
     }
-    if (p.juz.isNotEmpty) {
-      final n = p.juz.length;
+    if (part > 0) {
       parts.add(isAr
-          ? _ar(n, 'جزء واحد', 'جزآن', 'أجزاء', 'جزءًا')
-          : _en(n, 'juz', 'juz'));
+          ? 'وأجزاء من ${_ar(part, 'سورة', 'سورتين', 'سور', 'سورة')}'
+          : 'and parts of ${_en(part, 'surah', 'surahs')}');
     }
-    return parts.join(' · ');
+    return parts.join(' ');
   }
 
   String weekdayShort(DateTime d) {
@@ -138,9 +146,15 @@ class Strings {
   String get searchSurah => _p('ابحث عن سورة', 'Search surahs');
   String get pickSomething =>
       _p('اختر سورة أو جزءًا واحدًا على الأقل', 'Choose at least one surah or juz');
-  String versesSelected(int n) =>
-      isAr ? 'المختار: ${_verses(n)}' : '${_verses(n)} selected';
+  String versesSelected(int n) => n == 0
+      ? _p('لم تختر شيئًا بعد', 'Nothing chosen yet')
+      : isAr
+          ? 'المختار: ${_verses(n)}'
+          : '${_verses(n)} selected';
   String verseCountLabel(int n) => _verses(n);
+  String partOfSurah(int part, int all) => isAr
+      ? '${number(part)} من ${_verses(all)}'
+      : '$part of ${_verses(all)}';
 
   // ---- home ---------------------------------------------------------------------
 
@@ -361,7 +375,7 @@ class Strings {
   String stepOf(int i, int n) =>
       isAr ? 'الخطوة ${number(i)} من ${number(n)}' : 'Step $i of $n';
   String get goalTitle => _p('كم دقيقة يوميًا؟', 'How many minutes a day?');
-  String get goalHint => _p('القليل الدائم أفضل من الكثير المنقطع.',
+  String get goalHint => _p('قليل دائم خير من كثير منقطع.',
       'A little every day beats a lot now and then.');
   String minutes(int n) => isAr
       ? _ar(n, 'دقيقة واحدة', 'دقيقتان', 'دقائق', 'دقيقة')

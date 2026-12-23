@@ -21,23 +21,91 @@ class PortionPicker extends StatefulWidget {
 class _PortionPickerState extends State<PortionPicker> {
   late Set<int> _surahs = {...widget.initial.surahs};
   late Set<int> _juz = {...widget.initial.juz};
+  late Set<int> _exclude = {...widget.initial.exclude};
+  late Map<int, int> _covered = _countBySurah(widget.initial);
+
+  /// How many verses of each surah the portion includes.
+  static Map<int, int> _countBySurah(Portion p) {
+    final m = <int, int>{};
+    for (final v in p.expand()) {
+      m[v.surah] = (m[v.surah] ?? 0) + 1;
+    }
+    return m;
+  }
+
+  /// 2 = whole surah included, 1 = part of it (a juz starts inside it), 0 = none.
+  int _coverage(int s) {
+    final n = _covered[s] ?? 0;
+    if (n == 0) return 0;
+    return n >= QuranSource.verseCount(s) ? 2 : 1;
+  }
   bool _byJuz = false;
   String _query = '';
   late int _verseCount = widget.initial.expand().length;
 
   void _changed() {
-    final p = Portion(surahs: _surahs, juz: _juz);
-    setState(() => _verseCount = p.expand().length);
+    final p = Portion(surahs: _surahs, juz: _juz, exclude: _exclude);
+    setState(() {
+      _verseCount = p.expand().length;
+      _covered = _countBySurah(p);
+    });
     widget.onChanged(p);
   }
 
+  /// 2 = every verse of the juz included (by juz or by its surahs),
+  /// 1 = some of it, 0 = none.
+  int _juzCoverage(int j) {
+    var have = 0, all = 0;
+    QuranSource.juzRanges(j).forEach((s, r) {
+      final n = r[1] - r[0] + 1;
+      all += n;
+      // A surah fully covered covers its part of this juz too.
+      if (_coverage(s) == 2) {
+        have += n;
+      } else if (_juz.contains(j) && !_exclude.contains(s)) {
+        have += n;
+      } else if (_coverage(s) == 1) {
+        have += n ~/ 2; // some of it, enough to show "partly"
+      }
+    });
+    if (have == 0) return 0;
+    return have >= all ? 2 : 1;
+  }
+
+  /// A whole surah is taken out (even if a chosen juz holds it); a missing
+  /// or partly included surah is added whole.
   void _toggleSurah(int s) {
-    if (!_surahs.remove(s)) _surahs.add(s);
+    if (_coverage(s) == 2) {
+      _surahs.remove(s);
+      _exclude.add(s);
+    } else {
+      _surahs.add(s);
+      _exclude.remove(s);
+    }
     _changed();
   }
 
   void _toggleJuz(int j) {
-    if (!_juz.remove(j)) _juz.add(j);
+    final ranges = QuranSource.juzRanges(j);
+    if (_juzCoverage(j) == 2) {
+      // Take the whole juz out, even if it was chosen surah by surah.
+      _juz.remove(j);
+      for (final e in ranges.entries) {
+        final whole = e.value[0] == 1 &&
+            e.value[1] == QuranSource.verseCount(e.key);
+        if (whole) {
+          _surahs.remove(e.key);
+          if (_juz.any((other) =>
+              QuranSource.juzRanges(other).containsKey(e.key))) {
+            _exclude.add(e.key);
+          }
+        }
+      }
+    } else {
+      _juz.add(j);
+      // Choosing a juz brings back any surah taken out of it.
+      _exclude.removeAll(ranges.keys);
+    }
     _changed();
   }
 
@@ -82,28 +150,32 @@ class _PortionPickerState extends State<PortionPicker> {
             children: [
               _Preset(
                   label: t.juzAmma,
-                  selected: _juz.contains(30),
+                  selected: _juzCoverage(30) == 2,
                   onTap: () => _toggleJuz(30)),
               _Preset(
                   label: t.juzTabarak,
-                  selected: _juz.contains(29),
+                  selected: _juzCoverage(29) == 2,
                   onTap: () => _toggleJuz(29)),
               _Preset(
                   label: t.wholeQuran,
-                  selected: _juz.length == QuranSource.juzCount,
+                  selected: _verseCount == QuranSource.verseTotal,
                   onTap: () {
-                    _juz = _juz.length == QuranSource.juzCount
+                    final all = _verseCount == QuranSource.verseTotal;
+                    _juz = all
                         ? {}
                         : {for (var j = 1; j <= QuranSource.juzCount; j++) j};
+                    _exclude = {};
+                    if (all) _surahs = {};
                     _changed();
                   }),
-              if (_surahs.isNotEmpty || _juz.isNotEmpty)
+              if (_surahs.isNotEmpty || _juz.isNotEmpty || _exclude.isNotEmpty)
                 _Preset(
                     label: t.clear,
                     selected: false,
                     onTap: () {
                       _surahs = {};
                       _juz = {};
+                      _exclude = {};
                       _changed();
                     }),
             ],
@@ -137,16 +209,21 @@ class _PortionPickerState extends State<PortionPicker> {
                   number: j,
                   title: t.juzName(j),
                   subtitle: t.juzStart(j),
-                  selected: _juz.contains(j),
+                  selected: _juzCoverage(j) == 2,
+                  partial: _juzCoverage(j) == 1,
                   onTap: () => _toggleJuz(j),
                 );
               }
               final s = surahs[i];
+              final cov = _coverage(s);
               return _Row(
                 number: s,
                 title: t.surahName(s),
-                subtitle: t.verseCountLabel(QuranSource.verseCount(s)),
-                selected: _surahs.contains(s),
+                subtitle: cov == 1
+                    ? t.partOfSurah(_covered[s]!, QuranSource.verseCount(s))
+                    : t.verseCountLabel(QuranSource.verseCount(s)),
+                selected: cov == 2,
+                partial: cov == 1,
                 onTap: () => _toggleSurah(s),
               );
             },
@@ -198,9 +275,11 @@ class _Row extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.selected,
+    this.partial = false,
     required this.onTap,
   });
 
+  final bool partial;
   final int number;
   final String title;
   final String subtitle;
@@ -241,13 +320,19 @@ class _Row extends StatelessWidget {
               height: 22,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: selected ? p.accent : Colors.transparent,
+                color: selected
+                    ? p.accent
+                    : partial
+                        ? p.accentSoft
+                        : Colors.transparent,
                 border: Border.all(
-                    color: selected ? p.accent : p.line, width: 1.5),
+                    color: selected || partial ? p.accent : p.line, width: 1.5),
               ),
               child: selected
                   ? Icon(Icons.check_rounded, size: 14, color: p.onAccent)
-                  : null,
+                  : partial
+                      ? Icon(Icons.remove_rounded, size: 14, color: p.accent)
+                      : null,
             ),
           ],
         ),

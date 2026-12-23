@@ -131,7 +131,7 @@ class _VerseDiff extends StatelessWidget {
         AppTheme.quran(context, size: 20, scale: state.settings.quranFontScale);
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(
           children: [

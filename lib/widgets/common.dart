@@ -112,6 +112,9 @@ class ListGroup extends StatelessWidget {
     return Panel(
       padding: EdgeInsets.zero,
       child: Column(
+        // Rows fill the card, so short text starts at the right (RTL)
+        // instead of floating in the middle.
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (var i = 0; i < children.length; i++) ...[
             if (i > 0)
