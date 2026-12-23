@@ -78,7 +78,7 @@ class _HifzPageState extends State<HifzPage> {
           crossAxisCount: 2,
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          childAspectRatio: 2.4,
+          childAspectRatio: 2.8,
           mainAxisSpacing: Gap.s,
           crossAxisSpacing: Gap.m,
           children: [

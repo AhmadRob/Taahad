@@ -423,8 +423,8 @@ class Strings {
   String get moreToday => _p('إن أردت المزيد اليوم', 'If you want more today');
   String get hifzState => _p('حال محفوظك', 'Your hifz');
   String get stripHint => _p(
-      'كل مستطيل صفحة. الأخضر الغامق متقن، والفاتح ثابت، والأحمر يحتاج مراجعة.',
-      'Each bar is a page. Dark green is mastered, light is steady, red needs revision.');
+      'كل مستطيل صفحة. الغامق متقن، والفاتح ثابت، والأحمر يحتاج مراجعة.',
+      'Each bar is a page. Dark is mastered, light is steady, red needs revision.');
   String mistakesWaiting(int n) => isAr
       ? (n == 1 ? 'خطأ واحد ينتظرك' : n == 2 ? 'خطآن ينتظرانك' : '${number(n)} ${n <= 10 ? 'أخطاء' : 'خطأً'} تنتظرك')
       : '$n mistakes waiting';
@@ -485,8 +485,8 @@ class Strings {
     if (wrong > 0) parts.add('What you missed comes back tomorrow');
     if (right > 0) {
       parts.add(minDays == maxDays
-          ? 'the rest in $minDays days, then further apart as it holds'
-          : 'the rest in $minDays to $maxDays days, then further apart as it holds');
+          ? 'the rest in ${_days(minDays)}, then further apart as it holds'
+          : 'the rest in $minDays to ${_days(maxDays)}, then further apart as it holds');
     }
     final t = parts.join('; ');
     return '${t[0].toUpperCase()}${t.substring(1)}.';
