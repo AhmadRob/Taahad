@@ -224,7 +224,10 @@ class AppTheme {
       extensions: [p],
       scaffoldBackgroundColor: p.bg,
       canvasColor: p.bg,
-      textTheme: text,
+      // Every style keeps IBM Plex Sans Arabic; without this the styles above
+      // fall back to the phone's own Arabic font on Android.
+      textTheme: text.apply(fontFamily: uiFont),
+      primaryTextTheme: base.primaryTextTheme.apply(fontFamily: uiFont),
       dividerColor: p.line,
       dividerTheme: DividerThemeData(color: p.line, thickness: 1, space: 1),
       appBarTheme: AppBarTheme(
