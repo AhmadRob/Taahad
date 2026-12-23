@@ -61,6 +61,7 @@ class AppState extends ChangeNotifier {
   static const _kGuide = 'guide';
   static const _kLastPage = 'lastPage';
   static const _kMushafColours = 'mushafColours';
+  static const _kBookmarks = 'bookmarks';
 
   bool onboarded = false;
   AppSettings settings = const AppSettings();
@@ -78,6 +79,9 @@ class AppState extends ChangeNotifier {
   int lastPage = 0;
   bool mushafColours = true;
 
+  /// Saved verses, newest first.
+  List<VerseRef> bookmarks = [];
+
   List<VerseRef> _portionVerses = const [];
   List<VerseRef> get portionVerses => _portionVerses;
 
@@ -93,6 +97,10 @@ class AppState extends ChangeNotifier {
       s.guideStep = prefs.getInt(_kGuide) ?? (s.onboarded ? 3 : 0);
       s.lastPage = prefs.getInt(_kLastPage) ?? 0;
       s.mushafColours = prefs.getBool(_kMushafColours) ?? true;
+      s.bookmarks = [
+        for (final k in prefs.getStringList(_kBookmarks) ?? const <String>[])
+          VerseRef.parse(k)
+      ];
       final st = prefs.getString(_kSettings);
       if (st != null) s.settings = AppSettings.fromJson(jsonDecode(st));
       final p = prefs.getString(_kPortion);
@@ -185,6 +193,14 @@ class AppState extends ChangeNotifier {
     lastPage = page;
     await _prefs.setInt(_kLastPage, page);
     // No notify: the reader keeps its own page; avoids rebuilding the tabs.
+  }
+
+  bool isBookmarked(VerseRef v) => bookmarks.contains(v);
+
+  Future<void> toggleBookmark(VerseRef v) async {
+    if (!bookmarks.remove(v)) bookmarks.insert(0, v);
+    await _prefs.setStringList(_kBookmarks, [for (final b in bookmarks) b.key]);
+    notifyListeners();
   }
 
   Future<void> setMushafColours(bool on) async {
@@ -616,10 +632,12 @@ class AppState extends ChangeNotifier {
 
   /// A page is as weak as its weakest practised verse: one missed verse
   /// makes the page red. Mastered only when every verse on it is.
-  MemoryLevel levelOfVerses(Iterable<VerseRef> verses) {
+  MemoryLevel levelOfVerses(Iterable<VerseRef> verses) =>
+      combineLevels(verses.map(levelOf));
+
+  static MemoryLevel combineLevels(Iterable<MemoryLevel> levels) {
     var any = false, allMastered = true;
-    for (final v in verses) {
-      final l = levelOf(v);
+    for (final l in levels) {
       if (l == MemoryLevel.weak) return MemoryLevel.weak;
       if (l != MemoryLevel.fresh) any = true;
       if (l != MemoryLevel.mastered) allMastered = false;

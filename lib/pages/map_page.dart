@@ -67,8 +67,6 @@ class _HifzPageState extends State<HifzPage> {
           Gap.page, 0, Gap.page, Gap.navClearance),
       children: [
         PageHeader(title: t.navHifz, trailing: const SettingsButton()),
-        _ReadCard(page: state.readerPage),
-        const SizedBox(height: Gap.m),
         StatStrip(items: [
           (retention == null ? '—' : t.percent(retention), t.retentionStat),
           (t.number(state.masteredCount), t.masteredStat),
@@ -307,52 +305,6 @@ class _Legend extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-/// First thing in My hifz: open the Mushaf where you stopped.
-class _ReadCard extends StatelessWidget {
-  const _ReadCard({required this.page});
-  final int page;
-
-  @override
-  Widget build(BuildContext context) {
-    final state = context.watch<AppState>();
-    final t = state.t;
-    final p = Palette.of(context);
-    final theme = Theme.of(context);
-    final first = QuranSource.versesOnPage(page).first;
-    return Panel(
-      onTap: () => Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => MushafPage(startPage: page))),
-      padding: const EdgeInsets.all(Gap.l),
-      child: Row(
-        children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-                color: p.accentSoft,
-                borderRadius: BorderRadius.circular(Gap.radiusSmall)),
-            child: Icon(Icons.menu_book_rounded, color: p.accent, size: 22),
-          ),
-          const SizedBox(width: Gap.l),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(state.lastPage == 0 ? t.openMushaf : t.continueReading,
-                    style: theme.textTheme.titleMedium),
-                Text(t.pageAndSurah(page, t.surahName(first[0])),
-                    style: theme.textTheme.bodySmall),
-                Text(t.mushafHint, style: theme.textTheme.bodySmall),
-              ],
-            ),
-          ),
-          Icon(Icons.chevron_right_rounded, color: p.muted),
-        ],
-      ),
     );
   }
 }

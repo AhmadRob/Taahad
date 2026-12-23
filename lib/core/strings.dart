@@ -559,5 +559,63 @@ class Strings {
       'الآيات ملوّنة حسب حفظك، المس آية لتستمع إليها أو تراجعها.',
       'Verses are coloured by your memory. Tap one to listen or revise.');
   String get showColours => _p('ألوان الحفظ', 'Memory colours');
+
+  // ---- Mushaf reader v2 -------------------------------------------------------
+
+  String get navMushaf => _p('المصحف', 'Mushaf');
+  String get mushafTitle => _p('المصحف', 'The Mushaf');
+  String get searchQuran =>
+      _p('ابحث عن سورة أو كلمات من آية', 'Search a surah or words of a verse');
+  String get surahsTab => _p('السور', 'Surahs');
+  String get juzTab => _p('الأجزاء', 'Juz');
+  String get bookmarksTab => _p('العلامات', 'Bookmarks');
+  String get makki => _p('مكية', 'Makki');
+  String get madani => _p('مدنية', 'Madani');
+  String pageShort(int p) => isAr ? 'ص ${number(p)}' : 'p. $p';
+  String get noBookmarks => _p(
+      'لا علامات بعد. المس آية في المصحف ثم «علامة» لتحفظ موضعها هنا.',
+      'No bookmarks yet. Tap a verse in the Mushaf, then "Bookmark".');
+  String get readFromStart => _p('ابدأ القراءة', 'Start reading');
+  String juzAndPage(int j, int p) => isAr
+      ? 'الجزء ${number(j)} · الصفحة ${number(p)}'
+      : 'Juz $j · page $p';
+  String get index => _p('الفهرس', 'Index');
+  String get search => _p('بحث', 'Search');
+  String get recite => _p('تلاوة', 'Recite');
+  String get hideMode => _p('اختبر حفظك', 'Test yourself');
+  String get hideModeHint => _p(
+      'الكلمات مخفية. المس كلمة لتظهر، أو اضغط مطولًا لإظهار الآية كلها.',
+      'Words are hidden. Tap a word to show it, or hold to show the verse.');
+  String get coloursHint => _p(
+      'ألوان الحفظ: الأحمر يحتاج مراجعة، والأخضر ثابت أو متقن.',
+      'Memory colours: red needs revision, green is steady or mastered.');
+  String get coloursOn => _p('إظهار ألوان الحفظ', 'Show memory colours');
+  String get coloursOff => _p('إخفاء ألوان الحفظ', 'Hide memory colours');
+  String get reciteFromHere => _p('تلاوة من هنا', 'Recite from here');
+  String get bookmark => _p('علامة', 'Bookmark');
+  String get bookmarked => _p('محفوظة', 'Saved');
+  String get copy => _p('نسخ', 'Copy');
+  String get copied => _p('نُسخت الآية', 'Verse copied');
+  String get tafsirTitle => _p('التفسير الميسر', 'Tafsir al-Muyassar');
+  String get tafsirLoading => _p('جارٍ تحميل التفسير…', 'Loading tafsir…');
+  String get repeatLabel => _p('تكرار الآية', 'Repeat each verse');
+  String repeatTimes(int n) => isAr
+      ? (n == 1 ? 'مرة' : n == 2 ? 'مرتين' : '${number(n)} مرات')
+      : '${n}x';
+  String nowReciting(VerseRef v) => isAr
+      ? '${surahName(v.surah)} · الآية ${number(v.ayah)}'
+      : '${surahName(v.surah)} · ${v.ayah}';
+  String get searchHint => _p(
+      'اكتب اسم سورة، أو كلمات من آية، أو رقم صفحة.',
+      'Type a surah name, words from a verse, or a page number.');
+  String goToPage(int p) => isAr ? 'اذهب إلى الصفحة ${number(p)}' : 'Go to page $p';
+  String resultsCount(int n) => isAr
+      ? (n == 0 ? 'لا نتائج' : '${_ar(n, 'نتيجة واحدة', 'نتيجتان', 'نتائج', 'نتيجة')}')
+      : (n == 0 ? 'No results' : _en(n, 'result', 'results'));
+  String get moreResults => _p('أول ١٠٠ نتيجة فقط. زد كلمات البحث.',
+      'Showing the first 100. Add words to narrow it.');
+  String verseCount(int n) => _verses(n);
+  String get recitationNote =>
+      _p('التلاوة بصوت مشاري العفاسي', 'Recitation by Mishary Alafasy');
 }
 

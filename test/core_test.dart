@@ -11,6 +11,7 @@ import 'package:taahad/services/fsrs.dart';
 import 'package:taahad/services/similar_verses.dart';
 import 'package:taahad/services/question_generator.dart';
 import 'package:taahad/state/app_state.dart';
+import 'package:taahad/pages/quran_search_page.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -257,6 +258,84 @@ void main() {
       var c = Fsrs.review(null, false, 100);
       c = Fsrs.review(c, true, 100);
       expect(AppState.levelFor(c, 100), MemoryLevel.weak);
+    });
+  });
+
+  group('How verses move between levels (FSRS schedule)', () {
+    MemoryLevel lv(CardState c, int day) => AppState.levelFor(c, day);
+
+    test('right, right, right on the due days: steady, steady, mastered', () {
+      var c = Fsrs.review(null, true, 0);
+      expect(lv(c, 0), MemoryLevel.steady);
+      expect(c.dueDay, 4); // comes back after 4 days
+      c = Fsrs.review(c, true, 4);
+      expect(lv(c, 4), MemoryLevel.steady);
+      expect(c.dueDay, 19); // then after 15 days
+      c = Fsrs.review(c, true, 19);
+      expect(lv(c, 19), MemoryLevel.mastered); // 3 right answers over ~3 weeks
+    });
+
+    test('many right answers on one day do not make it mastered', () {
+      var c = Fsrs.review(null, true, 0);
+      for (var i = 0; i < 10; i++) {
+        c = Fsrs.review(c, true, 0);
+      }
+      expect(lv(c, 0), isNot(MemoryLevel.mastered));
+    });
+
+    test('after a mistake it takes longer: mastered only on the 4th right review', () {
+      var c = Fsrs.review(null, false, 0);
+      expect(lv(c, 0), MemoryLevel.weak);
+      c = Fsrs.review(c, true, 1);
+      expect(lv(c, 1), MemoryLevel.weak); // still fragile
+      c = Fsrs.review(c, true, c.dueDay);
+      expect(lv(c, c.lastDay), MemoryLevel.steady);
+      c = Fsrs.review(c, true, c.dueDay);
+      expect(lv(c, c.lastDay), MemoryLevel.steady);
+      c = Fsrs.review(c, true, c.dueDay);
+      expect(lv(c, c.lastDay), MemoryLevel.mastered);
+    });
+
+    test('a mastered verse that is missed turns red at once', () {
+      var c = Fsrs.review(null, true, 0);
+      c = Fsrs.review(c, true, 4);
+      c = Fsrs.review(c, true, 19);
+      expect(lv(c, 19), MemoryLevel.mastered);
+      c = Fsrs.review(c, false, 70);
+      expect(lv(c, 70), MemoryLevel.weak);
+      expect(c.dueDay, 70); // and is due again the same day
+    });
+
+    test('a steady verse left alone fades to needs-revision', () {
+      final c = Fsrs.review(null, true, 0);
+      expect(lv(c, 5), MemoryLevel.steady);
+      expect(lv(c, 10), MemoryLevel.weak); // recall chance below 80%
+    });
+
+    test('a page is red if any verse on it is red', () {
+      expect(
+          AppState.combineLevels(
+              [MemoryLevel.mastered, MemoryLevel.weak, MemoryLevel.steady]),
+          MemoryLevel.weak);
+      expect(
+          AppState.combineLevels([MemoryLevel.mastered, MemoryLevel.mastered]),
+          MemoryLevel.mastered);
+      expect(AppState.combineLevels([MemoryLevel.mastered, MemoryLevel.fresh]),
+          MemoryLevel.steady);
+      expect(AppState.combineLevels([MemoryLevel.fresh]), MemoryLevel.fresh);
+    });
+  });
+
+  group('Mushaf search', () {
+    test('finds a verse without harakat', () {
+      final r = QuranSearch.verses('الله لا اله الا هو الحي القيوم');
+      expect(r, contains(const VerseRef(2, 255)));
+    });
+    test('hamza forms do not matter', () {
+      expect(QuranSearch.normalize('إِنَّ'), QuranSearch.normalize('ان'));
+    });
+    test('finds a surah by name', () {
+      expect(QuranSearch.surahs('الكهف'), contains(18));
     });
   });
 }

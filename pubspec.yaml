@@ -44,4 +44,6 @@ flutter:
         - asset: assets/fonts/UthmanicHafs.ttf
   assets:
     - assets/quran/hafs.json
+    - assets/quran/mushaf.json
+    - assets/quran/tafsir.json
     - assets/icon-1024.png

@@ -5,6 +5,7 @@ import '../state/app_state.dart';
 import '../widgets/common.dart';
 import 'home_page.dart';
 import 'map_page.dart';
+import 'mushaf_home_page.dart';
 import 'practice_page.dart';
 
 /// Lets a tab switch to another tab (e.g. Today → My hifz).
@@ -19,13 +20,14 @@ class ShellScope extends InheritedWidget {
   bool updateShouldNotify(ShellScope old) => false;
 }
 
-/// Three tabs: Today (the daily revision), Practice (optional drills),
-/// My hifz (map and progress). Settings opens from Today's header.
+/// Four tabs: Today (the daily revision, the app's main job), the Mushaf
+/// (reading), Practice (optional drills), My hifz (map and progress).
+/// Settings is an icon at the top of every tab.
 class ShellPage extends StatefulWidget {
   const ShellPage({super.key, this.initialIndex = 0});
   final int initialIndex;
 
-  static const today = 0, practice = 1, hifz = 2;
+  static const today = 0, mushaf = 1, practice = 2, hifz = 3;
 
   /// The open tab. Screens on top of the tabs (e.g. results) can set it.
   static final tab = ValueNotifier<int>(0);
@@ -65,7 +67,12 @@ class _ShellPageState extends State<ShellPage> {
           bottom: false,
           child: IndexedStack(
             index: _index,
-            children: const [HomePage(), PracticePage(), HifzPage()],
+            children: const [
+              HomePage(),
+              MushafHomePage(),
+              PracticePage(),
+              HifzPage(),
+            ],
           ),
         ),
         bottomNavigationBar: FloatingNavBar(
@@ -73,9 +80,11 @@ class _ShellPageState extends State<ShellPage> {
           onTap: _go,
           items: [
             NavItem(Icons.wb_sunny_outlined, Icons.wb_sunny_rounded, t.navToday),
+            NavItem(Icons.auto_stories_outlined, Icons.auto_stories_rounded,
+                t.navMushaf),
             NavItem(Icons.track_changes_outlined, Icons.track_changes_rounded,
                 t.navPractice),
-            NavItem(Icons.menu_book_outlined, Icons.menu_book_rounded, t.navHifz),
+            NavItem(Icons.grid_view_outlined, Icons.grid_view_rounded, t.navHifz),
           ],
         ),
       ),

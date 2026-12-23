@@ -9,7 +9,9 @@ import 'models/question.dart';
 import 'models/verse_ref.dart';
 import 'pages/kahf_page.dart';
 import 'pages/listening_page.dart';
+import 'data/mushaf_data.dart';
 import 'pages/mushaf_page.dart';
+import 'pages/quran_search_page.dart';
 import 'pages/onboarding_page.dart';
 import 'pages/progress_page.dart';
 import 'pages/settings_page.dart';
@@ -66,7 +68,13 @@ class Demo {
       case 'settings':
         return const SettingsPage();
       case 'mushaf':
+        await MushafData.load();
         return MushafPage(startPage: int.tryParse(p['page'] ?? '') ?? 562);
+      case 'mushaf-home':
+        await MushafData.load();
+        return const ShellPage(initialIndex: ShellPage.mushaf);
+      case 'search':
+        return const _DemoSearch();
       case 'listening':
         return const ListeningPage(demoRevealed: true);
       case 'kahf':
@@ -128,4 +136,11 @@ class Demo {
         return const ShellPage();
     }
   }
+}
+
+/// Search screen with a query typed in, for screenshots.
+class _DemoSearch extends StatelessWidget {
+  const _DemoSearch();
+  @override
+  Widget build(BuildContext context) => const QuranSearchPage();
 }
