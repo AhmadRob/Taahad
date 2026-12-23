@@ -122,9 +122,9 @@ class Strings {
       'Verses you miss come back sooner');
   String get featureProgress =>
       _p('تابع تقدّمك وسلسلة أيامك', 'Track your progress and daily streak');
-  String get whatMemorized => _p('ماذا حفظت؟', 'What have you memorized?');
+  String get whatMemorized => _p('ما محفوظك؟', 'What have you memorized?');
   String get whatMemorizedHint => _p(
-      'ستأتي الأسئلة مما تختاره فقط، ويمكنك تغييره لاحقًا.',
+      'اختر السور أو الأجزاء التي تحفظها الآن. يمكنك تغييرها لاحقًا.',
       'Questions will come only from what you choose. You can change it later.');
 
   // ---- portion picker ---------------------------------------------------------
@@ -234,17 +234,24 @@ class Strings {
   String get navMap => _p('الخريطة', 'Map');
   String get memoryMap => _p('خريطة الحفظ', 'Memory map');
   String get memoryMapHint => _p(
-      'كل مربع صفحة من المصحف. اللون يبيّن قوة حفظك لها اليوم، ويبهت إذا طالت المدة دون مراجعة.',
-      'Each square is a Mushaf page. Its colour shows how well you remember it today, and fades as time passes without revision.');
+      'كل مربع صفحة من المصحف، ولونه يبيّن مستوى حفظك لها اليوم حسب إجاباتك.',
+      'Each square is a Mushaf page. Its colour shows how well you remember it today, from your answers.');
   String get retentionLabel => _p('الثبات المتوقّع', 'Estimated retention');
   String get retentionShort => _p('الثبات', 'Retention');
   String get retentionHint => _p(
       'احتمال أن تتذكر آيات محفوظك اليوم، محسوبًا من تاريخ إجاباتك.',
       'The chance you recall your portion today, estimated from your answer history.');
-  String get legendStrong => _p('قوي', 'Strong');
-  String get legendFading => _p('يبهت', 'Fading');
-  String get legendWeak => _p('ضعيف', 'Weak');
-  String get legendNew => _p('لم يُراجع', 'Not practised');
+  String get legendStrong => _p('متقن', 'Mastered');
+  String get legendSteady => _p('ثابت', 'Steady');
+  String get legendWeak => _p('يحتاج مراجعة', 'Needs revision');
+  String get legendNew => _p('لم يُراجع بعد', 'Not revised yet');
+  String get legendStrongHint =>
+      _p('تتذكرها جيدًا منذ مدة', 'You have known it well for a while');
+  String get legendSteadyHint =>
+      _p('ثبتت، وموعد مراجعتها قريب', 'Holding, and due for revision soon');
+  String get legendWeakHint =>
+      _p('أخطأت فيها أو بدأت تنساها', 'You missed it or are starting to forget');
+  String get legendNewHint => _p('لم تُسأل عنها بعد', 'Not asked yet');
   String get revisePage => _p('راجع هذه الصفحة', 'Revise this page');
   String get reviseJuz => _p('راجع هذا الجزء', 'Revise this juz');
   String pagesCount(int n) => isAr
@@ -336,4 +343,196 @@ class Strings {
   String get aboutText => _p(
       'نص القرآن وخطه من مجمع الملك فهد لطباعة المصحف الشريف (رواية حفص). التلاوة بصوت الشيخ مشاري العفاسي. الأحاديث من الصحيحين، وحديث الكهف صححه الألباني.',
       'Quran text and font: King Fahd Glorious Quran Printing Complex (Hafs). Recitation: Mishary Alafasy. Hadiths from Bukhari and Muslim; the Al-Kahf hadith graded sahih by al-Albani.');
+
+  // ---- v1.3: one goal, three tabs ---------------------------------------------
+
+  String get tagline13 => _p('يساعدك على تثبيت ما حفظته من القرآن، بدقائق قليلة كل يوم.',
+      'Helps you keep the Quran you memorized, a few minutes every day.');
+  String get step1Title => _p('اختر محفوظك', 'Choose what you know');
+  String get step1Body => _p('سورًا أو أجزاء. الأسئلة تأتي منها فقط.',
+      'Surahs or juz. Questions come only from them.');
+  String get step2Title => _p('أجب عن أسئلة قصيرة', 'Answer short questions');
+  String get step2Body => _p('ما الآية التالية؟ من أي سورة؟ أكمل الآية.',
+      'What comes next? Which surah? Complete the verse.');
+  String get step3Title => _p('تعاهد يذكّرك بما تنساه', 'Taahad brings back what you forget');
+  String get step3Body => _p(
+      'تعود إليك الآيات التي تخطئ فيها أسرع، وتتباعد الآيات التي أتقنتها.',
+      'Verses you miss come back sooner; verses you know come back later.');
+  String stepOf(int i, int n) =>
+      isAr ? 'الخطوة ${number(i)} من ${number(n)}' : 'Step $i of $n';
+  String get goalTitle => _p('كم دقيقة يوميًا؟', 'How many minutes a day?');
+  String get goalHint => _p('القليل الدائم أفضل من الكثير المنقطع.',
+      'A little every day beats a lot now and then.');
+  String minutes(int n) => isAr
+      ? _ar(n, 'دقيقة واحدة', 'دقيقتان', 'دقائق', 'دقيقة')
+      : _en(n, 'minute', 'minutes');
+  String aboutQuestions(int n) => isAr
+      ? 'نحو ${_ar(n, 'سؤال واحد', 'سؤالين', 'أسئلة', 'سؤالًا')}'
+      : 'About $n questions';
+  String get goalBeginner => _p('مناسب للبداية', 'good to start');
+  String get remindMeDaily => _p('ذكّرني يوميًا', 'Remind me daily');
+  String reminderAt(int h, int m) {
+    final hh = h % 12 == 0 ? 12 : h % 12;
+    final mm = m.toString().padLeft(2, '0');
+    return isAr
+        ? '${number(hh)}:${number(int.parse(mm[0]))}${number(int.parse(mm[1]))} ${h < 12 ? 'صباحًا' : 'مساءً'}'
+        : '$hh:$mm ${h < 12 ? 'am' : 'pm'}';
+  }
+  String get startFirst => _p('ابدأ أول مراجعة', 'Start your first revision');
+  String get back => _p('رجوع', 'Back');
+
+  String get navToday => _p('اليوم', 'Today');
+  String get navPractice => _p('تدريب', 'Practice');
+  String get navHifz => _p('محفوظي', 'My hifz');
+  String streakDays(int n) => isAr
+      ? (n == 0 ? 'ابدأ سلسلتك اليوم' : '${_ar(n, 'يوم واحد', 'يومان', 'أيام', 'يومًا')} من المواظبة')
+      : (n == 0 ? 'Start your streak today' : '${_en(n, 'day', 'days')} in a row');
+  String get firstDay => _p('اليوم الأول', 'Day one');
+  String get firstRevision => _p('أول مراجعة لك', 'Your first revision');
+  String firstRevisionTitle(int n) => isAr
+      ? '${_ar(n, 'سؤال واحد', 'سؤالان', 'أسئلة', 'سؤالًا')} من محفوظك'
+      : '$n questions from your portion';
+  String dueBeforeForget(int n) => isAr
+      ? '${_verses(n)} تحتاج مراجعة قبل أن تُنسى'
+      : '${_verses(n)} to revise before you forget';
+  String freshToday(int n) => isAr
+      ? '${_verses(n)} من محفوظك لم تُراجع بعد'
+      : '${_verses(n)} from your portion, not revised yet';
+  String todayDueLine(int n) => isAr
+      ? 'مراجعة اليوم: ${_verses(n)}'
+      : "Today's revision: ${_verses(n)}";
+  String firstVerseNote(String surah) => isAr
+      ? 'من آيات مراجعتك اليوم، سورة $surah'
+      : "One of today's verses, Surah $surah";
+  String get stripHintFirst => _p(
+      'بعد أول جلسة تتلوّن كل صفحة حسب ثبات حفظك لها.',
+      'After your first session, each page takes a colour for how well you know it.');
+  String get startToday => _p('ابدأ مراجعة اليوم', "Start today's revision");
+  String aboutMinutes(int n) =>
+      isAr ? 'نحو ${minutes(n)}' : 'About ${minutes(n)}';
+  String get doneTodayTitle => _p('أتممت مراجعة اليوم', "Today's revision is done");
+  String doneTodayBody(int answered, int correct) => isAr
+      ? 'أجبت عن ${_ar(answered, 'سؤال واحد', 'سؤالين', 'أسئلة', 'سؤالًا')}، وأصبت في ${number(correct)} منها. ما أخطأت فيه يعود إليك غدًا.'
+      : 'You answered $answered and got $correct right. What you missed comes back tomorrow.';
+  String get tomorrowLabel => _p('مراجعة الغد', "Tomorrow's revision");
+  String tomorrowLine(int n) => n == 0
+      ? _p('لا شيء مستحق بعد', 'Nothing due yet')
+      : isAr
+          ? '${_verses(n)}، ${aboutMinutes((n / 2).ceil())}'
+          : '${_verses(n)}, ${aboutMinutes((n / 2).ceil())}';
+  String get moreToday => _p('إن أردت المزيد اليوم', 'If you want more today');
+  String get hifzState => _p('حال محفوظك', 'Your hifz');
+  String get stripHint => _p(
+      'كل مستطيل صفحة. الأخضر الغامق متقن، والفاتح ثابت، والأحمر يحتاج مراجعة.',
+      'Each bar is a page. Dark green is mastered, light is steady, red needs revision.');
+  String mistakesWaiting(int n) => isAr
+      ? (n == 1 ? 'خطأ واحد ينتظرك' : n == 2 ? 'خطآن ينتظرانك' : '${number(n)} ${n <= 10 ? 'أخطاء' : 'خطأً'} تنتظرك')
+      : '$n mistakes waiting';
+  String get mistakesHint =>
+      _p('أعدها الآن في دقيقة', 'Redo them now, in a minute');
+  String get practiceHint => _p(
+      'تمارين إضافية متى شئت. مراجعة اليوم في الصفحة الأولى تكفيك، وهذه زيادة.',
+      "Extra drills, any time. Today's revision is enough; these are extra.");
+  String get myMistakes => _p('أخطائي', 'My mistakes');
+  String recentMistakes(int n) => isAr
+      ? (n == 0 ? 'لا أخطاء الآن، أحسنت' : '${_verses(n)} أخطأت فيها مؤخرًا')
+      : (n == 0 ? 'No mistakes right now' : '${_verses(n)} you missed recently');
+  String get beforePrayer => _p('قبل الصلاة', 'Before prayer');
+  String get beforePrayerHint =>
+      _p('٣ أسئلة في دقيقتين', '3 questions in two minutes');
+  String similarInPortionLine(int n) => isAr
+      ? (n == 0 ? 'لا متشابهات في محفوظك' : '${_verses(n)} متشابهة في محفوظك')
+      : (n == 0 ? 'No look-alikes in your portion' : '${_verses(n)} with look-alikes');
+  String get listening => _p('استماع', 'Listening');
+  String get listeningHint =>
+      _p('استمع إلى آية، ثم اتلُ ما بعدها', 'Hear a verse, then recite the next');
+  String get juzTest => _p('اختبار جزء', 'Juz test');
+  String get juzTestHint => _p('٢٠ سؤالًا من جزء واحد، مثل اختبار الحلقة',
+      '20 questions from one juz, like a class test');
+  String get chooseJuz => _p('اختر جزءًا', 'Choose a juz');
+
+  // listening
+  String get listenTitle => _p('ما الآية التالية؟', 'What comes next?');
+  String get listenInstruction => _p(
+      'استمع إلى الآية، ثم اتلُ الآية التي بعدها من حفظك، ثم اكشفها.',
+      'Listen to the verse, recite the next one from memory, then reveal it.');
+  String get playVerse => _p('شغّل الآية', 'Play the verse');
+  String get reveal => _p('اكشف الآية التالية', 'Reveal the next verse');
+  String get iKnewIt => _p('تلوتها صحيحة', 'I recited it right');
+  String get iMissedIt => _p('أخطأت فيها', 'I got it wrong');
+  String get offline => _p('تحتاج الاستماع إلى اتصال بالإنترنت.',
+      'Listening needs an internet connection.');
+
+  // results
+  String get firstSessionDone => _p('انتهت جلستك الأولى', 'Your first session is done');
+  String get sessionDone => _p('انتهت الجلسة', 'Session done');
+  String correctOf(int c, int n) => isAr
+      ? '${_ar(c, 'إجابة صحيحة واحدة', 'إجابتان صحيحتان', 'إجابات صحيحة', 'إجابة صحيحة')} من ${number(n)}'
+      : '$c of $n correct';
+  String get whatNext => _p('ماذا بعد؟', 'What next?');
+  String whatNextBody(int wrong, int right, int minDays, int maxDays) {
+    final parts = <String>[];
+    if (isAr) {
+      if (wrong > 0) parts.add('${wrong == 1 ? 'الآية التي أخطأت فيها تعود' : wrong == 2 ? 'الآيتان اللتان أخطأت فيهما تعودان' : 'الآيات التي أخطأت فيها تعود'} إليك غدًا');
+      if (right > 0) {
+        final span = minDays == maxDays
+            ? 'بعد ${_days(minDays)}'
+            : 'بعد ${number(minDays)} إلى ${_days(maxDays)}';
+        parts.add('${wrong > 0 ? 'والباقية' : 'والآيات'} تعود $span، ثم تتباعد كلما ثبتت');
+      }
+      return '${parts.join('، ')}.';
+    }
+    if (wrong > 0) parts.add('What you missed comes back tomorrow');
+    if (right > 0) {
+      parts.add(minDays == maxDays
+          ? 'the rest in $minDays days, then further apart as it holds'
+          : 'the rest in $minDays to $maxDays days, then further apart as it holds');
+    }
+    final t = parts.join('; ');
+    return '${t[0].toUpperCase()}${t.substring(1)}.';
+  }
+  String _days(int n) => isAr
+      ? _ar(n, 'يوم', 'يومين', 'أيام', 'يومًا')
+      : _en(n, 'day', 'days');
+  String retryN(int n) => isAr
+      ? (n == 1 ? 'أعد السؤال الآن' : n == 2 ? 'أعد السؤالين الآن' : 'أعد أسئلة أخطائك الآن')
+      : 'Retry ${n == 1 ? 'it' : 'these $n'} now';
+  String get backToToday => _p('العودة إلى اليوم', 'Back to Today');
+
+  // guide
+  String guideOf(int i) => isAr ? '${number(i)} من ٣' : '$i of 3';
+  String get guide1 => _p(
+      'ابدأ من هنا. الجلسة الأولى تساعد تعاهد على معرفة مستواك، فلا بأس إن أخطأت.',
+      'Start here. The first session helps Taahad learn your level, so mistakes are fine.');
+  String get guide2 => _p(
+      'اقرأ الآية في نفسك، ثم اختر الآية التي تأتي بعدها في المصحف.',
+      'Read the verse to yourself, then choose the verse that comes after it.');
+  String get guide3 => _p(
+      'ستعود إليك هذه الآية بعد أيام، أما الآية التي تخطئ فيها فتعود إليك غدًا.',
+      'This verse comes back in a few days. A verse you miss comes back tomorrow.');
+  String get skipGuide => _p('تخطَّ الجولة', 'Skip the tour');
+
+  // my hifz
+  String get retentionStat => _p('الثبات', 'Retention');
+  String get masteredStat => _p('آية متقنة', 'mastered');
+  String get streakStat => _p('أيام المواظبة', 'day streak');
+  String get scaleIntro => _p(
+      'كل مربع صفحة من المصحف، ولونه يبيّن مستوى حفظك لها اليوم حسب إجاباتك، من الأقوى إلى الأضعف:',
+      'Each square is a Mushaf page. Its colour shows how well you know it today, from strongest to weakest:');
+  String get pagesToRevise =>
+      _p('صفحات تحتاج مراجعة في هذا الجزء', 'Pages to revise in this juz');
+  String pageAndSurah(int page, String surah) =>
+      isAr ? 'الصفحة ${number(page)}، $surah' : 'Page $page, $surah';
+  String get reviseIt => _p('راجعها', 'Revise');
+  String get noWeakPages =>
+      _p('لا صفحات ضعيفة في هذا الجزء.', 'No weak pages in this juz.');
+  String get memorizingNow => _p('أحفظ الآن', 'Memorizing now');
+  String get memorizingNone => _p('لا شيء الآن', 'Nothing right now');
+  String get memorizingHint => _p(
+      'آيات من هذه السورة تدخل كل مراجعة يومية حتى تثبت.',
+      'Verses from this surah join every daily revision until they hold.');
+  String get moreStats => _p('الإحصاءات كاملة', 'All statistics');
+  String get settingsTitle => _p('الإعدادات', 'Settings');
+  String get dailyGoal => _p('الهدف اليومي', 'Daily goal');
 }
+

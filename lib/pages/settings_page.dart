@@ -21,11 +21,9 @@ class SettingsPage extends StatelessWidget {
 
     Widget full(Widget child) => SizedBox(width: double.infinity, child: child);
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(
-          Gap.page, 0, Gap.page, Gap.navClearance),
+    return PushedPage(
+      title: t.settingsTitle,
       children: [
-        PageHeader(title: t.navSettings),
 
         // Appearance
         SectionLabel(t.styleLabel),
@@ -100,15 +98,21 @@ class SettingsPage extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(t.questionsPerSession, style: theme.textTheme.titleMedium),
+              Text(t.dailyGoal, style: theme.textTheme.titleMedium),
+              Text(t.aboutQuestions(s.sessionLength),
+                  style: theme.textTheme.bodySmall),
               const SizedBox(height: Gap.m),
               full(SegmentedButton<int>(
                 showSelectedIcon: false,
                 segments: [
-                  for (final n in const [5, 10, 20])
-                    ButtonSegment(value: n, label: Text(t.number(n))),
+                  for (final n in const [10, 20, 30])
+                    ButtonSegment(value: n, label: Text(t.minutes(n ~/ 2))),
                 ],
-                selected: {s.sessionLength},
+                selected: {
+                  const [10, 20, 30].contains(s.sessionLength)
+                      ? s.sessionLength
+                      : 20
+                },
                 onSelectionChanged: (v) =>
                     state.updateSettings(s.copyWith(sessionLength: v.first)),
               )),

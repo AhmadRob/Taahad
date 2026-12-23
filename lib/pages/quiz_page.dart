@@ -27,6 +27,7 @@ class _QuizPageState extends State<QuizPage> {
   late int _index = widget.demoIndex;
   late int? _selected = widget.demoSelected;
   final List<AnswerRecord> _answers = [];
+  late final bool _firstEver = context.read<AppState>().history.isEmpty;
 
   Question get _q => widget.questions[_index];
   bool get _answered => _selected != null;
@@ -47,14 +48,20 @@ class _QuizPageState extends State<QuizPage> {
     }
     setState(() => _selected = i);
     _answers.add(AnswerRecord(_q, i));
-    context.read<AppState>().recordAnswer(_q, correct);
+    final state = context.read<AppState>();
+    state.recordAnswer(_q, correct);
+    if (state.guideActive && state.guideStep == 1) state.advanceGuide();
   }
 
   void _next() {
     Recitation.stop();
     if (_index + 1 >= widget.questions.length) {
-      Navigator.of(context).pushReplacement(
-          MaterialPageRoute(builder: (_) => ResultsPage(answers: _answers)));
+      final state = context.read<AppState>();
+      if (state.guideActive) state.skipGuide(); // the tour ends here
+      state.refreshToday();
+      Navigator.of(context).pushReplacement(MaterialPageRoute(
+          builder: (_) =>
+              ResultsPage(answers: _answers, firstSession: _firstEver)));
       return;
     }
     setState(() {
@@ -83,7 +90,10 @@ class _QuizPageState extends State<QuizPage> {
         ],
       ),
     );
-    if (leave == true && mounted) Navigator.of(context).pop();
+    if (leave == true && mounted) {
+      context.read<AppState>().refreshToday();
+      Navigator.of(context).pop();
+    }
   }
 
   @override
@@ -141,6 +151,7 @@ class _QuizPageState extends State<QuizPage> {
                   const SizedBox(height: Gap.l),
                   // The question
                   Container(
+                    width: double.infinity,
                     padding: const EdgeInsets.symmetric(
                         horizontal: Gap.xl, vertical: Gap.xl),
                     decoration: BoxDecoration(
@@ -158,7 +169,7 @@ class _QuizPageState extends State<QuizPage> {
                           )
                         : Text(
                             q.prompt,
-                            textAlign: TextAlign.center,
+                            textAlign: TextAlign.start,
                             textDirection: TextDirection.rtl,
                             style: AppTheme.quran(context, size: 23, scale: scale),
                           ),
@@ -183,6 +194,18 @@ class _QuizPageState extends State<QuizPage> {
                         onTap: () => _choose(i),
                       ),
                     ),
+                  if (state.guideActive &&
+                      ((!_answered && state.guideStep == 1) ||
+                          (_answered && state.guideStep == 2))) ...[
+                    const SizedBox(height: Gap.s),
+                    GuideBubble(
+                      step: t.guideOf(state.guideStep + 1),
+                      text: state.guideStep == 1 ? t.guide2 : t.guide3,
+                      onSkip: state.skipGuide,
+                      onNext: state.advanceGuide,
+                      nextLabel: state.guideStep == 2 ? t.done : null,
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -251,7 +274,7 @@ class _OptionTile extends StatelessWidget {
             Expanded(
               child: Text(
                 text,
-                textAlign: TextAlign.center,
+                textAlign: TextAlign.start,
                 textDirection: isQuran ? TextDirection.rtl : null,
                 style: style,
               ),

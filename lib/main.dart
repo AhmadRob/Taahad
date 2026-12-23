@@ -19,6 +19,7 @@ Future<void> main() async {
   final state = await AppState.load();
   await ReminderService.init();
   final demoHome = await Demo.setup(state);
+  if (demoHome == null) state.refreshToday();
   runApp(ChangeNotifierProvider.value(
       value: state, child: TaahadApp(demoHome: demoHome)));
 }

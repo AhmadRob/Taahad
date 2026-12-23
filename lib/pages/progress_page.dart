@@ -23,11 +23,9 @@ class ProgressPage extends StatelessWidget {
     final weak = state.weakVerses(8);
     final portionSize = state.portionVerses.length;
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(
-          Gap.page, 0, Gap.page, Gap.navClearance),
+    return PushedPage(
+      title: t.moreStats,
       children: [
-        PageHeader(title: t.navProgress),
         StatStrip(items: [
           (t.number(state.streak), t.dayStreak),
           (t.number(state.totalAnswered), t.answered),

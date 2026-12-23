@@ -8,7 +8,10 @@ import 'data/quran_source.dart';
 import 'models/question.dart';
 import 'models/verse_ref.dart';
 import 'pages/kahf_page.dart';
+import 'pages/listening_page.dart';
 import 'pages/onboarding_page.dart';
+import 'pages/progress_page.dart';
+import 'pages/settings_page.dart';
 import 'pages/quiz_page.dart';
 import 'pages/results_page.dart';
 import 'pages/shell_page.dart';
@@ -38,6 +41,9 @@ class Demo {
       dark: p['theme'] == 'dark',
       style: AppStyle.values.firstWhere((s) => s.name == p['style'],
           orElse: () => AppStyle.teal),
+      doneToday: p['done'] == '1',
+      firstDay: p['first'] == '1',
+      guide: int.tryParse(p['guide'] ?? '') ?? 3,
     );
     state.forceFriday = p['friday'] == '1';
 
@@ -47,12 +53,19 @@ class Demo {
         return const OnboardingPage();
       case 'portion':
         return const OnboardingPage(startStep: 1);
+      case 'goal':
+        return const OnboardingPage(startStep: 2);
+      case 'practice':
+        return const ShellPage(initialIndex: ShellPage.practice);
       case 'map':
-        return const ShellPage(initialIndex: 1);
+      case 'hifz':
+        return const ShellPage(initialIndex: ShellPage.hifz);
       case 'progress':
-        return const ShellPage(initialIndex: 2);
+        return const ProgressPage();
       case 'settings':
-        return const ShellPage(initialIndex: 3);
+        return const SettingsPage();
+      case 'listening':
+        return const ListeningPage(demoRevealed: true);
       case 'kahf':
         return const KahfPage();
       case 'similar':
@@ -107,7 +120,7 @@ class Demo {
           answers.add(AnswerRecord(
               q, right ? q.correctIndex : (q.correctIndex + 1) % q.options.length));
         }
-        return ResultsPage(answers: answers);
+        return ResultsPage(answers: answers, firstSession: p['first'] == '1');
       default:
         return const ShellPage();
     }

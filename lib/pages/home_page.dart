@@ -4,20 +4,25 @@ import 'package:provider/provider.dart';
 import '../core/day.dart';
 import '../core/theme.dart';
 import '../data/hadiths.dart';
+import '../data/quran_source.dart';
 import '../models/verse_ref.dart';
 import '../state/app_state.dart';
 import '../widgets/common.dart';
 import 'kahf_page.dart';
-import 'portion_page.dart';
+import 'map_page.dart';
 import 'quiz_page.dart';
-import 'similar_page.dart';
+import 'settings_page.dart';
+import 'shell_page.dart';
 
+/// Today: the one thing to do — today's revision — and nothing competing
+/// with it. After it is done, the screen says so and shows tomorrow.
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
-  static void startSession(BuildContext context, {List<VerseRef>? only}) {
+  static void startSession(BuildContext context,
+      {List<VerseRef>? only, int? length}) {
     final state = context.read<AppState>();
-    final questions = state.buildSession(only: only);
+    final questions = state.buildSession(only: only, length: length);
     if (questions.isEmpty) {
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(state.t.nothingToQuiz)));
@@ -31,99 +36,262 @@ class HomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = context.watch<AppState>();
     final t = state.t;
-    final p = Palette.of(context);
     final theme = Theme.of(context);
-    final due = state.dueCount;
-    final fresh = state.newCount;
     final weak = state.weakVerses();
-    final retention = state.retention;
-    final hadith = Hadiths.forDay(todayNumber());
+    final firstEver = state.history.isEmpty;
+    final streak = state.streak;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(
           Gap.page, 0, Gap.page, Gap.navClearance),
       children: [
-        PageHeader(eyebrow: t.greeting, title: t.appName),
+        Padding(
+          padding: const EdgeInsets.only(top: Gap.m, bottom: Gap.l),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(t.appName, style: theme.textTheme.headlineMedium),
+                    Text(firstEver ? t.firstDay : t.streakDays(streak),
+                        style: theme.textTheme.bodySmall),
+                  ],
+                ),
+              ),
+              HeaderIconButton(
+                icon: Icons.tune_rounded,
+                label: t.settingsTitle,
+                onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const SettingsPage())),
+              ),
+            ],
+          ),
+        ),
 
         if (state.isFriday) ...[
           const _FridayCard(),
           const SizedBox(height: Gap.m),
         ],
 
-        // Today
-        Panel(
-          padding: const EdgeInsets.all(Gap.xl),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(t.todaysRevision, style: theme.textTheme.labelMedium),
-              const SizedBox(height: Gap.s),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
-                children: [
-                  Text(t.number(due),
-                      style: theme.textTheme.headlineMedium?.copyWith(
-                          fontSize: 40, height: 1.1, color: p.accent)),
-                  const SizedBox(width: Gap.s),
-                  Expanded(
-                    child: Text(due > 0 ? t.dueToday : t.allCaughtUp,
-                        style: theme.textTheme.titleMedium),
-                  ),
-                ],
-              ),
-              const SizedBox(height: Gap.xs),
-              Text(fresh > 0 ? t.newVerses(fresh) : t.portionFullySeen,
-                  style: theme.textTheme.bodySmall),
-              const SizedBox(height: Gap.l),
-              FilledButton(
-                onPressed: () => startSession(context),
-                child: Text(t.startSession),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: Gap.m),
-        StatStrip(items: [
-          (t.number(state.streak), t.dayStreak),
-          (retention == null ? '—' : t.percent(retention), t.retentionShort),
-          (t.number(state.masteredCount), t.mastered),
-        ]),
+        if (state.doneToday) const _DoneCard() else const _RevisionCard(),
 
-        SectionLabel(t.practice),
-        ListGroup(children: [
-          if (weak.isNotEmpty)
+        if (state.guideActive && state.guideStep == 0) ...[
+          const SizedBox(height: Gap.s),
+          GuideBubble(
+            step: t.guideOf(1),
+            text: t.guide1,
+            onSkip: state.skipGuide,
+            onNext: () {
+              state.advanceGuide();
+              startSession(context);
+            },
+          ),
+        ],
+
+        const SizedBox(height: Gap.m),
+        _HifzStrip(firstEver: firstEver),
+
+        if (!state.doneToday && weak.isNotEmpty) ...[
+          const SizedBox(height: Gap.m),
+          ListGroup(children: [
             ListRow(
               icon: Icons.refresh_rounded,
-              title: t.reviewMistakes,
-              subtitle: t.weakVersesCount(weak.length),
+              title: t.mistakesWaiting(weak.length),
+              subtitle: t.mistakesHint,
               onTap: () => startSession(context, only: weak),
             ),
-          ListRow(
-            icon: Icons.compare_arrows_rounded,
-            title: t.similarTitle,
-            subtitle: t.similarHome,
-            onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const SimilarPage())),
-          ),
-        ]),
+          ]),
+        ],
 
-        SectionLabel(t.yourPortion),
-        ListGroup(children: [
-          ListRow(
-            icon: Icons.bookmark_outline_rounded,
-            title: t.portionSummary(state.portion),
-            subtitle: t.verseCountLabel(state.portionVerses.length),
-            trailing: Text(t.edit,
-                style: theme.textTheme.labelLarge?.copyWith(color: p.accent)),
-            onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const PortionPage())),
-          ),
-        ]),
-
-        SectionLabel(t.hadithOfDay),
-        _HadithBlock(text: t.hadithText(hadith), source: t.hadithSource(hadith)),
+        if (state.doneToday) ...[
+          SectionLabel(t.moreToday),
+          ListGroup(children: [
+            ListRow(
+              icon: Icons.track_changes_rounded,
+              title: t.navPractice,
+              subtitle: t.practiceHint,
+              onTap: () => ShellScope.goTo(context, ShellPage.practice),
+            ),
+          ]),
+          SectionLabel(t.hadithOfDay),
+          _HadithBlock(
+              text: t.hadithText(Hadiths.forDay(todayNumber())),
+              source: t.hadithSource(Hadiths.forDay(todayNumber()))),
+        ],
       ],
+    );
+  }
+}
+
+class _RevisionCard extends StatelessWidget {
+  const _RevisionCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final state = context.watch<AppState>();
+    final t = state.t;
+    final p = Palette.of(context);
+    final theme = Theme.of(context);
+    final size = state.todaySize;
+    final due = state.dueCount;
+    final firstEver = state.history.isEmpty;
+    final v = state.firstDueVerse;
+
+    return Panel(
+      padding: const EdgeInsets.all(Gap.xl),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(firstEver ? t.firstRevision : t.todaysRevision,
+              style: theme.textTheme.labelMedium),
+          const SizedBox(height: Gap.xs),
+          Text(
+              firstEver
+                  ? t.firstRevisionTitle(size)
+                  : due > 0
+                      ? t.dueBeforeForget(due.clamp(0, state.settings.sessionLength).toInt())
+                      : t.freshToday(size),
+              style: theme.textTheme.titleLarge),
+          if (v != null) ...[
+            const SizedBox(height: Gap.l),
+            SizedBox(
+              width: double.infinity,
+              child: Text(
+                QuranSource.verse(v.surah, v.ayah) +
+                    QuranSource.verseEndSymbol(v.ayah),
+                textDirection: TextDirection.rtl,
+                textAlign: TextAlign.start,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: AppTheme.quran(context,
+                    size: 22, scale: state.settings.quranFontScale),
+              ),
+            ),
+            const SizedBox(height: Gap.xs),
+            Text(t.firstVerseNote(t.surahName(v.surah)),
+                style: theme.textTheme.bodySmall),
+          ],
+          const SizedBox(height: Gap.l),
+          FilledButton(
+            onPressed: size == 0 ? null : () => HomePage.startSession(context),
+            child: Row(
+              children: [
+                Expanded(child: Text(firstEver ? t.startFirst : t.startToday)),
+                Text(t.aboutMinutes((size / 2).ceil().clamp(1, 60).toInt()),
+                    style: theme.textTheme.bodySmall
+                        ?.copyWith(color: p.onAccent.withAlpha(200))),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DoneCard extends StatelessWidget {
+  const _DoneCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final state = context.watch<AppState>();
+    final t = state.t;
+    final p = Palette.of(context);
+    final theme = Theme.of(context);
+    final d = state.todayStat;
+    return Panel(
+      padding: const EdgeInsets.all(Gap.xl),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(color: p.accentSoft, shape: BoxShape.circle),
+            child: Icon(Icons.check_rounded, color: p.accent),
+          ),
+          const SizedBox(height: Gap.l),
+          Text(t.doneTodayTitle, style: theme.textTheme.titleLarge),
+          const SizedBox(height: Gap.xs),
+          Text(t.doneTodayBody(d.answered, d.correct),
+              style: theme.textTheme.bodyMedium?.copyWith(color: p.muted)),
+          const SizedBox(height: Gap.l),
+          Divider(height: 1, color: p.line),
+          const SizedBox(height: Gap.l),
+          Row(
+            children: [
+              Expanded(
+                  child: Text(t.tomorrowLabel,
+                      style: theme.textTheme.titleMedium)),
+              Text(t.tomorrowLine(state.tomorrowCount),
+                  style: theme.textTheme.bodySmall),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A row of page bars, coloured by memory. Tap to open My hifz.
+class _HifzStrip extends StatelessWidget {
+  const _HifzStrip({required this.firstEver});
+  final bool firstEver;
+
+  @override
+  Widget build(BuildContext context) {
+    final state = context.watch<AppState>();
+    final t = state.t;
+    final p = Palette.of(context);
+    final theme = Theme.of(context);
+    final byPage = state.portionByPage;
+    var pages = byPage.keys.toList();
+    const maxBars = 26;
+    if (pages.length > maxBars) {
+      final step = pages.length / maxBars;
+      pages = [for (var i = 0; i < maxBars; i++) pages[(i * step).floor()]];
+    }
+    final r = state.retention;
+    return Panel(
+      onTap: () => ShellScope.goTo(context, ShellPage.hifz),
+      padding: const EdgeInsets.all(Gap.l),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(child: Text(t.hifzState, style: theme.textTheme.titleMedium)),
+              if (r != null)
+                Text('${t.retentionShort} ${t.percent(r)}',
+                    style: theme.textTheme.bodySmall),
+            ],
+          ),
+          const SizedBox(height: Gap.m),
+          LayoutBuilder(builder: (context, c) {
+            const cols = 13, gap = 4.0;
+            final w = (c.maxWidth - gap * (cols - 1)) / cols;
+            return Wrap(
+              spacing: gap,
+              runSpacing: gap,
+              children: [
+                for (final pg in pages)
+                  Container(
+                    width: w,
+                    height: 22,
+                    decoration: BoxDecoration(
+                      color: strengthColor(state.retentionOf(byPage[pg]!), p),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  ),
+              ],
+            );
+          }),
+          const SizedBox(height: Gap.m),
+          Text(firstEver ? t.stripHintFirst : t.stripHint,
+              style: theme.textTheme.bodySmall),
+        ],
+      ),
     );
   }
 }

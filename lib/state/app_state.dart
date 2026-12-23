@@ -15,6 +15,7 @@ import '../models/question.dart';
 import '../models/settings.dart';
 import '../models/verse_ref.dart';
 import '../services/fsrs.dart';
+import '../services/home_widget.dart';
 import '../services/question_generator.dart';
 import '../services/reminder_service.dart';
 import '../services/similar_verses.dart';
@@ -54,6 +55,7 @@ class AppState extends ChangeNotifier {
   static const _kCards = 'cards';
   static const _kHistory = 'history';
   static const _kKahf = 'kahfDay';
+  static const _kGuide = 'guide';
 
   bool onboarded = false;
   AppSettings settings = const AppSettings();
@@ -63,6 +65,9 @@ class AppState extends ChangeNotifier {
 
   /// Day number of the last Friday the user marked Al-Kahf as read.
   int kahfDoneDay = -1;
+
+  /// First-time guide: 0..2 = the step showing now, 3 = finished or skipped.
+  int guideStep = 3;
 
   List<VerseRef> _portionVerses = const [];
   List<VerseRef> get portionVerses => _portionVerses;
@@ -75,6 +80,8 @@ class AppState extends ChangeNotifier {
     try {
       s.onboarded = prefs.getBool(_kOnboarded) ?? false;
       s.kahfDoneDay = prefs.getInt(_kKahf) ?? -1;
+      // People who used the app before the guide existed don't need it.
+      s.guideStep = prefs.getInt(_kGuide) ?? (s.onboarded ? 3 : 0);
       final st = prefs.getString(_kSettings);
       if (st != null) s.settings = AppSettings.fromJson(jsonDecode(st));
       final p = prefs.getString(_kPortion);
@@ -92,7 +99,7 @@ class AppState extends ChangeNotifier {
     } catch (e) {
       debugPrint('Could not read saved data: $e');
     }
-    s._portionVerses = s.portion.expand();
+    s._portionVerses = s._expand();
     return s;
   }
 
@@ -113,7 +120,7 @@ class AppState extends ChangeNotifier {
 
   Future<void> setPortion(Portion p) async {
     portion = p;
-    _portionVerses = p.expand();
+    _portionVerses = _expand();
     await _prefs.setString(_kPortion, jsonEncode(p.toJson()));
     notifyListeners();
   }
@@ -121,6 +128,52 @@ class AppState extends ChangeNotifier {
   Future<void> completeOnboarding() async {
     onboarded = true;
     await _prefs.setBool(_kOnboarded, true);
+    notifyListeners();
+  }
+
+  /// The portion, plus the surah being memorized now (if any).
+  List<VerseRef> _expand() {
+    final list = portion.expand();
+    final m = settings.memorizing;
+    if (m < 1 || m > 114) return list;
+    final have = list.toSet();
+    return [
+      ...list,
+      for (var a = 1; a <= QuranSource.verseCount(m); a++)
+        if (!have.contains(VerseRef(m, a))) VerseRef(m, a)
+    ];
+  }
+
+  Future<void> setMemorizing(int surah) async {
+    settings = settings.copyWith(memorizing: surah);
+    _portionVerses = _expand();
+    await _saveSettings();
+    notifyListeners();
+    await refreshToday();
+  }
+
+  /// Verses of the surah being memorized now.
+  List<VerseRef> get memorizingVerses => settings.memorizing == 0
+      ? const []
+      : [
+          for (var a = 1; a <= QuranSource.verseCount(settings.memorizing); a++)
+            VerseRef(settings.memorizing, a)
+        ];
+
+  // ---- first-time guide ---------------------------------------------------
+
+  bool get guideActive => guideStep < 3;
+
+  Future<void> advanceGuide() async {
+    if (!guideActive) return;
+    guideStep++;
+    await _prefs.setInt(_kGuide, guideStep);
+    notifyListeners();
+  }
+
+  Future<void> skipGuide() async {
+    guideStep = 3;
+    await _prefs.setInt(_kGuide, guideStep);
     notifyListeners();
   }
 
@@ -170,23 +223,45 @@ class AppState extends ChangeNotifier {
     await _scheduleFriday();
   }
 
-  /// One reminder per weekday, each with a different hadith.
-  Future<void> _scheduleDaily() => ReminderService.replace(
-        ReminderService.dailyIds,
-        !settings.reminderOn
-            ? const []
-            : [
-                for (var d = 1; d <= 7; d++)
-                  WeeklyReminder(
-                    ReminderService.dailyBase + d,
-                    d,
-                    settings.reminderHour,
-                    settings.reminderMinute,
-                    t.reminderTitle,
-                    t.hadithLine(Hadiths.daily[(d - 1) % Hadiths.daily.length]),
-                  ),
-              ],
-      );
+  /// One reminder for each of the next 14 days, each with a hadith.
+  /// Today is skipped once today's revision is done, so nobody is reminded
+  /// of something they already did.
+  Future<void> _scheduleDaily() {
+    final now = DateTime.now();
+    final today = todayNumber();
+    final list = <DatedReminder>[];
+    if (settings.reminderOn) {
+      for (var i = 0; i < ReminderService.dailyDays; i++) {
+        if (i == 0 && doneToday) continue;
+        final day = DateTime(now.year, now.month, now.day + i,
+            settings.reminderHour, settings.reminderMinute);
+        list.add(DatedReminder(
+          ReminderService.dailyBase + i + 1,
+          day,
+          t.reminderTitle,
+          t.hadithLine(Hadiths.forDay(today + i)),
+        ));
+      }
+    }
+    return ReminderService.replaceOnce(ReminderService.dailyIds, list);
+  }
+
+  /// Called when the app opens and after every session: reminders and the
+  /// home-screen widget follow today's state.
+  Future<void> refreshToday() async {
+    await _scheduleDaily();
+    await HomeWidget.update(
+      _prefs,
+      t.appName,
+      !onboarded
+          ? t.tagline
+          : doneToday
+              ? t.doneTodayTitle
+              : todaySize == 0
+                  ? t.allCaughtUp
+                  : t.todayDueLine(todaySize),
+    );
+  }
 
   /// Friday 10:00: read Al-Kahf.
   Future<void> _scheduleFriday() => ReminderService.replace(
@@ -230,7 +305,7 @@ class AppState extends ChangeNotifier {
 
   /// Builds a session: due verses first, then new ones, then early review.
   /// Pass [only] to quiz a specific list (e.g. mistakes).
-  List<Question> buildSession({List<VerseRef>? only}) {
+  List<Question> buildSession({List<VerseRef>? only, int? length}) {
     final verses = only ?? _portionVerses;
     if (verses.isEmpty || settings.questionTypes.isEmpty) return [];
     final today = todayNumber();
@@ -255,13 +330,24 @@ class AppState extends ChangeNotifier {
     fresh.shuffle();
     ahead.sort((a, b) => cards[a.key]!.dueDay - cards[b.key]!.dueDay);
 
-    final length = only != null
-        ? only.length.clamp(1, 30).toInt()
-        : settings.sessionLength;
+    final size = length ??
+        (only != null
+            ? only.length.clamp(1, 30).toInt()
+            : settings.sessionLength);
+    // New memorization: a few of its verses in every daily revision.
+    final first = <VerseRef>[];
+    if (only == null && length == null) {
+      final mem = memorizingVerses.toSet();
+      final memAll = [...due, ...fresh, ...ahead].where(mem.contains).toList()
+        ..shuffle();
+      first.addAll(memAll.take(4));
+    }
     final surahs = portionSurahs;
     final questions = <Question>[];
-    for (final v in [...due, ...fresh, ...ahead]) {
-      if (questions.length >= length) break;
+    final used = <VerseRef>{};
+    for (final v in [...first, ...due, ...fresh, ...ahead]) {
+      if (questions.length >= size) break;
+      if (!used.add(v)) continue;
       final q = _generator.build(v, settings.questionTypes,
           portionSurahs: surahs);
       if (q != null) questions.add(q);
@@ -318,15 +404,91 @@ class AppState extends ChangeNotifier {
     await Future.wait([_saveCards(), _saveHistory()]);
   }
 
+  /// Self-marked answer (listening mode).
+  Future<void> recordVerse(VerseRef v, bool correct) async {
+    final today = todayNumber();
+    cards[v.key] = Fsrs.review(cards[v.key], correct, today);
+    final d = history[today] ?? const DayStat(0, 0);
+    history[today] = DayStat(d.answered + 1, d.correct + (correct ? 1 : 0));
+    notifyListeners();
+    await Future.wait([_saveCards(), _saveHistory()]);
+  }
+
+  // ---- today ------------------------------------------------------------------
+
+  DayStat get todayStat => history[todayNumber()] ?? const DayStat(0, 0);
+
+  /// Questions in today's revision.
+  int get todaySize {
+    final n = dueCount + newCount;
+    return n == 0 ? 0 : n.clamp(1, settings.sessionLength).toInt();
+  }
+
+  /// Today's revision is done once the daily amount is answered, or nothing
+  /// is left due after some practice.
+  bool get doneToday {
+    final a = todayStat.answered;
+    return a >= settings.sessionLength || (a > 0 && dueCount == 0);
+  }
+
+  /// Verses due tomorrow (as of now), capped at the daily amount.
+  int get tomorrowCount {
+    final tomorrow = todayNumber() + 1;
+    final n = _portionVerses.where((v) {
+      final c = cards[v.key];
+      return c != null && c.dueDay <= tomorrow;
+    }).length;
+    return n.clamp(0, settings.sessionLength).toInt();
+  }
+
+  /// The verse that today's revision is most likely to open with.
+  VerseRef? get firstDueVerse {
+    final today = todayNumber();
+    VerseRef? best;
+    double worst = 2;
+    for (final v in _portionVerses) {
+      final c = cards[v.key];
+      if (c == null || !Fsrs.isDue(c, today)) continue;
+      final r = c.retrievability(today);
+      if (r < worst) {
+        worst = r;
+        best = v;
+      }
+    }
+    return best ?? (_portionVerses.isEmpty ? null : _portionVerses.first);
+  }
+
+  /// Juz that the portion touches, in order.
+  List<int> get portionJuz => ({
+        for (final v in _portionVerses) QuranSource.juzOf(v.surah, v.ayah)
+      }).toList()
+        ..sort();
+
+  List<VerseRef> versesOfJuz(int juz) => _portionVerses
+      .where((v) => QuranSource.juzOf(v.surah, v.ayah) == juz)
+      .toList();
+
   // ---- progress -------------------------------------------------------------
 
-  int get streak {
-    var day = todayNumber();
-    if ((history[day]?.answered ?? 0) == 0) day--; // today not done yet
+  /// Days of revision. Gentle: one missed day between two days of revision
+  /// does not break it; two missed days in a row do.
+  int get streak => gentleStreak(
+      {for (final e in history.entries) if (e.value.answered > 0) e.key},
+      todayNumber());
+
+  static int gentleStreak(Set<int> active, int today) {
+    var day = today;
+    if (!active.contains(day)) day--; // today not done yet
     var n = 0;
-    while ((history[day]?.answered ?? 0) > 0) {
-      n++;
-      day--;
+    while (true) {
+      if (active.contains(day)) {
+        n++;
+        day--;
+      } else if (n > 0 && active.contains(day - 1)) {
+        day--; // one missed day is forgiven
+      } else {
+        break;
+      }
     }
     return n;
   }
@@ -422,7 +584,12 @@ class AppState extends ChangeNotifier {
 
   /// Sample data for the web demo mode (screenshots). Not saved.
   Future<void> seedDemo(
-      {required String lang, required bool dark, AppStyle style = AppStyle.teal}) async {
+      {required String lang,
+      required bool dark,
+      AppStyle style = AppStyle.teal,
+      bool doneToday = false,
+      bool firstDay = false,
+      int guide = 3}) async {
     final rng = Random(42);
     final today = todayNumber();
     onboarded = true;
@@ -431,7 +598,7 @@ class AppState extends ChangeNotifier {
         style: style,
         themeMode: dark ? ThemeMode.dark : ThemeMode.light);
     portion = const Portion(surahs: {67}, juz: {30});
-    _portionVerses = portion.expand();
+    _portionVerses = _expand();
     cards = {};
     for (final v in _portionVerses) {
       final r = rng.nextDouble();
@@ -453,13 +620,21 @@ class AppState extends ChangeNotifier {
         lastCorrect: wrong == 0,
       );
     }
+    guideStep = guide;
+    if (firstDay) {
+      cards = {};
+      history = {};
+      notifyListeners();
+      return;
+    }
     history = {
-      for (var i = 0; i < 12; i++)
+      for (var i = 1; i < 13; i++)
         today - i: () {
           final n = 8 + rng.nextInt(18);
           return DayStat(n, (n * (0.7 + rng.nextDouble() * 0.25)).round());
         }()
     };
+    if (doneToday) history[today] = const DayStat(20, 17);
     notifyListeners();
   }
 

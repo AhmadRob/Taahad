@@ -376,3 +376,144 @@ class _NavButton extends StatelessWidget {
     );
   }
 }
+
+/// A screen opened on top of the tabs: back button, title, scrolling body.
+class PushedPage extends StatelessWidget {
+  const PushedPage(
+      {super.key, required this.title, this.subtitle, required this.children});
+  final String title;
+  final String? subtitle;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(context);
+    return Scaffold(
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(Gap.page, 0, Gap.page, Gap.xxl),
+          children: [
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: 0, top: Gap.s),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Transform.translate(
+                  // The icon sits 8px inside its tap area; line it up.
+                  offset: Offset(
+                      Directionality.of(context) == TextDirection.rtl ? 8 : -8,
+                      0),
+                  child: SizedBox(
+                    width: 40,
+                    height: 40,
+                    child: InkResponse(
+                      onTap: () => Navigator.of(context).maybePop(),
+                      radius: 22,
+                      child: Icon(Icons.arrow_back_rounded, color: p.ink),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            PageHeader(title: title, subtitle: subtitle),
+            ...children,
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Round icon button used in a tab header (Settings).
+class HeaderIconButton extends StatelessWidget {
+  const HeaderIconButton(
+      {super.key, required this.icon, required this.label, required this.onTap});
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(context);
+    return Semantics(
+      button: true,
+      label: label,
+      child: Material(
+        color: p.surface,
+        shape: const CircleBorder(),
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onTap,
+          child: SizedBox(
+            width: 44,
+            height: 44,
+            child: Icon(icon, size: 21, color: p.ink),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One step of the first-time guide: a dark note placed right under or
+/// above the thing it explains.
+class GuideBubble extends StatelessWidget {
+  const GuideBubble({
+    super.key,
+    required this.step,
+    required this.text,
+    required this.onNext,
+    required this.onSkip,
+    this.nextLabel,
+  });
+  final String step;
+  final String text;
+  final VoidCallback onNext;
+  final VoidCallback onSkip;
+  final String? nextLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(context);
+    final theme = Theme.of(context);
+    final bg = p.ink;
+    final fg = p.bg;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(Gap.l, Gap.m, Gap.l, Gap.s),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(Gap.radius),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(text,
+              style: theme.textTheme.bodyMedium?.copyWith(color: fg, height: 1.6)),
+          Row(
+            children: [
+              Text(step,
+                  style: theme.textTheme.bodySmall
+                      ?.copyWith(color: fg.withAlpha(170))),
+              const Spacer(),
+              TextButton(
+                onPressed: onSkip,
+                style: TextButton.styleFrom(foregroundColor: fg.withAlpha(190)),
+                child: Text(_skip(context)),
+              ),
+              TextButton(
+                onPressed: onNext,
+                style: TextButton.styleFrom(foregroundColor: fg),
+                child: Text(nextLabel ?? _next(context),
+                    style: const TextStyle(fontWeight: FontWeight.w700)),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  static String _skip(BuildContext c) =>
+      Directionality.of(c) == TextDirection.rtl ? 'تخطَّ الجولة' : 'Skip the tour';
+  static String _next(BuildContext c) =>
+      Directionality.of(c) == TextDirection.rtl ? 'التالي' : 'Next';
+}

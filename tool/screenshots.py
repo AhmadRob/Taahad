@@ -13,33 +13,41 @@ OUT.mkdir(parents=True, exist_ok=True)
 SCREENS = [
     ("onboarding", "screen=onboarding"),
     ("portion", "screen=portion"),
-    ("home", "screen=home"),
-    ("home-friday", "screen=home&friday=1"),
-    ("kahf", "screen=kahf"),
-    ("quiz", "screen=quiz"),
-    ("quiz-correct", "screen=quiz&pick=right"),
+    ("goal", "screen=goal"),
+    ("today-first", "screen=home&first=1&guide=0"),
+    ("quiz-guide", "screen=quiz&guide=1"),
+    ("quiz-guide-answer", "screen=quiz&guide=2&pick=right"),
+    ("results-first", "screen=results&first=1"),
+    ("today", "screen=home"),
+    ("today-done", "screen=home&done=1"),
+    ("today-friday", "screen=home&friday=1"),
+    ("practice", "screen=practice"),
+    ("hifz", "screen=hifz"),
+    ("listening", "screen=listening"),
     ("quiz-wrong", "screen=quiz&pick=wrong"),
-    ("quiz-surah", "screen=quiz&type=whichSurah"),
     ("quiz-page", "screen=quiz&type=pageStart&pick=right"),
     ("quiz-similar", "screen=quiz&type=similarComplete&pick=right"),
     ("results", "screen=results"),
-    ("map", "screen=map"),
     ("similar", "screen=similar"),
     ("progress", "screen=progress"),
     ("settings", "screen=settings"),
+    ("kahf", "screen=kahf"),
 ]
 
-# Arabic: every screen in every style (light), plus dark for key screens.
-# English: key screens in the main style.
-KEY = {"home", "home-friday", "quiz-correct", "map", "settings"}
+# Arabic: every screen in the main style; key screens in the other styles
+# and in dark mode. English: key screens in the main style.
+KEY = {"today", "today-done", "hifz", "practice", "quiz-wrong", "settings"}
 RUNS = []
+for name, q in SCREENS:
+    RUNS.append(("ar", "teal", "light", name, q))
 for style in ("teal", "mushaf", "minimal"):
     for name, q in SCREENS:
-        RUNS.append(("ar", style, "light", name, q))
         if name in KEY:
+            if style != "teal":
+                RUNS.append(("ar", style, "light", name, q))
             RUNS.append(("ar", style, "dark", name, q))
 for name, q in SCREENS:
-    if name in KEY | {"progress", "similar"}:
+    if name in KEY | {"onboarding", "goal", "results"}:
         RUNS.append(("en", "teal", "light", name, q))
 
 with sync_playwright() as p:

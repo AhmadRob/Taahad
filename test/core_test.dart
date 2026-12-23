@@ -10,6 +10,7 @@ import 'package:taahad/models/card_state.dart';
 import 'package:taahad/services/fsrs.dart';
 import 'package:taahad/services/similar_verses.dart';
 import 'package:taahad/services/question_generator.dart';
+import 'package:taahad/state/app_state.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -189,6 +190,40 @@ void main() {
       expect(t.verseCountLabel(2), 'آيتان');
       expect(t.verseCountLabel(5), '٥ آيات');
       expect(t.verseCountLabel(20), '٢٠ آية');
+    });
+  });
+
+  group('Gentle streak', () {
+    test('counts days in a row', () {
+      expect(AppState.gentleStreak({10, 9, 8}, 10), 3);
+    });
+    test('today not done yet still shows yesterday\'s streak', () {
+      expect(AppState.gentleStreak({9, 8}, 10), 2);
+    });
+    test('one missed day is forgiven', () {
+      expect(AppState.gentleStreak({10, 8, 7}, 10), 3);
+    });
+    test('two missed days in a row end it', () {
+      expect(AppState.gentleStreak({10, 7, 6}, 10), 1);
+    });
+    test('nothing done is zero', () {
+      expect(AppState.gentleStreak({}, 10), 0);
+    });
+  });
+
+  group('v1.3 strings', () {
+    test('minutes and questions in Arabic', () {
+      final t = Strings('ar');
+      expect(t.minutes(5), '٥ دقائق');
+      expect(t.minutes(15), '١٥ دقيقة');
+      expect(t.aboutQuestions(20), 'نحو ٢٠ سؤالًا');
+      expect(t.correctOf(17, 20), '١٧ إجابة صحيحة من ٢٠');
+      expect(t.streakDays(12), '١٢ يومًا من المواظبة');
+    });
+    test('what next explains return days', () {
+      final t = Strings('ar');
+      expect(t.whatNextBody(3, 17, 3, 7),
+          'الآيات التي أخطأت فيها تعود إليك غدًا، والباقية تعود بعد ٣ إلى ٧ أيام، ثم تتباعد كلما ثبتت.');
     });
   });
 }

@@ -10,6 +10,10 @@ class AppSettings {
   final ThemeMode themeMode;
   final double quranFontScale;
   final int sessionLength;
+
+  /// Surah the user is memorizing now (0 = none). A few of its verses join
+  /// every daily revision until it is solid.
+  final int memorizing;
   final Set<QuestionType> questionTypes;
   final bool reminderOn;
   final int reminderHour;
@@ -21,7 +25,8 @@ class AppSettings {
     this.fridayReminder = false,
     this.themeMode = ThemeMode.system,
     this.quranFontScale = 1.0,
-    this.sessionLength = 10,
+    this.sessionLength = 20,
+    this.memorizing = 0,
     this.questionTypes = const {
       QuestionType.nextVerse,
       QuestionType.previousVerse,
@@ -42,6 +47,7 @@ class AppSettings {
     ThemeMode? themeMode,
     double? quranFontScale,
     int? sessionLength,
+    int? memorizing,
     Set<QuestionType>? questionTypes,
     bool? reminderOn,
     int? reminderHour,
@@ -54,11 +60,15 @@ class AppSettings {
         themeMode: themeMode ?? this.themeMode,
         quranFontScale: quranFontScale ?? this.quranFontScale,
         sessionLength: sessionLength ?? this.sessionLength,
+        memorizing: memorizing ?? this.memorizing,
         questionTypes: questionTypes ?? this.questionTypes,
         reminderOn: reminderOn ?? this.reminderOn,
         reminderHour: reminderHour ?? this.reminderHour,
         reminderMinute: reminderMinute ?? this.reminderMinute,
       );
+
+  /// About 30 seconds per question.
+  int get dailyMinutes => (sessionLength / 2).round();
 
   Map<String, dynamic> toJson() => {
         'lang': lang,
@@ -67,6 +77,7 @@ class AppSettings {
         'theme': themeMode.index,
         'font': quranFontScale,
         'len': sessionLength,
+        'mem': memorizing,
         'types': questionTypes.map((t) => t.name).toList(),
         'rem': reminderOn,
         'rh': reminderHour,
@@ -87,6 +98,7 @@ class AppSettings {
       themeMode: ThemeMode.values[(j['theme'] as int?) ?? d.themeMode.index],
       quranFontScale: (j['font'] as num?)?.toDouble() ?? d.quranFontScale,
       sessionLength: j['len'] as int? ?? d.sessionLength,
+      memorizing: j['mem'] as int? ?? d.memorizing,
       questionTypes:
           (types == null || types.isEmpty) ? d.questionTypes : types,
       reminderOn: j['rem'] as bool? ?? d.reminderOn,

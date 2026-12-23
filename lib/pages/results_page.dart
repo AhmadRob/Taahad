@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../core/day.dart';
 import '../core/theme.dart';
 import '../models/question.dart';
 import '../state/app_state.dart';
@@ -8,8 +9,9 @@ import '../widgets/common.dart';
 import 'quiz_page.dart';
 
 class ResultsPage extends StatelessWidget {
-  const ResultsPage({super.key, required this.answers});
+  const ResultsPage({super.key, required this.answers, this.firstSession = false});
   final List<AnswerRecord> answers;
+  final bool firstSession;
 
   @override
   Widget build(BuildContext context) {
@@ -19,44 +21,67 @@ class ResultsPage extends StatelessWidget {
     final theme = Theme.of(context);
     final correct = answers.where((a) => a.isCorrect).length;
     final total = answers.length;
-    final ratio = total == 0 ? 0.0 : correct / total;
     final mistakes = answers.where((a) => !a.isCorrect).toList();
+
+    // When the verses answered right come back.
+    final today = todayNumber();
+    final gaps = [
+      for (final a in answers)
+        if (a.isCorrect)
+          ((state.cards[a.question.anchor.key]?.dueDay ?? today + 1) - today)
+              .clamp(1, 365)
+              .toInt()
+    ]..sort();
 
     return Scaffold(
       body: SafeArea(
         child: ListView(
           padding:
-              const EdgeInsets.fromLTRB(Gap.page, Gap.xxl * 1.5, Gap.page, Gap.xxl),
+              const EdgeInsets.fromLTRB(Gap.page, Gap.xxl, Gap.page, Gap.xxl),
           children: [
-            Center(
-              child: SizedBox(
-                width: 140,
-                height: 140,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    CircularProgressIndicator(
-                      value: ratio,
-                      strokeWidth: 6,
-                      strokeCap: StrokeCap.round,
-                      backgroundColor: p.line,
-                      color: p.accent,
+            Text(firstSession ? t.firstSessionDone : t.sessionDone,
+                style: theme.textTheme.bodySmall),
+            const SizedBox(height: Gap.xs),
+            Text(t.correctOf(correct, total),
+                style: theme.textTheme.headlineMedium),
+            const SizedBox(height: Gap.l),
+            // One mark per question, in order.
+            LayoutBuilder(builder: (context, c) {
+              const gap = 4.0;
+              final w = ((c.maxWidth - gap * (total - 1)) / total)
+                  .clamp(4.0, 28.0)
+                  .toDouble();
+              return Wrap(
+                spacing: gap,
+                runSpacing: gap,
+                children: [
+                  for (final a in answers)
+                    Container(
+                      width: w,
+                      height: 8,
+                      decoration: BoxDecoration(
+                        color: a.isCorrect ? p.accent : p.bad,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
                     ),
-                    Center(
-                      child: Text(t.percent(ratio),
-                          style: theme.textTheme.headlineMedium),
-                    ),
-                  ],
-                ),
+                ],
+              );
+            }),
+            const SizedBox(height: Gap.xl),
+            Panel(
+              padding: const EdgeInsets.all(Gap.xl),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(t.whatNext, style: theme.textTheme.titleMedium),
+                  const SizedBox(height: Gap.xs),
+                  Text(
+                      t.whatNextBody(mistakes.length, gaps.length,
+                          gaps.isEmpty ? 1 : gaps.first, gaps.isEmpty ? 1 : gaps.last),
+                      style: theme.textTheme.bodyMedium?.copyWith(color: p.muted)),
+                ],
               ),
             ),
-            const SizedBox(height: Gap.xl),
-            Text(t.resultHeadline(ratio),
-                textAlign: TextAlign.center, style: theme.textTheme.titleLarge),
-            const SizedBox(height: Gap.xs),
-            Text(t.scoreLine(correct, total),
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodyMedium?.copyWith(color: p.muted)),
             if (mistakes.isNotEmpty) ...[
               SectionLabel(t.yourMistakes),
               for (final m in mistakes)
@@ -83,14 +108,17 @@ class ResultsPage extends StatelessWidget {
                     Navigator.of(context).pushReplacement(MaterialPageRoute(
                         builder: (_) => QuizPage(questions: qs)));
                   },
-                  child: Text(t.retryMistakes),
+                  child: Text(t.retryN(mistakes.length)),
                 ),
                 const SizedBox(height: Gap.s),
               ],
-              OutlinedButton(
-                onPressed: () => Navigator.of(context).pop(),
-                child: Text(t.done),
-              ),
+              mistakes.isEmpty
+                  ? FilledButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      child: Text(t.backToToday))
+                  : OutlinedButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      child: Text(t.backToToday)),
             ],
           ),
         ),

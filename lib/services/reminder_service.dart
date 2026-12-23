@@ -16,6 +16,15 @@ class WeeklyReminder {
       this.id, this.weekday, this.hour, this.minute, this.title, this.body);
 }
 
+/// A reminder shown once, at [at] local time.
+class DatedReminder {
+  final int id;
+  final DateTime at;
+  final String title;
+  final String body;
+  const DatedReminder(this.id, this.at, this.title, this.body);
+}
+
 /// Local reminders (Android and iOS; nothing on web or desktop).
 class ReminderService {
   ReminderService._();
@@ -23,9 +32,12 @@ class ReminderService {
   static final _plugin = FlutterLocalNotificationsPlugin();
   static bool _ready = false;
 
-  /// Daily revision reminders use ids 101..107 (one per weekday, so each day
-  /// can carry a different hadith). The Friday Al-Kahf reminder uses 200.
+  /// Daily revision reminders use ids 101..114: one single reminder for each
+  /// of the next 14 days, rebuilt every time the app opens or a revision
+  /// ends. So a day whose revision is already done gets no reminder.
+  /// The Friday Al-Kahf reminder (weekly) uses 200.
   static const int dailyBase = 100;
+  static const int dailyDays = 14;
   static const int fridayId = 200;
 
   static bool get isSupported =>
@@ -109,5 +121,29 @@ class ReminderService {
   }
 
   static Iterable<int> get dailyIds =>
-      [for (var d = 1; d <= 7; d++) dailyBase + d];
+      [for (var d = 1; d <= 7; d++) dailyBase + d, // old weekly ids (v1.2)
+       for (var d = 8; d <= dailyDays; d++) dailyBase + d];
+
+  /// Replaces every reminder whose id is in [ids] with one-off reminders.
+  static Future<void> replaceOnce(
+      Iterable<int> ids, List<DatedReminder> reminders) async {
+    if (!_ready) return;
+    for (final id in ids) {
+      await _plugin.cancel(id);
+    }
+    final now = DateTime.now();
+    for (final r in reminders) {
+      if (!r.at.isAfter(now)) continue;
+      await _plugin.zonedSchedule(
+        r.id,
+        r.title,
+        r.body,
+        tz.TZDateTime.from(r.at.toUtc(), tz.UTC),
+        _details,
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        uiLocalNotificationDateInterpretation:
+            UILocalNotificationDateInterpretation.absoluteTime,
+      );
+    }
+  }
 }

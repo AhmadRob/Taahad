@@ -3,10 +3,13 @@ import 'package:provider/provider.dart';
 
 import '../core/theme.dart';
 import '../models/portion.dart';
+import '../services/reminder_service.dart';
 import '../state/app_state.dart';
+import '../widgets/common.dart';
 import '../widgets/portion_picker.dart';
 
-/// First launch: a short welcome, then choose the memorized portion.
+/// First launch: welcome → what you know → daily goal → first revision
+/// (with a three-step guide on the real screens).
 class OnboardingPage extends StatefulWidget {
   const OnboardingPage({super.key, this.startStep = 0});
   final int startStep;
@@ -18,15 +21,34 @@ class OnboardingPage extends StatefulWidget {
 class _OnboardingPageState extends State<OnboardingPage> {
   late int _step = widget.startStep;
   Portion _portion = const Portion();
+  int _length = 20;
+  bool _remind = false;
 
   Future<void> _finish(AppState state) async {
-    if (_portion.isEmpty) {
+    await state.setPortion(_portion);
+    await state.updateSettings(state.settings.copyWith(sessionLength: _length));
+    if (_remind) {
+      final ok = await state.setReminder(on: true, hour: 20, minute: 30);
+      if (!ok && mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(state.t.reminderDenied)));
+      }
+    }
+    await state.completeOnboarding();
+    await state.refreshToday();
+  }
+
+  void _next(AppState state) {
+    if (_step == 1 && _portion.isEmpty) {
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(state.t.pickSomething)));
       return;
     }
-    await state.setPortion(_portion);
-    await state.completeOnboarding();
+    if (_step < 2) {
+      setState(() => _step++);
+    } else {
+      _finish(state);
+    }
   }
 
   @override
@@ -35,61 +57,135 @@ class _OnboardingPageState extends State<OnboardingPage> {
     final t = state.t;
     final theme = Theme.of(context);
     final p = Palette.of(context);
-    return Scaffold(
-      body: SafeArea(
-        child: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 250),
-          child: _step == 0
-              ? _Welcome(key: const ValueKey(0), state: state)
-              : Column(
-                  key: const ValueKey(1),
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
+
+    Widget stepHeader(int i, String title, String hint) => Padding(
+          padding: const EdgeInsets.fromLTRB(Gap.page, Gap.m, Gap.page, Gap.xl),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(t.stepOf(i, 2), style: theme.textTheme.bodySmall),
+              const SizedBox(height: Gap.xs),
+              Text(title, style: theme.textTheme.headlineMedium),
+              const SizedBox(height: Gap.xs),
+              Text(hint,
+                  style: theme.textTheme.bodyMedium?.copyWith(color: p.muted)),
+            ],
+          ),
+        );
+
+    Widget backButton() => Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(
+              Gap.page - 8, Gap.s, Gap.page, 0),
+          child: SizedBox(
+            width: 40,
+            height: 40,
+            child: InkResponse(
+              onTap: () => setState(() => _step--),
+              radius: 22,
+              child: Icon(Icons.arrow_back_rounded, color: p.ink),
+            ),
+          ),
+        );
+
+    final Widget body = switch (_step) {
+      0 => _Welcome(key: const ValueKey(0), state: state),
+      1 => Column(
+          key: const ValueKey(1),
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            backButton(),
+            stepHeader(1, t.whatMemorized, t.whatMemorizedHint),
+            Expanded(
+              child: PortionPicker(
+                initial: _portion,
+                onChanged: (v) => setState(() => _portion = v),
+              ),
+            ),
+          ],
+        ),
+      _ => Column(
+          key: const ValueKey(2),
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            backButton(),
+            stepHeader(2, t.goalTitle, t.goalHint),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.symmetric(horizontal: Gap.page),
+                children: [
+                  for (final n in const [10, 20, 30])
                     Padding(
-                      padding: const EdgeInsetsDirectional.fromSTEB(
-                          Gap.page - 8, Gap.s, Gap.page, 0),
-                      child: SizedBox(
-                        width: 40,
-                        height: 40,
-                        child: InkResponse(
-                          onTap: () => setState(() => _step = 0),
-                          radius: 22,
-                          child: Icon(Icons.arrow_back_rounded, color: p.ink),
+                      padding: const EdgeInsets.only(bottom: Gap.s),
+                      child: Panel(
+                        onTap: () => setState(() => _length = n),
+                        color: _length == n ? p.accentSoft : null,
+                        borderColor: _length == n ? p.accent : null,
+                        padding: const EdgeInsets.all(Gap.l),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(t.minutes(n ~/ 2),
+                                      style: theme.textTheme.titleMedium),
+                                  Text(
+                                      n == 20
+                                          ? '${t.aboutQuestions(n)}${t.isAr ? '، ' : ', '}${t.goalBeginner}'
+                                          : t.aboutQuestions(n),
+                                      style: theme.textTheme.bodySmall),
+                                ],
+                              ),
+                            ),
+                            Icon(
+                                _length == n
+                                    ? Icons.radio_button_checked_rounded
+                                    : Icons.radio_button_off_rounded,
+                                color: _length == n ? p.accent : p.muted),
+                          ],
                         ),
                       ),
                     ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(
-                          Gap.page, Gap.m, Gap.page, Gap.xl),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(t.whatMemorized,
-                              style: theme.textTheme.headlineMedium),
-                          const SizedBox(height: Gap.xs),
-                          Text(t.whatMemorizedHint,
-                              style: theme.textTheme.bodyMedium
-                                  ?.copyWith(color: p.muted)),
-                        ],
-                      ),
-                    ),
-                    Expanded(
-                      child: PortionPicker(
-                        initial: _portion,
-                        onChanged: (v) => _portion = v,
+                  if (ReminderService.isSupported) ...[
+                    const SizedBox(height: Gap.m),
+                    Panel(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: Gap.l, vertical: Gap.s),
+                      child: SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        value: _remind,
+                        onChanged: (v) => setState(() => _remind = v),
+                        title: Text(t.remindMeDaily),
+                        subtitle: Text(t.reminderAt(20, 30)),
                       ),
                     ),
                   ],
-                ),
+                ],
+              ),
+            ),
+          ],
         ),
+    };
+
+    final label = switch (_step) {
+      0 => t.getStarted,
+      1 => _portion.isEmpty
+          ? t.next
+          : '${t.next} · ${t.verseCountLabel(_portion.expand().length)}',
+      _ => t.startFirst,
+    };
+
+    return Scaffold(
+      body: SafeArea(
+        child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 250), child: body),
       ),
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(Gap.page, Gap.s, Gap.page, Gap.m),
           child: FilledButton(
-            onPressed:
-                _step == 0 ? () => setState(() => _step = 1) : () => _finish(state),
-            child: Text(_step == 0 ? t.getStarted : t.startRevising),
+            onPressed: () => _next(state),
+            child: Text(label),
           ),
         ),
       ),
@@ -107,6 +203,11 @@ class _Welcome extends StatelessWidget {
     final theme = Theme.of(context);
     final p = Palette.of(context);
     final isAr = state.settings.lang == 'ar';
+    final steps = [
+      (t.step1Title, t.step1Body),
+      (t.step2Title, t.step2Body),
+      (t.step3Title, t.step3Body),
+    ];
     return ListView(
       padding: const EdgeInsets.fromLTRB(Gap.page, Gap.s, Gap.page, Gap.xxl),
       children: [
@@ -118,7 +219,7 @@ class _Welcome extends StatelessWidget {
             child: Text(isAr ? 'English' : 'العربية'),
           ),
         ),
-        const SizedBox(height: Gap.xxl * 1.5),
+        const SizedBox(height: Gap.xxl),
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: ClipRRect(
@@ -127,24 +228,39 @@ class _Welcome extends StatelessWidget {
           ),
         ),
         const SizedBox(height: Gap.xl),
-        Text(t.appName, style: theme.textTheme.headlineMedium?.copyWith(fontSize: 36)),
+        Text(t.appName,
+            style: theme.textTheme.headlineMedium?.copyWith(fontSize: 36)),
         const SizedBox(height: Gap.s),
-        Text(t.tagline,
+        Text(t.tagline13,
             style: theme.textTheme.bodyLarge?.copyWith(color: p.muted)),
         const SizedBox(height: Gap.xxl * 1.5),
-        for (final (icon, text) in [
-          (Icons.bookmark_outline_rounded, t.featurePortion),
-          (Icons.quiz_outlined, t.featureQuiz),
-          (Icons.grid_view_outlined, t.featureSchedule),
-          (Icons.compare_arrows_rounded, t.featureSimilar),
-        ])
+        for (var i = 0; i < steps.length; i++)
           Padding(
-            padding: const EdgeInsets.only(bottom: Gap.l),
+            padding: const EdgeInsets.only(bottom: Gap.xl),
             child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(icon, size: 22, color: p.accent),
+                Container(
+                  width: 28,
+                  height: 28,
+                  alignment: Alignment.center,
+                  decoration:
+                      BoxDecoration(color: p.accentSoft, shape: BoxShape.circle),
+                  child: Text(t.number(i + 1),
+                      style: theme.textTheme.labelMedium
+                          ?.copyWith(color: p.accent)),
+                ),
                 const SizedBox(width: Gap.m),
-                Expanded(child: Text(text, style: theme.textTheme.bodyLarge)),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(steps[i].$1, style: theme.textTheme.titleMedium),
+                      Text(steps[i].$2,
+                          style: theme.textTheme.bodySmall),
+                    ],
+                  ),
+                ),
               ],
             ),
           ),
