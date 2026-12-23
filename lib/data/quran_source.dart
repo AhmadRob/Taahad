@@ -29,7 +29,7 @@ class QuranSource {
   static String audioUrl(int surah, int ayah) =>
       q.getAudioURLByVerse(surah, ayah);
 
-  static List<List<int>>? _pages;
+  static List<List<List<int>>>? _pages;
 
   /// Verses on each page, in order: index 0 = page 1. Each entry is [surah, ayah].
   static List<List<int>> versesOnPage(int page) {
@@ -37,7 +37,7 @@ class QuranSource {
     return _pages![page - 1];
   }
 
-  static List<List<int>> _buildPages() {
+  static List<List<List<int>>> _buildPages() {
     final pages = List.generate(pageCount, (_) => <List<int>>[]);
     for (var s = 1; s <= surahCount; s++) {
       final count = verseCount(s);
