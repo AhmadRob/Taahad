@@ -9,6 +9,7 @@ import '../services/fsrs.dart';
 import '../services/recitation.dart';
 import '../state/app_state.dart';
 import '../widgets/common.dart';
+import '../widgets/aura.dart';
 
 /// Listening: hear a verse, recite the next one from memory, reveal it,
 /// then say honestly whether you had it right.
@@ -104,7 +105,10 @@ class _ListeningPageState extends State<ListeningPage> {
       ]);
     }
 
-    return Scaffold(
+    return Aura(
+      strength: 0.45,
+      child: Scaffold(
+      backgroundColor: Colors.transparent,
       body: SafeArea(
         child: Column(
           children: [
@@ -183,6 +187,7 @@ class _ListeningPageState extends State<ListeningPage> {
                 ),
         ),
       ),
+    ),
     );
   }
 }

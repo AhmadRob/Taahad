@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../core/theme.dart';
+import 'aura.dart';
+import 'aura.dart';
 
 /// Base card: surface, hairline border, no shadow.
 class Panel extends StatelessWidget {
@@ -22,12 +24,18 @@ class Panel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = Palette.of(context);
+    final dark = Theme.of(context).brightness == Brightness.dark;
     final radius = BorderRadius.circular(Gap.radius);
     return Material(
-      color: color ?? p.surface,
+      // Light, slightly translucent panels let the aura show through.
+      color: color ?? p.surface.withValues(alpha: dark ? 0.78 : 0.82),
       shape: RoundedRectangleBorder(
         borderRadius: radius,
-        side: BorderSide(color: borderColor ?? p.line),
+        side: BorderSide(
+            color: borderColor ??
+                (dark
+                    ? Colors.white.withValues(alpha: 0.07)
+                    : Colors.white.withValues(alpha: 0.85))),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -295,22 +303,23 @@ class FloatingNavBar extends StatelessWidget {
       minimum: const EdgeInsets.only(bottom: Gap.m),
       child: Center(
         heightFactor: 1,
-        child: Container(
-          height: 60,
-          padding: const EdgeInsets.all(6),
+        child: DecoratedBox(
           decoration: BoxDecoration(
-            color: p.surface,
             borderRadius: BorderRadius.circular(30),
-            border: Border.all(color: p.line),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withAlpha(
-                    theme.brightness == Brightness.dark ? 60 : 14),
-                blurRadius: 24,
-                offset: const Offset(0, 8),
+                    theme.brightness == Brightness.dark ? 60 : 16),
+                blurRadius: 30,
+                offset: const Offset(0, 10),
               ),
             ],
           ),
+          child: Glass(
+          radius: BorderRadius.circular(30),
+          padding: const EdgeInsets.all(6),
+          child: SizedBox(
+          height: 48,
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -321,6 +330,8 @@ class FloatingNavBar extends StatelessWidget {
                   onTap: () => onTap(i),
                 ),
             ],
+          ),
+          ),
           ),
         ),
       ),
@@ -392,7 +403,10 @@ class PushedPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = Palette.of(context);
-    return Scaffold(
+    return Aura(
+      strength: 0.6,
+      child: Scaffold(
+      backgroundColor: Colors.transparent,
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(Gap.page, 0, Gap.page, Gap.xxl),
@@ -423,6 +437,7 @@ class PushedPage extends StatelessWidget {
           ],
         ),
       ),
+    ),
     );
   }
 }

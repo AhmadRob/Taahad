@@ -7,6 +7,7 @@ import 'home_page.dart';
 import 'map_page.dart';
 import 'mushaf_home_page.dart';
 import 'practice_page.dart';
+import '../widgets/aura.dart';
 
 /// Lets a tab switch to another tab (e.g. Today → My hifz).
 class ShellScope extends InheritedWidget {
@@ -61,7 +62,9 @@ class _ShellPageState extends State<ShellPage> {
     final t = context.watch<AppState>().t;
     return ShellScope(
       go: _go,
-      child: Scaffold(
+      child: Aura(
+        child: Scaffold(
+        backgroundColor: Colors.transparent,
         extendBody: true,
         body: SafeArea(
           bottom: false,
@@ -87,6 +90,7 @@ class _ShellPageState extends State<ShellPage> {
             NavItem(Icons.grid_view_outlined, Icons.grid_view_rounded, t.navHifz),
           ],
         ),
+      ),
       ),
     );
   }

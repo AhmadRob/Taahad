@@ -8,6 +8,7 @@ import '../state/app_state.dart';
 import '../widgets/common.dart';
 import 'quiz_page.dart';
 import 'shell_page.dart';
+import '../widgets/aura.dart';
 
 class ResultsPage extends StatelessWidget {
   const ResultsPage({super.key, required this.answers, this.firstSession = false});
@@ -34,7 +35,10 @@ class ResultsPage extends StatelessWidget {
               .toInt()
     ]..sort();
 
-    return Scaffold(
+    return Aura(
+      strength: 0.8,
+      child: Scaffold(
+      backgroundColor: Colors.transparent,
       body: SafeArea(
         child: ListView(
           padding:
@@ -130,6 +134,7 @@ class ResultsPage extends StatelessWidget {
           ),
         ),
       ),
+    ),
     );
   }
 }

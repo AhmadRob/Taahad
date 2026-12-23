@@ -62,6 +62,7 @@ class AppState extends ChangeNotifier {
   static const _kLastPage = 'lastPage';
   static const _kMushafColours = 'mushafColours';
   static const _kBookmarks = 'bookmarks';
+  static const _kReaderScale = 'readerScale';
 
   bool onboarded = false;
   AppSettings settings = const AppSettings();
@@ -82,6 +83,9 @@ class AppState extends ChangeNotifier {
   /// Saved verses, newest first.
   List<VerseRef> bookmarks = [];
 
+  /// Reader text size. 1.0 = the exact printed page.
+  double readerScale = 1.0;
+
   List<VerseRef> _portionVerses = const [];
   List<VerseRef> get portionVerses => _portionVerses;
 
@@ -97,6 +101,7 @@ class AppState extends ChangeNotifier {
       s.guideStep = prefs.getInt(_kGuide) ?? (s.onboarded ? 3 : 0);
       s.lastPage = prefs.getInt(_kLastPage) ?? 0;
       s.mushafColours = prefs.getBool(_kMushafColours) ?? true;
+      s.readerScale = prefs.getDouble(_kReaderScale) ?? 1.0;
       s.bookmarks = [
         for (final k in prefs.getStringList(_kBookmarks) ?? const <String>[])
           VerseRef.parse(k)
@@ -193,6 +198,12 @@ class AppState extends ChangeNotifier {
     lastPage = page;
     await _prefs.setInt(_kLastPage, page);
     // No notify: the reader keeps its own page; avoids rebuilding the tabs.
+  }
+
+  Future<void> setReaderScale(double v) async {
+    readerScale = (v * 10).round() / 10;
+    await _prefs.setDouble(_kReaderScale, readerScale);
+    notifyListeners();
   }
 
   bool isBookmarked(VerseRef v) => bookmarks.contains(v);

@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 
 import '../core/theme.dart';
 import '../data/mushaf_data.dart';
+import '../data/qpc_data.dart';
+import '../widgets/aura.dart';
 import '../data/quran_source.dart';
 import '../models/verse_ref.dart';
 import '../state/app_state.dart';
@@ -41,7 +43,7 @@ class _MushafHomePageState extends State<MushafHomePage> {
             PageHeader(title: t.mushafTitle, trailing: const SettingsButton()),
             // Search field (opens the search screen)
             Material(
-              color: p.surface,
+              color: p.surface.withValues(alpha: 0.7),
               borderRadius: BorderRadius.circular(Gap.radius),
               child: InkWell(
                 borderRadius: BorderRadius.circular(Gap.radius),
@@ -82,7 +84,8 @@ class _MushafHomePageState extends State<MushafHomePage> {
   }
 }
 
-/// "Continue reading", drawn with the page's own opening words.
+/// "Continue reading": the surah's name in Mushaf calligraphy on a soft
+/// glow of the theme's colours, with where you are and how far.
 class _ContinueCard extends StatelessWidget {
   const _ContinueCard({required this.page});
   final int page;
@@ -93,88 +96,95 @@ class _ContinueCard extends StatelessWidget {
     final t = state.t;
     final p = Palette.of(context);
     final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
     final first = QuranSource.versesOnPage(page).first;
-    final v = VerseRef(first[0], first[1]);
-    final juz = QuranSource.juzOf(v.surah, v.ayah);
+    final surah = first[0];
+    final juz = QuranSource.juzOf(first[0], first[1]);
+    final glow = auraColors(state.settings.style, dark);
+    final radius = BorderRadius.circular(28);
+
     return Material(
-      color: p.accent,
-      borderRadius: BorderRadius.circular(Gap.radius + 4),
-      clipBehavior: Clip.antiAlias,
+      color: Colors.transparent,
       child: InkWell(
+        borderRadius: radius,
         onTap: () => MushafPage.open(context, page),
-        child: Stack(
-          children: [
-            // The verse itself, large and faint, as the card's texture.
-            Positioned(
-              left: -20,
-              right: -20,
-              top: 6,
-              child: Text(
-                '${QuranSource.verse(v.surah, v.ayah)} ${QuranSource.verse(v.surah, (v.ayah % QuranSource.verseCount(v.surah)) + 1)}',
-                textDirection: TextDirection.rtl,
-                maxLines: 3,
-                overflow: TextOverflow.clip,
-                style: AppTheme.quran(context,
-                        size: 30, color: p.onAccent.withAlpha(38))
-                    .copyWith(height: 1.7),
-              ),
+        child: Ink(
+          decoration: BoxDecoration(
+            borderRadius: radius,
+            color: p.accent,
+            gradient: RadialGradient(
+              center: const Alignment(0.9, -1.0),
+              radius: 1.4,
+              colors: [
+                Color.alphaBlend(glow[0].withValues(alpha: 0.75), p.accent),
+                p.accent,
+                Color.alphaBlend(Colors.black.withValues(alpha: 0.18), p.accent),
+              ],
+              stops: const [0, 0.55, 1],
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(Gap.xl, Gap.xl, Gap.xl, Gap.l),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(state.lastPage == 0 ? t.readFromStart : t.continueReading,
-                      style: theme.textTheme.labelMedium
-                          ?.copyWith(color: p.onAccent.withAlpha(210))),
-                  const SizedBox(height: Gap.xs),
-                  Text('سُورَةُ ${MushafData.isLoaded ? MushafData.surahName(v.surah) : QuranSource.surahNameArabic(v.surah)}',
-                      textDirection: TextDirection.rtl,
-                      style: AppTheme.quran(context, size: 26, color: p.onAccent)
-                          .copyWith(height: 1.5)),
-                  const SizedBox(height: Gap.m),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(t.juzAndPage(juz, page),
-                            style: theme.textTheme.bodySmall
-                                ?.copyWith(color: p.onAccent.withAlpha(210))),
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: Gap.l, vertical: Gap.s),
-                        decoration: BoxDecoration(
-                          color: p.onAccent,
-                          borderRadius: BorderRadius.circular(40),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(Icons.menu_book_rounded,
-                                size: 18, color: p.accent),
-                            const SizedBox(width: Gap.xs),
-                            Text(t.continueReading,
-                                style: theme.textTheme.labelLarge
-                                    ?.copyWith(color: p.accent)),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: Gap.s),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(3),
-                    child: LinearProgressIndicator(
-                      value: page / 604,
-                      minHeight: 4,
-                      backgroundColor: p.onAccent.withAlpha(45),
-                      color: p.onAccent,
+            boxShadow: [
+              BoxShadow(
+                color: p.accent.withValues(alpha: dark ? 0.25 : 0.35),
+                blurRadius: 32,
+                offset: const Offset(0, 14),
+              ),
+            ],
+          ),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(Gap.xl, Gap.l, Gap.xl, Gap.l),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                          state.lastPage == 0 ? t.readFromStart : t.continueReading,
+                          style: theme.textTheme.labelLarge
+                              ?.copyWith(color: p.onAccent.withValues(alpha: 0.85))),
                     ),
+                    Icon(Icons.arrow_back_rounded,
+                        textDirection: TextDirection.ltr,
+                        color: p.onAccent.withValues(alpha: 0.85)),
+                  ],
+                ),
+                const SizedBox(height: Gap.s),
+                Center(
+                  child: Text(
+                    QpcData.surahNameGlyph(surah),
+                    textScaler: TextScaler.noScaling,
+                    style: TextStyle(
+                        fontFamily: 'QpcSurahNames',
+                        fontSize: 64,
+                        height: 1.15,
+                        color: p.onAccent),
                   ),
-                ],
-              ),
+                ),
+                const SizedBox(height: Gap.s),
+                Row(
+                  children: [
+                    Text(t.juzAndPage(juz, page),
+                        style: theme.textTheme.bodySmall
+                            ?.copyWith(color: p.onAccent.withValues(alpha: 0.85))),
+                    const Spacer(),
+                    Text(t.percent(page / 604),
+                        style: theme.textTheme.bodySmall
+                            ?.copyWith(color: p.onAccent.withValues(alpha: 0.85))),
+                  ],
+                ),
+                const SizedBox(height: Gap.s),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(3),
+                  child: LinearProgressIndicator(
+                    value: page / 604,
+                    minHeight: 3,
+                    backgroundColor: p.onAccent.withValues(alpha: 0.18),
+                    color: p.onAccent,
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );

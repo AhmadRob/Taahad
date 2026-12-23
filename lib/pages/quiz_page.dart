@@ -9,6 +9,7 @@ import '../services/recitation.dart';
 import '../state/app_state.dart';
 import '../widgets/common.dart';
 import 'results_page.dart';
+import '../widgets/aura.dart';
 
 class QuizPage extends StatefulWidget {
   const QuizPage(
@@ -109,7 +110,10 @@ class _QuizPageState extends State<QuizPage> {
         q.type != QuestionType.whichSurah &&
         q.type != QuestionType.similarSurah;
 
-    return Scaffold(
+    return Aura(
+      strength: 0.45,
+      child: Scaffold(
+      backgroundColor: Colors.transparent,
       body: SafeArea(
         child: Column(
           children: [
@@ -227,6 +231,7 @@ class _QuizPageState extends State<QuizPage> {
                 onNext: _next,
               ),
       ),
+    ),
     );
   }
 }

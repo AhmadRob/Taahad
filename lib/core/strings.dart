@@ -617,5 +617,24 @@ class Strings {
   String verseCount(int n) => _verses(n);
   String get recitationNote =>
       _p('التلاوة بصوت مشاري العفاسي', 'Recitation by Mishary Alafasy');
+
+  // ---- reader text size and offline ------------------------------------------
+  String get textSize => _p('حجم الخط', 'Text size');
+  String get resetSize => _p('الصفحة الأصلية', 'Exact page');
+  String get exactPage => _p('الصفحة الأصلية', 'Exact page');
+  String get exactPageHint => _p(
+      'الصفحة الآن كما في المصحف المطبوع سطرًا بسطر. إن كبّرت الخط أو صغّرته تنساب الآيات، ويعيدك زر «الصفحة الأصلية».',
+      'The page is now exactly as printed, line by line. Change the size and the verses flow; "Exact page" brings it back.');
+  String get flowingHint => _p(
+      'الآيات تنساب بالحجم الذي اخترته. «الصفحة الأصلية» يعيد صفحة المصحف كما هي.',
+      'Verses flow at your size. "Exact page" brings back the printed page.');
+  String get offlineTitle => _p('المصحف دون إنترنت', 'Mushaf offline');
+  String offlineHint(int saved) => isAr
+      ? 'تُحمَّل كل صفحة أول مرة تفتحها. حمّل المصحف كله (نحو ١٥٠ ميغابايت) ليعمل دون إنترنت. المحفوظ: ${number(saved)} من ٦٠٤.'
+      : 'Each page downloads the first time you open it. Download all (~150 MB) to read offline. Saved: $saved of 604.';
+  String offlineProgress(int n) =>
+      isAr ? 'جارٍ التحميل: ${number(n)} من ٦٠٤' : 'Downloading: $n of 604';
+  String get offlineDone => _p('المصحف كله محفوظ على هاتفك.', 'The whole Mushaf is on your phone.');
+  String get download => _p('تحميل', 'Download');
 }
 

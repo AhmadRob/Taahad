@@ -7,6 +7,7 @@ import '../services/reminder_service.dart';
 import '../state/app_state.dart';
 import '../widgets/common.dart';
 import '../widgets/portion_picker.dart';
+import '../widgets/aura.dart';
 
 /// First launch: welcome → what you know → daily goal → first revision
 /// (with a three-step guide on the real screens).
@@ -192,7 +193,10 @@ class _OnboardingPageState extends State<OnboardingPage> {
       _ => t.startFirst,
     };
 
-    return Scaffold(
+    return Aura(
+      strength: 1.0,
+      child: Scaffold(
+      backgroundColor: Colors.transparent,
       body: SafeArea(
         child: AnimatedSwitcher(
             duration: const Duration(milliseconds: 250), child: body),
@@ -206,6 +210,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
           ),
         ),
       ),
+    ),
     );
   }
 }

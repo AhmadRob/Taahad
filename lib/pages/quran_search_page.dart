@@ -7,6 +7,7 @@ import '../data/quran_source.dart';
 import '../models/verse_ref.dart';
 import '../state/app_state.dart';
 import 'mushaf_page.dart';
+import '../widgets/aura.dart';
 
 /// Search helpers: Arabic text is compared without harakat, with the
 /// alef, ya and ta marbuta forms made the same.
@@ -92,7 +93,10 @@ class _QuranSearchPageState extends State<QuranSearchPage> {
     final verses = pageNo == null ? QuranSearch.verses(_q) : const <VerseRef>[];
     final query = QuranSearch.normalize(_q);
 
-    return Scaffold(
+    return Aura(
+      strength: 0.5,
+      child: Scaffold(
+      backgroundColor: Colors.transparent,
       body: SafeArea(
         child: Column(
           children: [
@@ -191,6 +195,7 @@ class _QuranSearchPageState extends State<QuranSearchPage> {
           ],
         ),
       ),
+    ),
     );
   }
 }

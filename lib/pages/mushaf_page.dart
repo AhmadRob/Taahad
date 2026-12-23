@@ -1,11 +1,14 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../core/theme.dart';
 import '../data/mushaf_data.dart';
+import '../data/qpc_data.dart';
 import '../data/quran_source.dart';
 import '../models/verse_ref.dart';
+import '../services/page_fonts.dart';
 import '../services/reader_player.dart';
 import '../state/app_state.dart';
 import 'home_page.dart';
@@ -52,6 +55,7 @@ class _MushafPageState extends State<MushafPage> {
       if (mounted) setState(() {});
     });
     context.read<AppState>().setLastPage(_page);
+    PageFonts.prefetch(_page);
     _clearHighlightLater();
     // Show the controls on open, then get out of the way of the page.
     Future.delayed(const Duration(seconds: 3), () {
@@ -185,6 +189,7 @@ class _MushafPageState extends State<MushafPage> {
                   onPageChanged: (i) {
                     setState(() => _page = i + 1);
                     state.setLastPage(i + 1);
+                    PageFonts.prefetch(i + 1);
                   },
                   itemBuilder: (context, i) => MushafPageView(
                     page: i + 1,
@@ -194,6 +199,7 @@ class _MushafPageState extends State<MushafPage> {
                     shownWords: _shownWords,
                     playing: _player.current,
                     highlight: _highlight,
+                    textScale: state.readerScale,
                     onWord: (v, key) {
                       if (_hide &&
                           !_shown.contains(v) &&
@@ -264,10 +270,25 @@ class _MushafPageState extends State<MushafPage> {
                           ),
                         ),
                       ),
+                      if (state.readerScale != 1.0)
+                        Padding(
+                          padding: const EdgeInsetsDirectional.only(end: 4),
+                          child: ActionChip(
+                            visualDensity: VisualDensity.compact,
+                            avatar: const Icon(Icons.restart_alt_rounded, size: 18),
+                            label: Text(t.exactPage),
+                            onPressed: () => state.setReaderScale(1.0),
+                          ),
+                        ),
                       IconButton(
                         tooltip: t.search,
                         onPressed: _openSearch,
                         icon: const Icon(Icons.search_rounded),
+                      ),
+                      IconButton(
+                        tooltip: t.textSize,
+                        onPressed: () => readerOptions(context),
+                        icon: const Icon(Icons.text_fields_rounded),
                       ),
                       IconButton(
                         tooltip:
@@ -476,8 +497,25 @@ class _PlayerBar extends StatelessWidget {
   }
 }
 
-/// One Mushaf page, drawn line by line with the printed line breaks.
-class MushafPageView extends StatelessWidget {
+/// Shared look for verse tints (memory colours, recitation, search hit).
+Color? verseTint(BuildContext context, VerseRef v,
+    {required bool colours, VerseRef? playing, VerseRef? highlight}) {
+  final p = Palette.of(context);
+  if (playing == v) return p.accent.withAlpha(70);
+  if (highlight == v) return p.warn.withAlpha(80);
+  if (!colours) return null;
+  return switch (context.read<AppState>().levelOf(v)) {
+    MemoryLevel.fresh => null,
+    MemoryLevel.weak => p.bad.withAlpha(48),
+    MemoryLevel.steady => p.accent.withAlpha(14),
+    MemoryLevel.mastered => p.accent.withAlpha(26),
+  };
+}
+
+/// One Mushaf page. At the normal size it is the exact printed page (page
+/// font); if the page font isn't on the phone yet it is drawn from the
+/// line data meanwhile; with a larger or smaller text size the text flows.
+class MushafPageView extends StatefulWidget {
   const MushafPageView({
     super.key,
     required this.page,
@@ -487,6 +525,7 @@ class MushafPageView extends StatelessWidget {
     this.shownWords = const {},
     this.playing,
     this.highlight,
+    this.textScale = 1.0,
     this.onWord,
     this.onWordLong,
   });
@@ -498,8 +537,25 @@ class MushafPageView extends StatelessWidget {
   final Set<String> shownWords;
   final VerseRef? playing;
   final VerseRef? highlight;
+  final double textScale;
   final void Function(VerseRef v, String wordKey)? onWord;
   final void Function(VerseRef v)? onWordLong;
+
+  @override
+  State<MushafPageView> createState() => _MushafPageViewState();
+}
+
+class _MushafPageViewState extends State<MushafPageView> {
+  @override
+  void initState() {
+    super.initState();
+    QpcData.load().then((_) {
+      if (mounted) setState(() {});
+    });
+    PageFonts.ensure(widget.page).then((_) {
+      if (mounted) setState(() {});
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -507,89 +563,317 @@ class MushafPageView extends StatelessWidget {
     final t = state.t;
     final p = Palette.of(context);
     final theme = Theme.of(context);
-    final lines = MushafData.page(page);
+    final w = widget;
+    final first = QuranSource.versesOnPage(w.page).first;
+
+    final Widget body;
+    if (w.textScale != 1.0) {
+      body = _FlowingPage(page: w.page, view: w);
+    } else if (QpcData.isLoaded && PageFonts.isLoaded(w.page)) {
+      body = _ExactPage(page: w.page, view: w);
+    } else {
+      body = _ApproxPage(page: w.page, view: w);
+    }
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: Column(
+        children: [
+          SizedBox(
+            height: 26,
+            child: Row(
+              children: [
+                Text(t.surahName(first[0]), style: theme.textTheme.bodySmall),
+                const Spacer(),
+                Text(t.juzName(QuranSource.juzOf(first[0], first[1])),
+                    style: theme.textTheme.bodySmall),
+              ],
+            ),
+          ),
+          Expanded(child: body),
+          SizedBox(
+            height: 30,
+            child: Center(child: _PageNumber(page: w.page, color: p.accent)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PageNumber extends StatelessWidget {
+  const _PageNumber({required this.page, required this.color});
+  final int page;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.watch<AppState>().t;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(width: 18, height: 1, color: color.withAlpha(90)),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: Text(t.number(page),
+              style: Theme.of(context)
+                  .textTheme
+                  .labelMedium
+                  ?.copyWith(color: color)),
+        ),
+        Container(width: 18, height: 1, color: color.withAlpha(90)),
+      ],
+    );
+  }
+}
+
+/// The exact printed page, with the page's own font.
+class _ExactPage extends StatelessWidget {
+  const _ExactPage({required this.page, required this.view});
+  final int page;
+  final MushafPageView view;
+
+  @override
+  Widget build(BuildContext context) {
+    final lines = QpcData.page(page);
     final opening = page <= 2;
-    final first = QuranSource.versesOnPage(page).first;
+    final family = PageFonts.family(page);
 
     return LayoutBuilder(builder: (context, c) {
-      const sidePad = 14.0;
-      final width = c.maxWidth - sidePad * 2;
-      const headerH = 26.0, footerH = 26.0;
-      final area = c.maxHeight - headerH - footerH - 4;
-      final lineH = area / 15;
-      final lineW = opening ? width * 0.8 : width;
+      final width = c.maxWidth;
+      final lineH = c.maxHeight / 15;
+      TextStyle style(double s) => TextStyle(
+          fontFamily: family, fontSize: s, height: 1.0, color: Palette.of(context).quran);
+
+      // Size the font so the widest line of the page fits.
+      var widest = 0.0;
+      for (final l in lines) {
+        if (!l.isText) continue;
+        var sum = 0.0;
+        for (final wd in l.words) {
+          sum += _textWidth(wd.glyphs, style(100));
+        }
+        sum += 100 * 0.12 * (l.words.length - 1);
+        if (sum > widest) widest = sum;
+      }
+      final target = opening ? width * 0.78 : width;
+      var size = widest == 0 ? 20.0 : 100 * target / widest;
+      if (size > lineH / 1.45) size = lineH / 1.45;
+
+      Widget line(QpcLine l) {
+        if (l.surah > 0) return _SurahHeader(surah: l.surah, height: lineH, fontSize: size);
+        if (l.basmala) {
+          return SizedBox(
+            height: lineH,
+            child: Center(
+              child: Text(QpcData.basmala,
+                  textDirection: TextDirection.rtl,
+                  textScaler: TextScaler.noScaling,
+                  style: TextStyle(
+                      fontFamily: 'QpcBasmala',
+                      fontSize: size * 0.95,
+                      height: 1,
+                      color: Palette.of(context).quran)),
+            ),
+          );
+        }
+        final words = <(VerseRef, int, String)>[];
+        final counter = <VerseRef, int>{};
+        for (final wd in l.words) {
+          final i = counter.update(wd.verse, (n) => n + 1, ifAbsent: () => 0);
+          words.add((wd.verse, i, wd.glyphs));
+        }
+        return SizedBox(
+          height: lineH,
+          child: _TextLine(
+            words: words,
+            width: target,
+            fontSize: size,
+            style: style,
+            centered: opening,
+            view: view,
+            lineKey: l.hashCode,
+          ),
+        );
+      }
+
+      return Column(
+        mainAxisAlignment:
+            opening ? MainAxisAlignment.center : MainAxisAlignment.spaceBetween,
+        children: [for (final l in lines) line(l)],
+      );
+    });
+  }
+}
+
+double _textWidth(String text, TextStyle style) {
+  final tp = TextPainter(
+    text: TextSpan(text: text, style: style),
+    textDirection: TextDirection.rtl,
+    textScaler: TextScaler.noScaling,
+    maxLines: 1,
+  )..layout();
+  return tp.width;
+}
+
+/// While a page font downloads (or offline): the same page from line
+/// data and the Hafs font.
+class _ApproxPage extends StatelessWidget {
+  const _ApproxPage({required this.page, required this.view});
+  final int page;
+  final MushafPageView view;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!MushafData.isLoaded) return const SizedBox();
+    final lines = MushafData.page(page);
+    final opening = page <= 2;
+    return LayoutBuilder(builder: (context, c) {
+      final width = c.maxWidth;
+      final lineH = c.maxHeight / 15;
       final byWidth = MushafData.fontSizeFor(width);
       final byHeight = lineH / 1.62;
-      final fontSize = byWidth < byHeight ? byWidth : byHeight;
+      final size = byWidth < byHeight ? byWidth : byHeight;
+      TextStyle style(double s) =>
+          AppTheme.quran(context, size: s).copyWith(height: 1.0);
 
-      Widget lineWidget(MushafLine l) => switch (l.kind) {
-            LineKind.header => _SurahHeader(
-                surah: l.surah, height: lineH, fontSize: fontSize),
+      Widget line(MushafLine l) => switch (l.kind) {
+            LineKind.header =>
+              _SurahHeader(surah: l.surah, height: lineH, fontSize: size),
             LineKind.basmala => SizedBox(
                 height: lineH,
                 child: Center(
-                  child: Text(QuranSource.verse(1, 1),
+                  child: Text(QpcData.basmala,
                       textDirection: TextDirection.rtl,
                       textScaler: TextScaler.noScaling,
-                      style: AppTheme.quran(context, size: fontSize)
-                          .copyWith(height: 1)),
+                      style: TextStyle(
+                          fontFamily: 'QpcBasmala',
+                          fontSize: size * 0.95,
+                          height: 1,
+                          color: Palette.of(context).quran)),
                 ),
               ),
             LineKind.empty => SizedBox(height: lineH),
             LineKind.text => SizedBox(
                 height: lineH,
                 child: _TextLine(
-                  line: l,
-                  width: lineW,
-                  fontSize: fontSize,
+                  words: [
+                    for (final r in l.runs)
+                      for (var i = r.from;
+                          i <= r.to && i < MushafData.words(r.verse).length;
+                          i++)
+                        (r.verse, i, MushafData.words(r.verse)[i])
+                  ],
+                  width: opening ? width * 0.8 : width,
+                  fontSize: size,
+                  style: style,
                   centered: opening,
-                  colours: colours,
-                  hide: hide,
-                  shown: shown,
-                  shownWords: shownWords,
-                  playing: playing,
-                  highlight: highlight,
-                  onWord: onWord,
-                  onWordLong: onWordLong,
+                  view: view,
+                  lineKey: l.hashCode,
                 ),
               ),
           };
 
-      return Padding(
-        padding: const EdgeInsets.symmetric(horizontal: sidePad),
-        child: Column(
-          children: [
-            SizedBox(
-              height: headerH,
-              child: Row(
-                children: [
-                  Text(t.surahName(first[0]), style: theme.textTheme.bodySmall),
-                  const Spacer(),
-                  Text(t.juzName(QuranSource.juzOf(first[0], first[1])),
-                      style: theme.textTheme.bodySmall),
-                ],
-              ),
-            ),
-            const SizedBox(height: 4),
-            Expanded(
-              child: Column(
-                mainAxisAlignment:
-                    opening ? MainAxisAlignment.center : MainAxisAlignment.start,
-                children: [for (final l in lines) lineWidget(l)],
-              ),
-            ),
-            SizedBox(
-              height: footerH,
-              child: Center(
-                child: Text(t.number(page),
-                    style:
-                        theme.textTheme.labelMedium?.copyWith(color: p.muted)),
-              ),
-            ),
-          ],
-        ),
+      return Column(
+        mainAxisAlignment:
+            opening ? MainAxisAlignment.center : MainAxisAlignment.start,
+        children: [for (final l in lines) line(l)],
       );
     });
+  }
+}
+
+/// Larger or smaller text: the page's verses flow freely.
+class _FlowingPage extends StatefulWidget {
+  const _FlowingPage({required this.page, required this.view});
+  final int page;
+  final MushafPageView view;
+
+  @override
+  State<_FlowingPage> createState() => _FlowingPageState();
+}
+
+class _FlowingPageState extends State<_FlowingPage> {
+  final _taps = <TapGestureRecognizer>[];
+
+  void _clear() {
+    for (final r in _taps) {
+      r.dispose();
+    }
+    _taps.clear();
+  }
+
+  @override
+  void dispose() {
+    _clear();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    context.watch<AppState>();
+    final view = widget.view;
+    final p = Palette.of(context);
+    final size = 22.0 * view.textScale;
+    final base = AppTheme.quran(context, size: size).copyWith(height: 2.0);
+    _clear();
+    final blocks = <Widget>[];
+    var spans = <InlineSpan>[];
+    void flush() {
+      if (spans.isEmpty) return;
+      blocks.add(Text.rich(
+        TextSpan(children: spans),
+        textAlign: TextAlign.justify,
+        textDirection: TextDirection.rtl,
+        textScaler: TextScaler.noScaling,
+        style: base,
+      ));
+      spans = [];
+    }
+
+    for (final x in QuranSource.versesOnPage(widget.page)) {
+      final v = VerseRef(x[0], x[1]);
+      if (v.ayah == 1) {
+        flush();
+        blocks.add(
+            _SurahHeader(surah: v.surah, height: size * 2.2, fontSize: size));
+        if (v.surah != 1 && v.surah != 9) {
+          blocks.add(Center(
+            child: Text(QpcData.basmala,
+                textScaler: TextScaler.noScaling,
+                style: TextStyle(
+                    fontFamily: 'QpcBasmala',
+                    fontSize: size * 1.1,
+                    height: 1.8,
+                    color: p.quran)),
+          ));
+        }
+      }
+      final hidden = view.hide && !view.shown.contains(v);
+      final tint = verseTint(context, v,
+          colours: view.colours,
+          playing: view.playing,
+          highlight: view.highlight);
+      final tap = TapGestureRecognizer()
+        ..onTap = () => view.hide
+            ? view.onWordLong?.call(v)
+            : view.onWord?.call(v, '${v.key}:all');
+      _taps.add(tap);
+      spans.add(TextSpan(
+        text:
+            '${QuranSource.verse(v.surah, v.ayah)}${QuranSource.verseEndSymbol(v.ayah)} ',
+        recognizer: tap,
+        style: TextStyle(
+          backgroundColor: hidden ? p.sunken : tint,
+          color: hidden ? Colors.transparent : p.quran,
+        ),
+      ));
+    }
+    flush();
+    return ListView(
+      padding: const EdgeInsets.only(top: 4, bottom: 24),
+      children: blocks,
+    );
   }
 }
 
@@ -606,30 +890,27 @@ class _SurahHeader extends StatelessWidget {
     return SizedBox(
       height: height,
       child: Padding(
-        padding: EdgeInsets.symmetric(vertical: height * 0.12),
-        child: Container(
+        padding: EdgeInsets.symmetric(vertical: height * 0.1),
+        child: DecoratedBox(
           decoration: BoxDecoration(
-            color: p.accentSoft,
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: p.accent.withAlpha(90)),
+            borderRadius: BorderRadius.circular(height),
+            gradient: LinearGradient(colors: [
+              p.accent.withAlpha(0),
+              p.accent.withAlpha(34),
+              p.accent.withAlpha(34),
+              p.accent.withAlpha(0),
+            ], stops: const [0, 0.25, 0.75, 1]),
           ),
-          child: Row(
-            children: [
-              _Ornament(color: p.accent),
-              Expanded(
-                child: Center(
-                  child: Text(
-                    'سُورَةُ ${MushafData.surahName(surah)}',
-                    textDirection: TextDirection.rtl,
-                    textScaler: TextScaler.noScaling,
-                    style: AppTheme.quran(context,
-                            size: fontSize * 0.9, color: p.accent)
-                        .copyWith(height: 1),
-                  ),
-                ),
-              ),
-              _Ornament(color: p.accent),
-            ],
+          child: Center(
+            child: Text(
+              QpcData.surahNameGlyph(surah),
+              textScaler: TextScaler.noScaling,
+              style: TextStyle(
+                  fontFamily: 'QpcSurahNames',
+                  fontSize: height * 0.62,
+                  height: 1,
+                  color: p.accent),
+            ),
           ),
         ),
       ),
@@ -637,135 +918,75 @@ class _SurahHeader extends StatelessWidget {
   }
 }
 
-class _Ornament extends StatelessWidget {
-  const _Ornament({required this.color});
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10),
-        child: Transform.rotate(
-          angle: 0.785,
-          child: Container(
-            width: 9,
-            height: 9,
-            decoration:
-                BoxDecoration(border: Border.all(color: color, width: 1.4)),
-          ),
-        ),
-      );
-}
-
-/// A text line, justified like the printed page: the words are measured,
-/// and the leftover width is shared between the gaps.
+/// A text line, justified like the printed page: words are measured, and
+/// the leftover width is shared between the gaps.
 class _TextLine extends StatelessWidget {
   const _TextLine({
-    required this.line,
+    required this.words,
     required this.width,
     required this.fontSize,
+    required this.style,
     required this.centered,
-    required this.colours,
-    required this.hide,
-    required this.shown,
-    required this.shownWords,
-    required this.playing,
-    required this.highlight,
-    required this.onWord,
-    required this.onWordLong,
+    required this.view,
+    required this.lineKey,
   });
 
-  final MushafLine line;
+  final List<(VerseRef, int, String)> words;
   final double width;
   final double fontSize;
+  final TextStyle Function(double) style;
   final bool centered;
-  final bool colours;
-  final bool hide;
-  final Set<VerseRef> shown;
-  final Set<String> shownWords;
-  final VerseRef? playing;
-  final VerseRef? highlight;
-  final void Function(VerseRef v, String wordKey)? onWord;
-  final void Function(VerseRef v)? onWordLong;
+  final MushafPageView view;
+  final int lineKey;
 
   @override
   Widget build(BuildContext context) {
-    final state = context.watch<AppState>();
+    context.watch<AppState>();
     final p = Palette.of(context);
-
-    final words = <(VerseRef, int, String)>[];
-    for (final r in line.runs) {
-      final w = MushafData.words(r.verse);
-      for (var i = r.from; i <= r.to && i < w.length; i++) {
-        words.add((r.verse, i, w[i]));
-      }
-    }
-
     var size = fontSize;
-    TextStyle style(double s) =>
-        AppTheme.quran(context, size: s).copyWith(height: 1.0);
     double measure(double s) {
       var sum = 0.0;
       for (final w in words) {
-        final tp = TextPainter(
-          text: TextSpan(text: w.$3, style: style(s)),
-          textDirection: TextDirection.rtl,
-          textScaler: TextScaler.noScaling,
-          maxLines: 1,
-        )..layout();
-        sum += tp.width;
+        sum += _textWidth(w.$3, style(s));
       }
       return sum;
     }
 
     var natural = measure(size);
-    final need = natural + size * 0.2 * (words.length - 1);
+    final need = natural + size * 0.12 * (words.length - 1);
     if (need > width) {
-      // A rare long line: shrink it a little rather than overflow.
       size = size * width / need * 0.995;
       natural = measure(size);
     }
-    // Justify with the gaps, but never spread a short line so far that
-    // the words float apart; such a line is centred instead.
-    final maxGap = size * 1.1;
     final fullGap = words.length < 2
         ? 0.0
         : ((width - natural) / (words.length - 1))
             .clamp(0.0, double.infinity)
             .toDouble();
-    final narrow = centered || fullGap > maxGap;
+    final narrow = centered || fullGap > size * 1.2;
     final gap = words.length < 2
         ? 0.0
-        : centered
-            ? size * 0.35
-            : (fullGap > maxGap ? size * 0.45 : fullGap);
+        : narrow
+            ? size * 0.3
+            : fullGap;
 
-    Color? tintOf(VerseRef v) {
-      if (playing == v) return p.accent.withAlpha(70);
-      if (highlight == v) return p.warn.withAlpha(80);
-      if (!colours) return null;
-      return switch (state.levelOf(v)) {
-        MemoryLevel.fresh => null,
-        MemoryLevel.weak => p.bad.withAlpha(48),
-        MemoryLevel.steady => p.accent.withAlpha(14),
-        MemoryLevel.mastered => p.accent.withAlpha(26),
-      };
-    }
-
-    final h = size * 1.6;
+    final h = size * 1.55;
     final children = <Widget>[];
     for (var k = 0; k < words.length; k++) {
       final (v, i, text) = words[k];
-      final tint = tintOf(v);
+      final tint = verseTint(context, v,
+          colours: view.colours, playing: view.playing, highlight: view.highlight);
       final key = '${v.key}:$i';
-      final hidden = hide && !shown.contains(v) && !shownWords.contains(key);
+      final hidden =
+          view.hide && !view.shown.contains(v) && !view.shownWords.contains(key);
       if (k > 0) {
         final sameVerse = words[k - 1].$1 == v;
         children.add(Container(
-            width: gap, height: h, color: sameVerse && !hide ? tint : null));
+            width: gap, height: h, color: sameVerse && !view.hide ? tint : null));
       }
       children.add(GestureDetector(
-        onTap: onWord == null ? null : () => onWord!(v, key),
-        onLongPress: onWordLong == null ? null : () => onWordLong!(v),
+        onTap: view.onWord == null ? null : () => view.onWord!(v, key),
+        onLongPress: view.onWordLong == null ? null : () => view.onWordLong!(v),
         child: Container(
           height: h,
           alignment: Alignment.center,
@@ -779,8 +1000,8 @@ class _TextLine extends StatelessWidget {
             softWrap: false,
             textDirection: TextDirection.rtl,
             textScaler: TextScaler.noScaling,
-            style: style(size)
-                .copyWith(color: hidden ? Colors.transparent : p.quran),
+            style: style(size).copyWith(
+                color: hidden ? Colors.transparent : p.quran),
           ),
         ),
       ));
@@ -914,4 +1135,148 @@ void verseSheet(BuildContext context, VerseRef v) {
       ),
     ),
   );
+}
+
+/// Reader options: text size (with reset to the exact page), memory
+/// colours, and saving the whole Mushaf for offline reading.
+void readerOptions(BuildContext context) {
+  final state = context.read<AppState>();
+  final t = state.t;
+  showModalBottomSheet(
+    context: context,
+    showDragHandle: true,
+    builder: (ctx) => ListenableBuilder(
+      listenable: state,
+      builder: (ctx, _) {
+        final theme = Theme.of(ctx);
+        final p = Palette.of(ctx);
+        final scale = state.readerScale;
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(Gap.page, 0, Gap.page, Gap.l),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Expanded(child: Text(t.textSize, style: theme.textTheme.titleMedium)),
+                    TextButton.icon(
+                      onPressed: scale == 1.0 ? null : () => state.setReaderScale(1.0),
+                      icon: const Icon(Icons.restart_alt_rounded),
+                      label: Text(t.resetSize),
+                    ),
+                  ],
+                ),
+                Text(scale == 1.0 ? t.exactPageHint : t.flowingHint,
+                    style: theme.textTheme.bodySmall),
+                Row(
+                  children: [
+                    Text('ا', style: AppTheme.quran(ctx, size: 16)),
+                    Expanded(
+                      child: Slider(
+                        min: 0.8,
+                        max: 2.2,
+                        divisions: 14,
+                        value: scale.clamp(0.8, 2.2).toDouble(),
+                        label: '${(scale * 100).round()}%',
+                        onChanged: state.setReaderScale,
+                      ),
+                    ),
+                    Text('ا', style: AppTheme.quran(ctx, size: 30)),
+                  ],
+                ),
+                const Divider(),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  value: state.mushafColours,
+                  onChanged: state.setMushafColours,
+                  title: Text(t.coloursOn),
+                  subtitle: Text(t.coloursHint),
+                ),
+                if (PageFonts.canSaveOffline) _OfflineRow(color: p.accent),
+              ],
+            ),
+          ),
+        );
+      },
+    ),
+  );
+}
+
+class _OfflineRow extends StatefulWidget {
+  const _OfflineRow({required this.color});
+  final Color color;
+  @override
+  State<_OfflineRow> createState() => _OfflineRowState();
+}
+
+class _OfflineRowState extends State<_OfflineRow> {
+  int? _saved;
+  int? _progress;
+  bool _stop = false;
+
+  @override
+  void initState() {
+    super.initState();
+    PageFonts.savedCount().then((n) {
+      if (mounted) setState(() => _saved = n);
+    });
+  }
+
+  @override
+  void dispose() {
+    _stop = true;
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.watch<AppState>().t;
+    final theme = Theme.of(context);
+    final all = (_saved ?? 0) >= 604;
+    return Padding(
+      padding: const EdgeInsets.only(top: Gap.s),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(t.offlineTitle, style: theme.textTheme.titleMedium),
+                    Text(
+                        _progress != null
+                            ? t.offlineProgress(_progress!)
+                            : all
+                                ? t.offlineDone
+                                : t.offlineHint(_saved ?? 0),
+                        style: theme.textTheme.bodySmall),
+                  ],
+                ),
+              ),
+              if (!all && _progress == null)
+                FilledButton.tonal(
+                  onPressed: () async {
+                    setState(() => _progress = 0);
+                    await PageFonts.downloadAll(
+                        (d) { if (mounted) setState(() => _progress = d); },
+                        cancelled: () => _stop);
+                    final n = await PageFonts.savedCount();
+                    if (mounted) setState(() { _progress = null; _saved = n; });
+                  },
+                  child: Text(t.download),
+                ),
+            ],
+          ),
+          if (_progress != null) ...[
+            const SizedBox(height: Gap.s),
+            LinearProgressIndicator(value: _progress! / 604, color: widget.color),
+          ],
+        ],
+      ),
+    );
+  }
 }

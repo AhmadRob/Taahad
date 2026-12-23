@@ -31,6 +31,7 @@ SCREENS = [
     ("mushaf-p50", "screen=mushaf&page=50"),
     ("mushaf-p187", "screen=mushaf&page=187"),
     ("mushaf-p604", "screen=mushaf&page=604"),
+    ("mushaf-large", "screen=mushaf&scale=1.6"),
     ("quiz-wrong", "screen=quiz&pick=wrong"),
     ("quiz-page", "screen=quiz&type=pageStart&pick=right"),
     ("quiz-similar", "screen=quiz&type=similarComplete&pick=right"),
@@ -68,7 +69,7 @@ with sync_playwright() as p:
         page = ctx.new_page()
         url = f"{BASE}?demo=1&lang={lang}&style={style}&theme={theme}&{query}"
         page.goto(url, wait_until="networkidle")
-        page.wait_for_timeout(9000 if "similar" in query else 4500)
+        page.wait_for_timeout(9000 if ("similar" in query or "mushaf" in query) else 4500)
         file = OUT / f"{lang}-{style}-{theme}-{name}.png"
         page.screenshot(path=str(file))
         print("saved", file)

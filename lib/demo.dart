@@ -69,6 +69,7 @@ class Demo {
         return const SettingsPage();
       case 'mushaf':
         await MushafData.load();
+        await state.setReaderScale(double.tryParse(p['scale'] ?? '') ?? 1.0);
         return MushafPage(startPage: int.tryParse(p['page'] ?? '') ?? 562);
       case 'mushaf-home':
         await MushafData.load();

@@ -18,6 +18,8 @@ dependencies:
   shared_preferences: ^2.3.2
   flutter_local_notifications: ^17.2.4
   timezone: ^0.9.4
+  http: ^1.2.2
+  path_provider: ^2.1.4
   just_audio: ^0.10.4
 
 dev_dependencies:
@@ -29,6 +31,12 @@ flutter:
   uses-material-design: true
   # Fonts are bundled so the app looks right offline (SIL Open Font License).
   fonts:
+    - family: QpcSurahNames
+      fonts:
+        - asset: assets/fonts/QpcSurahNames.ttf
+    - family: QpcBasmala
+      fonts:
+        - asset: assets/fonts/QpcBasmala.ttf
     - family: IBMPlexSansArabic
       fonts:
         - asset: assets/fonts/IBMPlexSansArabic-Regular.ttf
@@ -46,4 +54,5 @@ flutter:
     - assets/quran/hafs.json
     - assets/quran/mushaf.json
     - assets/quran/tafsir.json
+    - assets/quran/qpc2.json
     - assets/icon-1024.png
