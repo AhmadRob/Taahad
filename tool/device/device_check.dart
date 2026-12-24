@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import 'package:taahad/app.dart';
 import 'package:taahad/data/mushaf_data.dart';
 import 'package:taahad/data/quran_source.dart';
+import 'package:taahad/models/portion.dart';
 import 'package:taahad/models/verse_ref.dart';
 import 'package:taahad/pages/mushaf_page.dart';
 import 'package:taahad/pages/settings_page.dart';
@@ -22,6 +23,8 @@ Future<void> main() async {
   await ReminderService.init();
   await state.seedDemo(lang: 'ar', dark: false, part: 8);
   await MushafData.load();
+  // The heaviest case: someone who knows the whole Quran.
+  await state.setPortion(Portion(juz: {for (var j = 1; j <= 30; j++) j}));
   debugPrint('CHECK allowed=${await ReminderService.allowed()} '
       'exact=${await ReminderService.exact()}');
   debugPrint('CHECK daily=${await state.setReminder(on: true, hour: 20, minute: 30)}');
@@ -66,7 +69,36 @@ class _TourState extends State<_Tour> {
         p.resume();
         debugPrint('CHECK resumed same=${p.current == was} repeat=${p.repeat}');
       });
-      Timer(const Duration(seconds: 34), () => setState(() => _i = 2));
+      // Frame times while the script swipes through pages.
+      final build = <int>[], raster = <int>[];
+      void timings(List<FrameTiming> l) {
+        for (final f in l) {
+          build.add(f.buildDuration.inMicroseconds);
+          raster.add(f.rasterDuration.inMicroseconds);
+        }
+      }
+
+      Timer(const Duration(seconds: 34), () {
+        ReaderPlayer.instance.stop();
+        WidgetsBinding.instance.addTimingsCallback(timings);
+        debugPrint('CHECK swipe-now');
+      });
+      Timer(const Duration(seconds: 64), () {
+        WidgetsBinding.instance.removeTimingsCallback(timings);
+        String line(String n, List<int> v) {
+          v.sort();
+          if (v.isEmpty) return '$n none';
+          int at(double q) => v[((v.length - 1) * q).round()] ~/ 100;
+          return '$n frames=${v.length} median=${at(0.5) / 10} '
+              'p90=${at(0.9) / 10} p99=${at(0.99) / 10} worst=${v.last ~/ 100 / 10}ms '
+              'over16=${v.where((x) => x > 16000).length} '
+              'total=${v.fold(0, (a, b) => a + b) ~/ 1000}ms';
+        }
+
+        debugPrint('CHECK ${line('build', build)}');
+        debugPrint('CHECK ${line('raster', raster)}');
+        setState(() => _i = 2);
+      });
     });
   }
 

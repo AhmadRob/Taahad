@@ -21,7 +21,13 @@ adb shell cmd statusbar expand-notifications; sleep 3; shot notifications
 adb shell cmd statusbar collapse; sleep 1
 sleep 17; shot reader-playing
 sleep 8; shot reader-paused
-sleep 16; shot settings
+# Swipe through pages while the app records its frame times.
+for i in $(seq 1 60); do adb logcat -d | grep -q "CHECK swipe-now" && break; sleep 1; done
+for i in $(seq 1 14); do adb shell input swipe 250 1100 850 1100 120; sleep 1; done
+for i in $(seq 1 6); do adb shell input swipe 850 1100 250 1100 90; sleep 0.3; done
+sleep 2; shot reader-after-swipes
+for i in $(seq 1 60); do adb logcat -d | grep -q "CHECK raster" && break; sleep 1; done
+sleep 3; shot settings
 adb shell input swipe 500 1800 500 300 300; sleep 1; adb shell input swipe 500 1800 500 300 300; sleep 2; shot settings-2
 adb shell input swipe 500 1800 500 300 300; sleep 2; shot settings-3
 adb shell am start -n $P/.WidgetPreviewActivity --ei y 0; sleep 4; shot widgets-1
