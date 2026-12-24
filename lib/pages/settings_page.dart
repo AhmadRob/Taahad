@@ -8,6 +8,10 @@ import '../data/reciters.dart';
 import '../state/app_state.dart';
 import '../widgets/common.dart';
 import 'portion_page.dart';
+import '../services/sharing.dart';
+import '../services/prayer.dart';
+import '../app.dart';
+import 'report_pages.dart';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
@@ -243,8 +247,45 @@ class SettingsPage extends StatelessWidget {
         ]),
 
         // Data and about
+        SectionLabel(t.prayerTitle),
+        ListGroup(children: [
+          ListRow(
+            icon: Icons.location_city_rounded,
+            title: t.prayerCity,
+            subtitle: state.city == null
+                ? t.prayerCityHint
+                : (t.isAr ? state.city!.ar : state.city!.en),
+            onTap: () => _pickCity(context),
+          ),
+          if (state.city != null && ReminderService.isSupported)
+            _SwitchRow(
+              title: t.beforePrayerReminder(state.prayerLead),
+              subtitle: t.beforePrayerReminderHint,
+              value: state.prayerReminder,
+              onChanged: (on) => state.setPrayer(reminder: on),
+            ),
+        ]),
         SectionLabel(t.data),
         ListGroup(children: [
+          ListRow(
+            icon: Icons.cloud_upload_outlined,
+            title: t.backupTitle,
+            subtitle: t.backupHint,
+            onTap: () async =>
+                Sharing.shareJson(await Sharing.backup(), 'taahad-backup.json'),
+          ),
+          ListRow(
+            icon: Icons.cloud_download_outlined,
+            title: t.restoreTitle,
+            subtitle: t.restoreHint,
+            onTap: () => openTaahadFile(context),
+          ),
+          ListRow(
+            icon: Icons.school_outlined,
+            title: t.teacherFile,
+            subtitle: t.teacherFileHint,
+            onTap: () => _sendToTeacher(context),
+          ),
           ListRow(
             icon: Icons.restart_alt_rounded,
             title: t.resetProgress,
@@ -426,4 +467,95 @@ void _pickReciter(BuildContext context) {
       ),
     ),
   );
+}
+
+
+void _pickCity(BuildContext context) {
+  final state = context.read<AppState>();
+  final t = state.t;
+  showModalBottomSheet(
+    context: context,
+    showDragHandle: true,
+    isScrollControlled: true,
+    builder: (ctx) => DraggableScrollableSheet(
+      expand: false,
+      initialChildSize: 0.7,
+      builder: (ctx, c) => ListView(
+        controller: c,
+        padding: const EdgeInsets.fromLTRB(Gap.page, 0, Gap.page, Gap.l),
+        children: [
+          Text(t.prayerCity, style: Theme.of(ctx).textTheme.titleMedium),
+          Text(t.prayerMethodNote, style: Theme.of(ctx).textTheme.bodySmall),
+          for (var i = 0; i < prayerCities.length; i++)
+            RadioListTile<int>(
+              contentPadding: EdgeInsets.zero,
+              value: i,
+              groupValue: state.prayerCity,
+              title: Text(t.isAr ? prayerCities[i].ar : prayerCities[i].en),
+              onChanged: (v) {
+                if (v != null) state.setPrayer(city: v);
+                Navigator.pop(ctx);
+              },
+            ),
+        ],
+      ),
+    ),
+  );
+}
+
+Future<void> _sendToTeacher(BuildContext context) async {
+  final state = context.read<AppState>();
+  final t = state.t;
+  final ctrl = TextEditingController();
+  final name = await showDialog<String>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: Text(t.teacherFile),
+      content: TextField(
+        controller: ctrl,
+        autofocus: true,
+        decoration: InputDecoration(hintText: t.yourName),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(ctx), child: Text(t.cancel)),
+        TextButton(
+            onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
+            child: Text(t.send)),
+      ],
+    ),
+  );
+  if (name == null) return;
+  await Sharing.shareJson(state.studentReport(name),
+      'taahad-${name.isEmpty ? 'student' : name.replaceAll(' ', '-')}.json',
+      text: t.teacherShareText);
+}
+
+/// Opens a Taahad file: a backup to restore, or a student's file.
+Future<void> openTaahadFile(BuildContext context) async {
+  final t = context.read<AppState>().t;
+  final messenger = ScaffoldMessenger.of(context);
+  final f = await Sharing.pick();
+  if (!context.mounted) return;
+  if (f == null) {
+    messenger.showSnackBar(SnackBar(content: Text(t.notTaahadFile)));
+    return;
+  }
+  if (f['kind'] == 'student') {
+    Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => StudentReportPage(data: f)));
+    return;
+  }
+  final yes = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: Text(t.restoreTitle),
+      content: Text(t.restoreConfirm),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(t.cancel)),
+        TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(t.restoreTitle)),
+      ],
+    ),
+  );
+  if (yes != true) return;
+  if (await Sharing.restore(f)) await restartApp();
 }

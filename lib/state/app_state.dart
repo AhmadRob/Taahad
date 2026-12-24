@@ -16,6 +16,7 @@ import '../models/settings.dart';
 import '../models/verse_ref.dart';
 import '../services/fsrs.dart';
 import '../services/home_widget.dart';
+import '../services/prayer.dart';
 import '../services/question_generator.dart';
 import '../services/recitation.dart';
 import '../services/reminder_service.dart';
@@ -69,6 +70,7 @@ class AppState extends ChangeNotifier {
   static const _kReciter = 'reciter';
   static const _kKhatma = 'khatma';
   static const _kNewHifz = 'newHifz';
+  static const _kPrayer = 'prayer';
 
   bool onboarded = false;
   AppSettings settings = const AppSettings();
@@ -109,6 +111,11 @@ class AppState extends ChangeNotifier {
   /// New memorization: next verse to learn in each surah.
   Map<int, int> newHifzNext = {};
 
+  /// Prayer times: city index (-1 = not set), reminder before each prayer.
+  int prayerCity = -1;
+  bool prayerReminder = false;
+  int prayerLead = 10; // minutes before
+
   List<VerseRef> _portionVerses = const [];
   List<VerseRef> get portionVerses => _portionVerses;
 
@@ -135,6 +142,10 @@ class AppState extends ChangeNotifier {
         s.khatmaDays = (k['d'] as int?) ?? 0;
         s.khatmaStartDay = (k['s'] as int?) ?? 0;
         s.khatmaRead = {...((k['r'] as List?) ?? const []).cast<int>()};
+        final pr = jsonDecode(prefs.getString(_kPrayer) ?? '{}') as Map;
+        s.prayerCity = (pr['c'] as int?) ?? -1;
+        s.prayerReminder = (pr['on'] as bool?) ?? false;
+        s.prayerLead = (pr['m'] as int?) ?? 10;
         s.newHifzNext = {
           for (final e in (jsonDecode(prefs.getString(_kNewHifz) ?? '{}') as Map).entries)
             int.parse(e.key as String): e.value as int
@@ -281,6 +292,70 @@ class AppState extends ChangeNotifier {
   }
 
   // ---- khatma ---------------------------------------------------------------
+
+  // ---- prayer times ---------------------------------------------------------
+
+  PrayerCity? get city =>
+      prayerCity >= 0 && prayerCity < prayerCities.length ? prayerCities[prayerCity] : null;
+
+  Future<void> setPrayer({int? city, bool? reminder, int? lead}) async {
+    if (city != null) prayerCity = city;
+    if (reminder != null) prayerReminder = reminder;
+    if (lead != null) prayerLead = lead;
+    await _prefs.setString(_kPrayer,
+        jsonEncode({'c': prayerCity, 'on': prayerReminder, 'm': prayerLead}));
+    notifyListeners();
+    await _schedulePrayer();
+  }
+
+  /// Short "before prayer" revision reminders for the next three days.
+  Future<void> _schedulePrayer() async {
+    final ids = [for (var i = 0; i < 15; i++) 300 + i];
+    final c = city;
+    if (!prayerReminder || c == null) {
+      return ReminderService.replaceOnce(ids, const []);
+    }
+    final now = DateTime.now();
+    final list = <DatedReminder>[];
+    for (var d = 0; d < 3; d++) {
+      final times = prayerTimesFor(c, DateTime(now.year, now.month, now.day + d));
+      var i = 0;
+      for (final e in times.entries) {
+        list.add(DatedReminder(
+          300 + d * 5 + i,
+          e.value.subtract(Duration(minutes: prayerLead)),
+          t.beforePrayerTitle(e.key),
+          t.beforePrayerBody,
+        ));
+        i++;
+      }
+    }
+    await ReminderService.replaceOnce(ids, list);
+  }
+
+  /// A summary of progress for a teacher: no answers, just levels.
+  Map<String, dynamic> studentReport(String name) {
+    final byPage = portionByPage;
+    final today = todayNumber();
+    return {
+      'app': 'taahad',
+      'kind': 'student',
+      'version': 1,
+      'name': name,
+      'date': DateTime.now().toIso8601String(),
+      'portion': t.portionSummary(portion),
+      'verses': _portionVerses.length,
+      'retention': retention,
+      'mastered': masteredCount,
+      'streak': streak,
+      'week': [
+        for (var d = today - 6; d <= today; d++) history[d]?.answered ?? 0
+      ],
+      'pages': {
+        for (final e in byPage.entries) '${e.key}': levelOfVerses(e.value).index
+      },
+    };
+  }
 
   int newHifzStart(int surah) => newHifzNext[surah] ?? 1;
 
@@ -441,6 +516,7 @@ class AppState extends ChangeNotifier {
   Future<void> refreshToday() async {
     try {
       await _scheduleDaily();
+      await _schedulePrayer();
     } catch (e) {
       debugPrint('Reminders not updated: $e');
     }

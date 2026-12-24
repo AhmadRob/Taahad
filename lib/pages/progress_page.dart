@@ -7,6 +7,8 @@ import '../data/quran_source.dart';
 import '../state/app_state.dart';
 import '../widgets/common.dart';
 import 'home_page.dart';
+import 'report_pages.dart';
+import 'settings_page.dart';
 
 class ProgressPage extends StatelessWidget {
   const ProgressPage({super.key});
@@ -28,6 +30,22 @@ class ProgressPage extends StatelessWidget {
       title: t.moreStats,
       children: [
         const YearHeatMap(),
+        const SizedBox(height: Gap.m),
+        ListGroup(children: [
+          ListRow(
+            icon: Icons.ios_share_rounded,
+            title: t.weekReport,
+            subtitle: t.weekReportHint,
+            onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const WeeklyReportPage())),
+          ),
+          ListRow(
+            icon: Icons.school_outlined,
+            title: t.openStudentFile,
+            subtitle: t.openStudentFileHint,
+            onTap: () => openTaahadFile(context),
+          ),
+        ]),
         const SizedBox(height: Gap.l),
         StatStrip(items: [
           (t.number(state.streak), t.dayStreak),

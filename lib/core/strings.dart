@@ -4,6 +4,7 @@ import 'theme.dart';
 import '../models/portion.dart';
 import '../models/question.dart';
 import '../models/verse_ref.dart';
+import '../services/prayer.dart';
 
 /// All interface text, Arabic first, with English.
 class Strings {
@@ -765,5 +766,84 @@ class Strings {
   String yearLine(int days) => isAr
       ? 'راجعت في ${_ar(days, 'يوم واحد', 'يومين', 'أيام', 'يومًا')} خلال السنة الأخيرة'
       : 'You revised on $days days in the past year';
+
+  // ---- stage 2: prayer, files, reports, Taraweeh --------------------------
+
+  String prayerName(Prayer p) => switch (p) {
+        Prayer.fajr => _p('الفجر', 'Fajr'),
+        Prayer.dhuhr => _p('الظهر', 'Dhuhr'),
+        Prayer.asr => _p('العصر', 'Asr'),
+        Prayer.maghrib => _p('المغرب', 'Maghrib'),
+        Prayer.isha => _p('العشاء', 'Isha'),
+      };
+  String beforePrayerTitle(Prayer p) =>
+      isAr ? 'قبل ${prayerName(p)}: دقيقتان مع محفوظك' : 'Before ${prayerName(p)}: two minutes';
+  String get beforePrayerBody => _p('ثلاثة أسئلة سريعة من محفوظك قبل الصلاة.',
+      'Three quick questions from your portion before the prayer.');
+  String get prayerTitle => _p('أوقات الصلاة', 'Prayer times');
+  String get prayerCity => _p('المدينة', 'City');
+  String get prayerCityHint => _p('اختر مدينتك لتظهر الصلاة القادمة، وتُحسب الأوقات على هاتفك.',
+      'Pick your city to see the next prayer. Times are calculated on your phone.');
+  String beforePrayerReminder(int m) =>
+      isAr ? 'ذكّرني قبل كل صلاة بـ${number(m)} دقائق' : 'Remind me $m minutes before each prayer';
+  String get beforePrayerReminderHint => _p('لمراجعة قصيرة قبل الصلاة.', 'For a short revision before prayer.');
+  String get prayerMethodNote => _p('في السعودية بتقويم أم القرى، وفي غيرها بطريقة رابطة العالم الإسلامي.',
+      'Umm al-Qura in Saudi Arabia, Muslim World League elsewhere.');
+  String nextPrayerLine(Prayer p, int mins) {
+    final h = mins ~/ 60, m = mins % 60;
+    if (isAr) {
+      final when = h > 0
+          ? 'بعد ${_ar(h, 'ساعة', 'ساعتين', 'ساعات', 'ساعة')}${m > 0 ? ' و${number(m)} د' : ''}'
+          : 'بعد ${_ar(m, 'دقيقة', 'دقيقتين', 'دقائق', 'دقيقة')}';
+      return '${prayerName(p)} $when';
+    }
+    return '${prayerName(p)} in ${h > 0 ? '${h}h ' : ''}${m}m';
+  }
+
+  String get backupTitle => _p('نسخة احتياطية', 'Back up');
+  String get backupHint => _p('احفظ تقدّمك كله في ملف، في Google Drive أو أي مكان.',
+      'Save all your progress to a file, in Google Drive or anywhere.');
+  String get restoreTitle => _p('استعادة', 'Restore');
+  String get restoreHint => _p('افتح ملف نسخة احتياطية أو ملف طالب.', 'Open a backup or a student file.');
+  String get restoreConfirm => _p('ستحل بيانات الملف محل بياناتك الحالية كلها. أتتابع؟',
+      'The file will replace all your current data. Continue?');
+  String get teacherFile => _p('ملف لمعلمك', 'File for your teacher');
+  String get teacherFileHint => _p('أرسل حال محفوظك صفحة صفحة، ويفتحه معلمك في تعاهد على هاتفه.',
+      'Send your hifz page by page; your teacher opens it in Taahad on their phone.');
+  String get yourName => _p('اسمك', 'Your name');
+  String get send => _p('إرسال', 'Send');
+  String get teacherShareText => _p('ملف تعاهد: افتحه من الإحصاءات ← «افتح ملف طالب».',
+      'Taahad file: open it from Statistics → "Open a student file".');
+  String get notTaahadFile => _p('هذا ليس ملفًا من تعاهد.', 'This is not a Taahad file.');
+  String get openStudentFile => _p('افتح ملف طالب', 'Open a student file');
+  String get openStudentFileHint => _p('للمعلمين: اعرض حفظ طالب أرسل إليك ملفه.',
+      'For teachers: see the hifz of a student who sent you their file.');
+
+  String get weekReport => _p('تقرير أسبوعك', 'Your week');
+  String get weekReportHint => _p('أسبوعك مع القرآن في بطاقة تشاركها.', 'Your week with the Quran, as a card to share.');
+  String get answersThisWeek => _p('إجابة هذا الأسبوع', 'answers this week');
+  String activeDays(int n) => isAr
+      ? 'راجعت في ${_ar(n, 'يوم واحد', 'يومين', 'أيام', 'يومًا')} من ٧'
+      : 'Revised on $n of 7 days';
+  String get shareImage => _p('شارك البطاقة', 'Share the card');
+  String get studentFile => _p('ملف طالب', 'Student file');
+  String reportDate(DateTime d) =>
+      isAr ? 'بتاريخ ${number(d.day)}/${number(d.month)}/${number(d.year)}' : 'On ${d.day}/${d.month}/${d.year}';
+  String get pagesTitle => _p('الصفحات', 'Pages');
+  String get pagesToReviseAll => _p('صفحات تحتاج مراجعة', 'Pages to revise');
+
+  String get taraweeh => _p('التراويح', 'Taraweeh');
+  String get taraweehHint => _p('جزء كل ليلة: راجعه قبل الصلاة، أو اقرأه.',
+      'A juz a night: revise it before the prayer, or read it.');
+  String taraweehTonight(int n) =>
+      isAr ? 'الليلة ${number(n)} من رمضان' : 'Night $n of Ramadan';
+  String get taraweehOutside => _p('رمضان لم يبدأ بعد. جرّب الخطة بليلة تختارها.',
+      'Ramadan has not started. Try the plan with a night you choose.');
+  String get taraweehPick => _p('اختر الليلة', 'Choose the night');
+  String taraweehNight(int n, int juz) => isAr
+      ? 'الليلة ${number(n)}: ${juzName(juz)}'
+      : 'Night $n: ${juzName(juz)}';
+  String get reviseJuzShort => _p('راجعه', 'Revise');
+  String get readJuzShort => _p('اقرأه', 'Read');
 }
 

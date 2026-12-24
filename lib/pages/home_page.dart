@@ -14,6 +14,9 @@ import 'map_page.dart';
 import 'quiz_page.dart';
 import 'settings_page.dart';
 import 'shell_page.dart';
+import '../services/prayer.dart';
+import 'report_pages.dart';
+import 'taraweeh_page.dart';
 
 /// Today: the one thing to do — today's revision — and nothing competing
 /// with it. After it is done, the screen says so and shows tomorrow.
@@ -66,8 +69,16 @@ class HomePage extends StatelessWidget {
           ),
         ),
 
+        if (ramadanNight() != null) ...[
+          TaraweehCard(night: ramadanNight()!),
+          const SizedBox(height: Gap.m),
+        ],
         if (state.isFriday) ...[
           const _FridayCard(),
+          const SizedBox(height: Gap.m),
+        ],
+        if (state.city != null && !state.doneToday) ...[
+          const _PrayerChip(),
           const SizedBox(height: Gap.m),
         ],
 
@@ -111,6 +122,19 @@ class HomePage extends StatelessWidget {
               onTap: () => ShellScope.goTo(context, ShellPage.practice),
             ),
           ]),
+          if (state.isFriday)
+            Padding(
+              padding: const EdgeInsets.only(top: Gap.s),
+              child: ListGroup(children: [
+                ListRow(
+                  icon: Icons.ios_share_rounded,
+                  title: t.weekReport,
+                  subtitle: t.weekReportHint,
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                      builder: (_) => const WeeklyReportPage())),
+                ),
+              ]),
+            ),
           SectionLabel(t.hadithOfDay),
           _HadithBlock(
               text: t.hadithText(Hadiths.forDay(todayNumber())),
@@ -371,6 +395,42 @@ class _HadithBlock extends StatelessWidget {
               ],
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+
+/// The next prayer, with a two-minute revision before it.
+class _PrayerChip extends StatelessWidget {
+  const _PrayerChip();
+
+  @override
+  Widget build(BuildContext context) {
+    final state = context.watch<AppState>();
+    final t = state.t;
+    final p = Palette.of(context);
+    final theme = Theme.of(context);
+    final (prayer, at) = nextPrayer(state.city!, DateTime.now());
+    final mins = at.difference(DateTime.now()).inMinutes;
+    return Panel(
+      onTap: () => HomePage.startSession(context, length: 3),
+      padding: const EdgeInsets.symmetric(horizontal: Gap.l, vertical: Gap.m),
+      child: Row(
+        children: [
+          Icon(Icons.mosque_outlined, color: p.accent),
+          const SizedBox(width: Gap.m),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(t.nextPrayerLine(prayer, mins), style: theme.textTheme.titleMedium),
+                Text(t.beforePrayerHint, style: theme.textTheme.bodySmall),
+              ],
+            ),
+          ),
+          Icon(Icons.chevron_right_rounded, color: p.muted),
         ],
       ),
     );
