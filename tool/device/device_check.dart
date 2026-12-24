@@ -1,6 +1,7 @@
 // A separate entry point for the emulator check in CI (never shipped):
 // sample data, a real reminder a few seconds ahead, then a few screens.
 import 'dart:async';
+import 'dart:ui' show FrameTiming;
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
