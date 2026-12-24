@@ -290,7 +290,6 @@ class _Row extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final p = Palette.of(context);
     final t = context.watch<AppState>().t;
     return InkWell(
       borderRadius: BorderRadius.circular(Gap.radiusSmall),

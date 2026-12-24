@@ -111,7 +111,6 @@ class _HandsFreePageState extends State<HandsFreePage> {
   Widget build(BuildContext context) {
     final state = context.watch<AppState>();
     final t = state.t;
-    final p = Palette.of(context);
     final theme = Theme.of(context);
     final done = _index >= _items.length;
     final v = done || _items.isEmpty ? null : _items[_index];

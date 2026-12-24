@@ -333,7 +333,6 @@ class _IndexRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.watch<AppState>().t;
     final p = Palette.of(context);
     final theme = Theme.of(context);
     return InkWell(

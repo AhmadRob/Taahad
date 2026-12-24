@@ -6,6 +6,7 @@ import '../services/page_fonts.dart';
 import 'mushaf_page.dart';
 import 'how_it_works_page.dart';
 
+import '../core/strings.dart';
 import '../core/theme.dart';
 import '../models/question.dart';
 import '../services/reminder_service.dart';
