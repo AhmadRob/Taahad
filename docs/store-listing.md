@@ -1,80 +1,80 @@
-# Google Play listing — Taahad · تعاهد
+# Google Play listing: Taahad · تعاهَد
 
 Package name: `com.ahmadrob.taahad`
-Category: Education · Content rating: Everyone · Ads: No · Data collected: None
+Category: Education · Ads: No · Data collected: None
+Contact email: ahmed.abualrob@gmail.com
 Privacy policy: https://ahmadrob.github.io/Taahad/privacy.html
 
 ## Arabic (default)
 
-**App name (30):** تعاهد – مراجعة حفظ القرآن
+**App name (30):** تعاهَد: مراجعة حفظ القرآن
 
-**Short description (80):** راجع ما حفظت من القرآن يوميًا بأسئلة قصيرة وجدول ذكي يعرف ما تنساه.
+**Short description (80):** ما حفظته من القرآن يبقى معك: مراجعة يومية قصيرة تعرف ما بدأت تنساه.
 
-**Full description:**
+**Full description (4000):**
 
-تعاهد يعينك على تثبيت ما حفظته من القرآن الكريم، بدقائق قليلة كل يوم.
+تعاهَد لمن حفظ شيئًا من القرآن ويريد أن يبقى معه. دقائق كل يوم، يسألك فيها عن محفوظك فقط، ويبدأ بما أوشكت أن تنساه.
 
-اختر محفوظك بالسورة أو بالجزء، ثم أجب عن أسئلة قصيرة من محفوظك فقط:
-• ما الآية التالية؟ وما الآية السابقة؟
-• من أي سورة هذه الآية؟
+مراجعة كل يوم
+اختر سورك وأجزاءك مرة واحدة. يقدّر تعاهَد قوة حفظك لكل آية، ويرتب لك مراجعة اليوم، الأضعف أولًا. وما أخطأت فيه يعود إليك غدًا.
+• ما الآية التالية؟ وما التي قبلها؟
 • أكمل الآية
 • بمَ تبدأ هذه الصفحة؟ وبمَ تنتهي؟
 
-جدول مراجعة ذكي
-يقدّر تعاهد قوة حفظك لكل آية، ويعيد إليك ما بدأت تنساه قبل أن يضيع، ويؤخّر ما ثبت في ذاكرتك.
+عدسة الحفظ
+صفحة المصحف المطبوعة كما تعرفها، ملوّنةً آيةً آية بحسب قوة حفظك: متقن، أو ثابت، أو يحتاج إلى مراجعة.
 
-خريطة الحفظ
-محفوظك صفحاتٍ من المصحف، لكل صفحة لون يبيّن قوة حفظك لها اليوم، مع نسبة الثبات لكل جزء وسورة.
+محفوظك أمام عينيك
+كل صفحة من محفوظك معيّن بلون حفظك لها اليوم، فتعرف من أين تبدأ.
 
-مدرّب المتشابهات
-يجد تعاهد الآيات المتشابهة في محفوظك، ويظلّل الكلمات المختلفة، ويدرّبك عليها حتى لا تخلط بينها.
+التنافس في الخير
+جهّز اختبارًا لمن تحب، واكتب له كلمة قبله وبعده، ثم أرسله ملفًا في أي محادثة. يفتحه في تعاهَد، ويرد عليك بنتيجته أو باختبار مثله.
 
 وأيضًا:
-• الاستماع لتلاوة الآية الصحيحة بصوت الشيخ مشاري العفاسي
-• تذكير يومي في الوقت الذي تختاره
-• سلسلة الأيام، والدقة، والآيات الضعيفة
-• العربية والإنجليزية، والوضع الداكن، وحجم خط القرآن
-• بلا حساب ولا إعلانات، وبياناتك على جهازك فقط
+• حفظ جديد: استمع، ثم اقرأ، ثم سمّع والنص مخفي
+• المتشابهات: آيات قد تخلط بينها، مع تظليل موضع الاختلاف
+• ثمانية قرّاء، مع التكرار وتغيير السرعة
+• التفسير دون إنترنت: الميسر، والسعدي، وابن كثير، والجلالين
+• الختمة، والعلامات، والبحث
+• تذكير يومي، وتذكير بسورة الكهف يوم الجمعة
+• ثلاث أدوات للشاشة الرئيسية
+• العربية والإنجليزية، والوضع الداكن
+
+مجاني، بلا حساب ولا إعلانات ولا تتبع. بياناتك على جهازك، وتحفظ نسخة منها متى شئت.
 
 ## English
 
-**App name (30):** Taahad – Quran Revision
+**App name (30):** Taahad: Quran Hifz Revision
 
-**Short description (80):** Keep the Quran you memorized: daily quizzes and a schedule that knows what fades.
+**Short description (80):** Keep the Quran you memorized: short daily revision that knows what is fading.
 
-**Full description:**
+**Full description (4000):**
 
-Taahad helps you keep the Quran you have memorized, a few minutes every day.
+Taahad is for anyone who has memorized some of the Quran and wants to keep it. A few minutes a day, it asks only about what you know, starting with what is about to fade.
 
-Choose your portion by surah or juz, then answer short questions from it only:
+Daily revision
+Choose your surahs and juz once. Taahad works out how well you hold each verse and plans today's revision, weakest first. What you miss comes back tomorrow.
 • What comes next? What comes before?
-• Which surah is this verse from?
 • Complete the verse
 • How does this page begin? How does it end?
 
-A smart revision schedule
-Taahad estimates how well you remember each verse. It brings back what you are starting to forget, and waits longer on what you know well.
+The memory lens
+The printed Mushaf page you know, coloured verse by verse with your own memory: mastered, steady, or needing revision.
 
-Memory map
-Your portion as Mushaf pages, each coloured by how strong it is today, with retention for every juz and surah.
+Your hifz in view
+Every page of your portion is a diamond in the colour of how well you hold it today, so you know where to start.
 
-Look-alike trainer (mutashabihat)
-Taahad finds verses in your portion that look like other verses, highlights the words that differ, and drills them so you stop mixing them up.
+Compete in good
+Prepare a test for a friend, write a word for before and after it, and send it as a file in any chat. They open it in Taahad and answer with their result, or with a test for you.
 
 Also:
-• Listen to the correct verse, recited by Mishary Alafasy
-• A daily reminder at the time you choose
-• Day streak, accuracy and weak verses
-• Arabic and English, dark mode, adjustable Quran font size
-• No account, no ads — your data stays on your device
+• New memorization: listen, read, then recite with the text hidden
+• Look-alike verses, with the words that differ marked
+• Eight reciters, with repeat and speed
+• Offline tafsir and translation: Ibn Kathir, Al-Mukhtasar and Saheeh International
+• Khatma, bookmarks and search
+• A daily reminder, and Al-Kahf on Friday
+• Three home screen widgets
+• Arabic and English, dark mode
 
-## Screenshots
-
-Generated by CI on every build: https://ahmadrob.github.io/Taahad/screenshots/
-Suggested order: ar-light-home, ar-light-map, ar-light-quiz-correct, ar-light-similar, ar-light-progress, ar-dark-home.
-
-## Still needed (owner)
-
-- Google Play developer account (one-time $25)
-- Upload key / signing config for the release build
-- Feature graphic (1024×500) — can be generated once the name is final
+Free. No account, no ads, no tracking. Your data stays on your device, and you can save a backup whenever you want.

@@ -85,11 +85,11 @@ class Demo {
       case 'name':
         return const OnboardingPage(startStep: 1);
       case 'tests':
-        await state.setUserName('أحمد');
+        await state.setUserName(state.t.isAr ? 'أحمد' : 'Ahmed');
         await state.keepParcel(_demoParcel(state));
         return const TestsPage();
       case 'prepare':
-        await state.setUserName('أحمد');
+        await state.setUserName(state.t.isAr ? 'أحمد' : 'Ahmed');
         return PreparePage(
             demoStep: int.tryParse(p['step'] ?? '') ?? 0);
       case 'parcel':
@@ -101,7 +101,7 @@ class Demo {
         final ok = p['good'] == '1';
         return ParcelResultPage(
             parcel: parcel,
-            result: ParcelResult(testId: parcel.id, by: 'أحمد', marks: [
+            result: ParcelResult(testId: parcel.id, by: state.t.isAr ? 'أحمد' : 'Ahmed', marks: [
               for (final (i, q) in parcel.questions.indexed)
                 (q.verse, ok ? i != 3 : i.isEven && i != 4)
             ]));
@@ -143,6 +143,7 @@ class Demo {
       case 'mushaf':
         await MushafData.load();
         await state.setReaderScale(double.tryParse(p['scale'] ?? '') ?? 1.0);
+        if (p['lens'] == '1') _mixLevels(state, 562);
         return MushafPage(startPage: int.tryParse(p['page'] ?? '') ?? 562);
       case 'mushaf-home':
         await MushafData.load();
@@ -210,6 +211,30 @@ class Demo {
         return const ShellPage();
     }
   }
+}
+
+/// All three colours of the memory lens on one page, for screenshots.
+void _mixLevels(AppState state, int page) {
+  final today = todayNumber();
+  CardState card(double stability, int past, {bool missed = false}) =>
+      CardState(
+          stability: stability,
+          difficulty: 5,
+          dueDay: today + 1,
+          correct: 6,
+          wrong: missed ? 2 : 0,
+          lastDay: today - past,
+          lastCorrect: !missed);
+  // m mastered, s steady, w needs revision
+  const levels = 'mmsmwmmsmmwm';
+  for (final (i, v) in QuranSource.versesOnPage(page).indexed) {
+    state.cards[VerseRef(v[0], v[1]).key] = switch (levels[i % 12]) {
+      'm' => card(120, 1),
+      's' => card(4, 2),
+      _ => card(1, 6, missed: true),
+    };
+  }
+  state.levelStamp++;
 }
 
 /// A test from a friend, for screenshots.

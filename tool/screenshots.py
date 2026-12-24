@@ -52,6 +52,7 @@ SCREENS = [
     ("listening", "screen=listening"),
     ("mushaf-home", "screen=mushaf-home"),
     ("mushaf", "screen=mushaf"),
+    ("lens", "screen=mushaf&lens=1"),
     ("mushaf-p1", "screen=mushaf&page=1"),
     ("mushaf-p2", "screen=mushaf&page=2"),
     ("mushaf-p50", "screen=mushaf&page=50"),
@@ -81,7 +82,7 @@ for style in ("teal", "mushaf", "minimal"):
                 RUNS.append(("ar", style, "light", name, q))
             RUNS.append(("ar", style, "dark", name, q))
 for name, q in SCREENS:
-    if name in KEY | {"onboarding", "goal", "results", "day-complete", "milestone-card", "verse-en"}:
+    if name in KEY | {"onboarding", "goal", "results", "day-complete", "milestone-card", "verse-en", "lens", "parcel", "new-hifz"}:
         RUNS.append(("en", "teal", "light", name, q))
 
 with sync_playwright() as p:

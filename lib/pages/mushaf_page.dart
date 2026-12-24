@@ -147,7 +147,6 @@ class _MushafPageState extends State<MushafPage> with WidgetsBindingObserver {
   /// The page slider, opened by a tap on the page number.
   final _slider = ValueNotifier<bool>(false);
   bool _moving = false;
-  int _direction = 1;
   Timer? _restTimer;
 
   bool _onScroll(ScrollNotification n) {
@@ -325,7 +324,6 @@ class _MushafPageState extends State<MushafPage> with WidgetsBindingObserver {
 
     final pinching = _pinchScale != null;
     final scale = _pinchScale ?? scaleNow;
-    final upright = MediaQuery.orientationOf(context) == Orientation.portrait;
 
     return Scaffold(
       backgroundColor: p.surface,
@@ -364,7 +362,6 @@ class _MushafPageState extends State<MushafPage> with WidgetsBindingObserver {
                   itemCount: MushafPage.pageCount,
                   onPageChanged: (i) {
                     _logPage(_page);
-                    _direction = i + 1 >= _page ? 1 : -1;
                     _page = i + 1;
                   },
                   itemBuilder: (context, i) => ColoredBox(
