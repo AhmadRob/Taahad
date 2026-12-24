@@ -756,7 +756,8 @@ class Strings {
       ? 'محفوظك كله كل ${_ar(days, 'يوم', 'يومين', 'أيام', 'يومًا')}: نحو ${_ar(target, 'سؤال', 'سؤالين', 'أسئلة', 'سؤالًا')} يوميًا.'
       : 'Whole portion every $days days: about $target questions a day.';
   String get off => _p('بلا', 'Off');
-  String daysShort(int d) => isAr ? '${number(d)} يومًا' : '$d days';
+  String daysShort(int d) =>
+      isAr ? _ar(d, 'يوم', 'يومان', 'أيام', 'يومًا') : '$d days';
   String get reciterTitle => _p('القارئ', 'Reciter');
   String get reciterHint => _p('تلاوة آية آية. ما تسمعه مرة يبقى على هاتفك ويعمل دون إنترنت.',
       'Verse by verse. What you hear once stays on your phone for offline use.');
