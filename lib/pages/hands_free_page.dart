@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:provider/provider.dart';
 
+import '../widgets/icons.dart';
+
 import '../core/day.dart';
 import '../core/theme.dart';
 import '../data/quran_source.dart';
@@ -203,7 +205,7 @@ class _HandsFreePageState extends State<HandsFreePage> {
                             if (done) setState(() => _index = 0);
                             _run();
                           },
-                    icon: Icon(_running ? Icons.stop_rounded : Icons.play_arrow_rounded),
+                    icon: SoundIcon(playing: _running, size: 18),
                     label: Text(_running ? t.stop : t.handsStart),
                   ),
               ],

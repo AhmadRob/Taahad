@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../widgets/icons.dart';
+
 import '../core/theme.dart';
 import '../data/hadiths.dart';
 import '../data/quran_source.dart';
@@ -55,7 +57,7 @@ class _KahfPageState extends State<KahfPage> {
                           width: 16,
                           height: 16,
                           child: CircularProgressIndicator(strokeWidth: 2))
-                      : Icon(active ? Icons.stop_rounded : Icons.play_arrow_rounded),
+                      : SoundIcon(playing: active, size: 18),
                   label: Text(active ? t.stopAudio : t.listen),
                 ),
               );

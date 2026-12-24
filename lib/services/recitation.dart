@@ -38,7 +38,13 @@ class Recitation {
       _current = key;
       if (cache && !kIsWeb) {
         // Kept on the phone after the first listen, so it plays offline.
-        await player.setAudioSource(LockCachingAudioSource(Uri.parse(url)));
+        // If the cache can't start, stream it directly instead.
+        try {
+          await player.setAudioSource(LockCachingAudioSource(Uri.parse(url)));
+        } catch (e) {
+          debugPrint('Cached audio failed, streaming: $e');
+          await player.setUrl(url);
+        }
       } else {
         await player.setUrl(url);
       }

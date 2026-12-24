@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../widgets/icons.dart';
+
 import '../core/theme.dart';
 import '../data/quran_source.dart';
 import '../models/verse_ref.dart';
@@ -235,9 +237,7 @@ class _NewHifzPageState extends State<NewHifzPage> {
                   0 => [
                       FilledButton.icon(
                         onPressed: _player.active ? _player.stop : _listen,
-                        icon: Icon(_player.active
-                            ? Icons.stop_rounded
-                            : Icons.headphones_rounded),
+                        icon: SoundIcon(playing: _player.active, size: 18),
                         label: Text(_player.active ? t.stop : t.listenThree),
                       ),
                       const SizedBox(height: Gap.s),

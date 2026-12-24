@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../data/quran_source.dart';
+import '../services/page_fonts.dart';
+import 'mushaf_page.dart';
+
 import '../core/theme.dart';
 import '../models/question.dart';
 import '../services/reminder_service.dart';
@@ -66,12 +70,30 @@ class SettingsPage extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(t.quranFontSize, style: theme.textTheme.titleMedium),
-              const SizedBox(height: Gap.s),
-              Center(
-                child: Text('بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ',
-                    textDirection: TextDirection.rtl,
-                    style: AppTheme.quran(context,
-                        size: 22, scale: s.quranFontScale)),
+              Text(t.quranFontSizeHint, style: theme.textTheme.bodySmall),
+              const SizedBox(height: Gap.m),
+              // A small question card, as it will look.
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(Gap.l),
+                decoration: BoxDecoration(
+                  color: p.sunken,
+                  borderRadius: BorderRadius.circular(Gap.radius),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(t.fontPreviewPrompt,
+                        style: theme.textTheme.labelMedium
+                            ?.copyWith(color: p.muted)),
+                    const SizedBox(height: Gap.s),
+                    Text(
+                        '${QuranSource.verse(67, 1)}${QuranSource.verseEndSymbol(1)}',
+                        textDirection: TextDirection.rtl,
+                        style: AppTheme.quran(context,
+                            size: 22, scale: s.quranFontScale)),
+                  ],
+                ),
               ),
               Slider(
                 value: s.quranFontScale,
@@ -84,6 +106,13 @@ class SettingsPage extends StatelessWidget {
             ],
           ),
         ),
+        if (PageFonts.canSaveOffline) ...[
+          const SizedBox(height: Gap.m),
+          Panel(
+            padding: const EdgeInsets.all(Gap.l),
+            child: OfflineMushafRow(color: p.accent),
+          ),
+        ],
 
         SectionLabel(t.language),
         full(SegmentedButton<String>(

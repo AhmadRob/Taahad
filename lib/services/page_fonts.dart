@@ -52,7 +52,7 @@ class PageFonts {
         await cache.write(page, bytes);
       }
       final loader = FontLoader(family(page))
-        ..addFont(Future.value(ByteData.view(bytes.buffer)));
+        ..addFont(Future.value(ByteData.sublistView(bytes)));
       await loader.load();
       _loaded.add(page);
       ready.value++;

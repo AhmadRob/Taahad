@@ -538,19 +538,37 @@ class AppState extends ChangeNotifier {
             .join()
         : '';
     final r = retention;
-    await HomeWidget.update(
-      _prefs,
-      t.appName,
-      retention: r == null ? '' : '${t.retentionShort} ${t.percent(r)}',
-      strip: strip,
-      !onboarded
+    // Surahs with verses that need work, most first.
+    final weakBySurah = <int, int>{};
+    if (onboarded) {
+      for (final v in portionVerses) {
+        if (levelOf(v) == MemoryLevel.weak) {
+          weakBySurah.update(v.surah, (n) => n + 1, ifAbsent: () => 1);
+        }
+      }
+    }
+    final weakList = weakBySurah.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    await HomeWidget.update(_prefs, {
+      'widget_title': t.todaysRevision,
+      'widget_line': !onboarded
           ? t.tagline
           : doneToday
               ? t.doneTodayTitle
               : todaySize == 0
                   ? t.allCaughtUp
                   : t.todayDueLine(todaySize),
-    );
+      'widget_ret': r == null ? '—' : t.percent(r),
+      'widget_ret_label': t.widgetRetention,
+      'widget_strip': strip,
+      'widget_weak_title': t.widgetWeakTitle,
+      'widget_weak_count': t.number(weakList.length),
+      'widget_weak_empty': t.widgetWeakEmpty,
+      'widget_weak': weakList
+          .take(5)
+          .map((e) => '${t.surahName(e.key)}|${t.verseCount(e.value)}')
+          .join('\n'),
+    });
   }
 
   /// Friday 10:00: read Al-Kahf.

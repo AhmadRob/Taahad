@@ -301,7 +301,12 @@ class Strings {
   String get themeAuto => _p('تلقائي', 'Auto');
   String get themeLight => _p('فاتح', 'Light');
   String get themeDark => _p('داكن', 'Dark');
-  String get quranFontSize => _p('حجم خط القرآن', 'Quran font size');
+  String get quranFontSize =>
+      _p('خط الآيات في الأسئلة', 'Verse text in questions');
+  String get quranFontSizeHint => _p(
+      'لا يغيّر خط المصحف. في المصحف باعد بين إصبعين لتكبير الخط.',
+      "This doesn't change the Mushaf. In the Mushaf, pinch to enlarge the text.");
+  String get fontPreviewPrompt => _p('أكمل الآية', 'Complete the verse');
   String get revision => _p('المراجعة', 'Revision');
   String get questionsPerSession =>
       _p('عدد الأسئلة في الجلسة', 'Questions per session');
@@ -869,8 +874,17 @@ class Strings {
       : 'Juz $juz · ${hizbLine(quarter)} · page $page';
 
   String get readerHowTo => _p(
-      'الدائرة أسفل الصفحة: المسها للخدمات، واسحبها يمينًا ويسارًا لتقليب الصفحات، واضغط عليها مطولًا لترى عدسة الحفظ. واضغط مطولًا على آية لخدماتها.',
-      'The circle below the page: tap it for services, slide it to turn pages, hold it for the memory lens. Hold a verse for its options.');
+      'المس اسم السورة للتنقل، واضغط مطولًا على آية لخدماتها، وباعد بإصبعين لتكبير الخط.',
+      'Tap the surah name to go anywhere, hold a verse for its options, pinch to enlarge.');
+  String get widgetRetention => _p('ثبات الحفظ', 'Hifz holding');
+  String get widgetWeakTitle => _p('سور تحتاج مراجعة', 'Surahs to revise');
+  String get widgetWeakEmpty => _p('حفظك ثابت، ما شاء الله', 'Your hifz is holding');
+  String get goToTitle => _p('انتقل إلى', 'Go to');
+  String get searchVerses => _p('ابحث في الآيات', 'Search verses');
+  String versesOf(int s) => isAr ? 'آيات ${surahName(s)}' : 'Verses of ${surahName(s)}';
+  String get lensLegend => _p(
+      'عدسة الحفظ: الأحمر يحتاج مراجعة، والأخضر الفاتح ثابت، والغامق متقن.',
+      'Memory lens: red needs work, light green holds, dark green is mastered.');
   String get lensName => _p('عدسة الحفظ', 'Memory lens');
   String get closeReader => _p('خروج', 'Close');
   String get coloursShort => _p('ألوان الحفظ', 'Memory colours');

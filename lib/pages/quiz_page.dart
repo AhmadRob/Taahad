@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../widgets/icons.dart';
+
 import '../core/theme.dart';
 import '../models/question.dart';
 import '../models/verse_ref.dart';
@@ -430,8 +432,7 @@ class _ListenButton extends StatelessWidget {
                   width: 16,
                   height: 16,
                   child: CircularProgressIndicator(strokeWidth: 2))
-              : Icon(active ? Icons.stop_rounded : Icons.volume_up_rounded,
-                  size: 20),
+              : SoundIcon(playing: active, size: 18),
           label: Text(label),
         );
       },

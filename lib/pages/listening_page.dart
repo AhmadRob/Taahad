@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../widgets/icons.dart';
+
 import '../core/day.dart';
 import '../core/theme.dart';
 import '../data/quran_source.dart';
@@ -245,8 +247,7 @@ class _PlayButton extends StatelessWidget {
                     width: 16,
                     height: 16,
                     child: CircularProgressIndicator(strokeWidth: 2))
-                : Icon(active ? Icons.stop_rounded : Icons.headphones_rounded,
-                    size: 20),
+                : SoundIcon(playing: active, size: 18),
             label: Text(label),
           ),
         );

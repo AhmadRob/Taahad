@@ -7,7 +7,8 @@
     <application
         android:label="تعاهد"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/ic_launcher"
+        android:networkSecurityConfig="@xml/network_security_config">
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -45,11 +46,17 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
-        <receiver android:name=".TaahadWidget" android:exported="false" android:label="تعاهد">
+        <receiver android:name=".TaahadWidget" android:exported="false" android:label="@string/w_hifz_name">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/taahad_widget_info" />
+        </receiver>
+        <receiver android:name=".WeakWidget" android:exported="false" android:label="@string/w_weak_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/weak_widget_info" />
         </receiver>
     </application>
     <!-- Required to query activities that can process text, see:

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The audio player keeps recitations on the phone through a small server
+     on the phone itself (127.0.0.1). Android blocks plain http by default,
+     which stopped every recitation; allow it for this phone only. -->
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">127.0.0.1</domain>
+        <domain includeSubdomains="false">localhost</domain>
+    </domain-config>
+</network-security-config>
