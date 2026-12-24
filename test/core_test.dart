@@ -1,7 +1,12 @@
+import 'dart:convert';
+import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:taahad/data/qpc_data.dart';
 import 'package:taahad/data/tafsir_data.dart';
+import 'package:taahad/models/parcel.dart';
+import 'package:taahad/services/parcel_builder.dart';
 import 'package:taahad/core/strings.dart';
 import 'package:taahad/data/quran_source.dart';
 import 'package:taahad/models/portion.dart';
@@ -476,5 +481,119 @@ void main() {
         }
       }
     });
+  });
+
+  group('A test sent to a friend', () {
+    final types = QuestionType.daily.toSet();
+    final verses = [
+      for (var s = 78; s <= 90; s++)
+        for (var a = 1; a <= QuranSource.verseCount(s); a++) VerseRef(s, a)
+    ];
+    Parcel sent() => Parcel(
+          id: 'abc',
+          from: 'أحمد',
+          at: DateTime(2026, 12, 24),
+          questions: ParcelBuilder(Random(3)).make(verses, 20, types),
+          intro: 'one',
+          good: 'two',
+          more: 'three',
+          reply: const ParcelResult(testId: 'x', by: 'عمر', marks: [
+            (VerseRef(78, 1), true),
+            (VerseRef(78, 2), false),
+          ]),
+        );
+    Map<String, dynamic> wire(Parcel p) =>
+        jsonDecode(jsonEncode(p.toJson())) as Map<String, dynamic>;
+
+    test('arrives whole, with the same questions', () {
+      final a = sent(), b = Parcel.fromJson(wire(a))!;
+      expect((b.id, b.from, b.intro, b.good, b.more),
+          ('abc', 'أحمد', 'one', 'two', 'three'));
+      expect(b.reply!.right, 1);
+      final x = ParcelBuilder.openAll(a.questions);
+      final y = ParcelBuilder.openAll(b.questions);
+      expect(x.length, 20);
+      expect([for (final q in y) q.options], [for (final q in x) q.options]);
+      expect([for (final q in y) q.correctIndex],
+          [for (final q in x) q.correctIndex]);
+    });
+    test('carries no Quran text', () {
+      final p = sent();
+      final text = jsonEncode(p.toJson());
+      for (final q in p.questions) {
+        expect(text, isNot(contains(
+            QuranSource.verse(q.verse.surah, q.verse.ayah))));
+      }
+    });
+    test('never asks the same page question twice', () {
+      for (var i = 0; i < 20; i++) {
+        final qs = ParcelBuilder.openAll(ParcelBuilder(Random(i)).make(
+            verses, 20, {QuestionType.pageStart, QuestionType.nextVerse}));
+        final pages = [for (final q in qs) if (q.page != null) q.page];
+        expect(pages.toSet().length, pages.length);
+      }
+    });
+    test('a broken or changed file is refused or trimmed', () {
+      expect(Parcel.fromJson({'kind': 'test'}), isNull);
+      expect(Parcel.fromJson({'kind': 'backup'}), isNull);
+      final j = wire(sent());
+      j['questions'] = [
+        ['nextVerse', 115, 1, 5],
+        ['nextVerse', 2, 999, 5],
+        ['nothing', 2, 1, 5],
+        'x',
+        ['nextVerse', 2, 6, 5],
+        for (var i = 0; i < 99; i++) ['nextVerse', 2, 6, i],
+      ];
+      j['intro'] = 'a\n\u202eb${'c' * 900}';
+      j['from'] = 7;
+      final p = Parcel.fromJson(j)!;
+      expect(p.questions.length, lessThanOrEqualTo(Parcel.maxQuestions));
+      expect(p.questions.first.verse, const VerseRef(2, 6));
+      expect(p.intro.length, Parcel.messageMax);
+      expect(p.intro, startsWith('a b'));
+      expect(p.from, isEmpty);
+    });
+    test('odd fields never crash it', () {
+      for (final bad in [1, 'x', null, <String, dynamic>{}, [1]]) {
+        for (final k in ['questions', 'reply', 'at', 'id', 'good']) {
+          final j = wire(sent())..[k] = bad;
+          expect(() => Parcel.fromJson(j), returnsNormally, reason: '$k $bad');
+        }
+      }
+    });
+    test('which surah goes when only one surah is left', () {
+      final b = ParcelBuilder(Random(1));
+      final qs = b.settle([
+        for (var a = 1; a < 6; a++)
+          ParcelQuestion(QuestionType.whichSurah, VerseRef(2, a * 10), a)
+      ]);
+      expect(qs, isNotEmpty);
+      expect(qs.any((q) => q.type == QuestionType.whichSurah), isFalse);
+    });
+    test('most right means more than half', () {
+      ParcelResult r(int ok, int n) => ParcelResult(testId: '', by: '', marks: [
+            for (var i = 0; i < n; i++) (const VerseRef(1, 1), i < ok)
+          ]);
+      expect(r(6, 10).most, isTrue);
+      expect(r(5, 10).most, isFalse);
+    });
+  });
+
+  test('the printed pages: no spaces, and every verse has its mark', () {
+    final raw = jsonDecode(
+        File('assets/quran/qpc2.json').readAsStringSync()) as Map;
+    final pages = QpcData.parsePages(raw['pages'] as List);
+    final marked = <VerseRef>[];
+    for (final page in pages) {
+      for (final l in page) {
+        for (final w in l.words) {
+          expect(w.glyphs, isNot(contains(' ')));
+          if (w.mark.isNotEmpty) marked.add(w.verse);
+        }
+      }
+    }
+    expect(marked.length, QuranSource.verseTotal);
+    expect(marked.toSet().length, QuranSource.verseTotal);
   });
 }

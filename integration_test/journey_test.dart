@@ -19,6 +19,10 @@ import 'package:taahad/pages/onboarding_page.dart';
 import 'package:taahad/pages/quiz_page.dart';
 import 'package:taahad/pages/results_page.dart';
 import 'package:taahad/pages/shell_page.dart';
+import 'package:taahad/pages/settings_page.dart' show openTaahadData;
+import 'package:taahad/pages/tests_page.dart';
+import 'package:taahad/services/incoming.dart';
+import 'package:taahad/services/sharing.dart';
 import 'package:taahad/services/reader_player.dart';
 import 'package:taahad/services/reminder_service.dart';
 import 'package:taahad/state/app_state.dart';
@@ -122,6 +126,14 @@ void main() {
       await tap('العربية');
       await shot('02-welcome');
       await tap(t().getStarted);
+    });
+    await step('my name', () async {
+      expect(find.text(t().nameTitle), findsOneWidget);
+      await tester.enterText(find.byType(TextField).first, 'أحمد');
+      await wait(800);
+      await shot('02-name');
+      await tap(t().next);
+      expect(st().userName, 'أحمد');
     });
     await step('nothing chosen gives a message', () async {
       await tap(t().next);
@@ -261,6 +273,118 @@ void main() {
       await tap(t().juzTest, 1500);
       expect(find.byType(QuizPage), findsOneWidget);
       await answer(right: false);
+      await home();
+    });
+    await step('a test between two friends, there and back', () async {
+      final sent = <String>[];
+      Sharing.intercept = (_, text) => sent.add(text);
+      BuildContext ctx() => tester.element(find.byType(ShellPage));
+      Future<void> receive() async {
+        await home();
+        openTaahadData(ctx(), Incoming.parse(sent.last));
+        await wait(1500);
+      }
+
+      await tap(t().testsTitle, 1200);
+      await shot('40-tests');
+      await tap(t().prepareTest, 1200);
+      await shot('41-prepare-scope');
+      await tap(t().byPages);
+      await tester.enterText(find.byType(TextField).first, '٥٨٢');
+      await tester.enterText(find.byType(TextField).last, '590');
+      await wait(400);
+      await tap(t().number(5));
+      await tap(t().next, 1200);
+      await shot('42-prepare-questions');
+      await tap(find.byIcon(Icons.close_rounded).first);
+      await tap(find.byIcon(Icons.autorenew_rounded).first);
+      await tap(t().addVerse, 1500);
+      await tap(find.byIcon(Icons.arrow_back_rounded).last, 1000);
+      await tap(t().next, 1200);
+      await shot('43-prepare-words');
+      await tap(t().preview, 2200);
+      expect(find.byType(ParcelPage), findsOneWidget);
+      await tap(find.byIcon(Icons.close_rounded).last, 1000);
+      await tap(t().sendTest, 1200);
+      if (sent.length != 1) throw 'test not sent';
+      if (sent.last.contains(QuranSource.verse(78, 2))) {
+        throw 'the file must not carry Quran text';
+      }
+
+      // The friend opens it.
+      await st().setUserName('عمر');
+      await receive();
+      expect(find.text(t().preparedForYou('أحمد')), findsOneWidget);
+      await wait(1200);
+      await shot('44-invite');
+      final due = {...st().cards}.length;
+      await tap(t().bismillahStart, 1200);
+      final qs = tester.widget<QuizPage>(find.byType(QuizPage)).questions;
+      for (final (i, q) in qs.indexed) {
+        // One right, the rest wrong: the gentle ending.
+        final o = q.options[i == 0
+            ? q.correctIndex
+            : (q.correctIndex + 1) % q.options.length];
+        await tap(find
+            .text(q.optionsAreSurahs ? t().surahName(int.parse(o)) : o)
+            .last);
+        await onward();
+      }
+      await wait(1500);
+      expect(find.byType(ParcelResultPage), findsOneWidget);
+      expect(find.text(t().moreDefault), findsOneWidget);
+      await shot('45-result-more');
+      debugPrint('cards before $due after ${st().cards.length}');
+
+      // He only sends the result.
+      await tap(t().sendResultOnly, 1000);
+      await shot('46-send-result');
+      await tap(t().send, 1200);
+      if (sent.length != 2) throw 'result not sent';
+
+      // Then a test in return, with the result inside.
+      await tap(t().sendTestBack('أحمد'), 1200);
+      await tap(t().next, 1200);
+      await tap(t().next, 1200);
+      expect(find.text(t().introBack), findsOneWidget);
+      await shot('47-in-return');
+      await tap(t().sendTest, 1200);
+      if (sent.length != 3) throw 'test in return not sent';
+
+      // The first one opens both.
+      await st().setUserName('أحمد');
+      final back = sent.removeLast();
+      await receive();
+      expect(find.text(t().solvedYours('عمر')), findsOneWidget);
+      expect(find.text(t().correctOf(1, qs.length)), findsOneWidget);
+      await shot('48-result-only');
+      sent.add(back);
+      await receive();
+      await shot('49-result-and-test');
+      await tap(t().startTheirs, 1200);
+      var guard = 0;
+      while (on(find.byType(QuizPage)) && guard++ < 25) {
+        final all = tester.widget<QuizPage>(find.byType(QuizPage)).questions;
+        final q = all[guard - 1];
+        await tap(find
+            .text(q.optionsAreSurahs
+                ? t().surahName(int.parse(q.correctOption))
+                : q.correctOption)
+            .last);
+        await onward();
+      }
+      await wait(1500);
+      expect(find.text(t().goodHeading), findsOneWidget);
+      await shot('50-result-good');
+      await home();
+      expect(st().parcels.length, 3);
+      await tap(t().testsTitle, 1200);
+      await shot('51-received');
+      openTaahadData(ctx(), Incoming.parse('{"app":"other"}'));
+      await wait(800);
+      expect(find.text(t().notTaahadFile), findsWidgets);
+      Sharing.intercept = null;
+      await wait(4500);
       await home();
     });
     await step('listening', () async {

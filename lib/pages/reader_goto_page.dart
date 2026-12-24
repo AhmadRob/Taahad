@@ -13,7 +13,11 @@ import 'settings_page.dart';
 /// one side, that surah's verses on the other, and search at the top.
 /// Pops with (page, verse).
 class ReaderGoToPage extends StatefulWidget {
-  const ReaderGoToPage({super.key, required this.surah});
+  const ReaderGoToPage(
+      {super.key, required this.surah, this.exact = false});
+
+  /// Returns the verse even when it is the first of its surah.
+  final bool exact;
   final int surah;
 
   @override
@@ -33,7 +37,7 @@ class _ReaderGoToPageState extends State<ReaderGoToPage> {
   }
 
   void _go(VerseRef v) =>
-      Navigator.pop(context, (QuranSource.page(v.surah, v.ayah), v.ayah == 1 ? null : v));
+      Navigator.pop(context, (QuranSource.page(v.surah, v.ayah), v.ayah == 1 && !widget.exact ? null : v));
 
   Future<void> _searchText() async {
     final r = await Navigator.of(context).push<(int, VerseRef?)>(

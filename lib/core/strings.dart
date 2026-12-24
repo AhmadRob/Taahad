@@ -433,6 +433,103 @@ class Strings {
   String get stripHintFirst => _p(
       'بعد أول جلسة تتلوّن كل صفحة حسب ثبات حفظك لها.',
       'After your first session, each page takes a colour for how well you know it.');
+  // ---- name -----------------------------------------------------------------
+  String get nameTitle => _p('ما اسمك؟', 'What is your name?');
+  String get nameHint => _p('يظهر فيما ترسله لإخوانك من اختبارات. يبقى على هاتفك.',
+      'It appears on the tests you send your friends. It stays on your phone.');
+  String get skipName => _p('لاحقًا', 'Later');
+  String get yourNameTitle => _p('اسمك', 'Your name');
+  String get yourNameHint => _p('يظهر فيما ترسله لإخوانك', 'Shown on what you send');
+
+  // ---- tests between friends --------------------------------------------------
+  String get groupFriends => _p('مع إخوانك', 'With friends');
+  String get testsTitle => _p('التنافس في الخير', 'Compete in good');
+  String get testsHint => _p('جهّز اختبارًا لمن تحب، أو افتح اختبارًا وصلك',
+      'Prepare a test for a friend, or open one sent to you');
+  String get testsIntro => _p('أعن أخاك على تثبيت حفظه: اختر له آيات، واكتب له كلمة طيبة.',
+      'Help a friend hold on to their hifz: choose the verses, and write them a kind word.');
+  String get prepareTest => _p('جهّز اختبارًا', 'Prepare a test');
+  String get openTest => _p('افتح ملفًا وصلك', 'Open a file you received');
+  String get received => _p('ما وصلك', 'Received');
+  String get noneReceived => _p('حين يرسل إليك أحدهم اختبارًا، تجده هنا.',
+      'When someone sends you a test, you will find it here.');
+  String testFrom(String n) => n.isEmpty
+      ? _p('اختبار من صديق', 'A test from a friend')
+      : isAr ? 'اختبار من $n' : 'A test from $n';
+  String resultFrom(String n) => n.isEmpty
+      ? _p('نتيجة صديقك', "Your friend's result")
+      : isAr ? 'نتيجة $n' : "$n's result";
+  String preparedForYou(String n) => n.isEmpty
+      ? _p('أُعدّ لك هذا الاختبار', 'A test was prepared for you')
+      : isAr ? 'أعدّ لك $n اختبارًا' : '$n prepared a test for you';
+  String questionsLine(int n) => isAr
+      ? '${_ar(n, 'سؤال واحد', 'سؤالان', 'أسئلة', 'سؤالًا')}، ${aboutMinutes((n / 2).ceil())}'
+      : '${_en(n, 'question', 'questions')}, ${aboutMinutes((n / 2).ceil())}';
+  String get bismillahStart => _p('بسم الله، أبدأ', 'Bismillah, start');
+  String get startTheirs => _p('ابدأ الاختبار الذي أعدّه لك', 'Start the test they prepared');
+  String solvedYours(String n) => n.isEmpty
+      ? _p('أتمّ صديقك اختبارك', 'Your friend finished your test')
+      : isAr ? 'أتمّ $n اختبارك' : '$n finished your test';
+  String get prepareStep1 => _p('ممَّ تختبره؟', 'What should it cover?');
+  String get prepareStep1Hint => _p('اختر من محفوظه هو، لا من محفوظك.',
+      'Choose from what they have memorized, not only what you have.');
+  String get prepareStep2 => _p('أسئلتك', 'Your questions');
+  String get prepareStep2Hint => _p('بدّل أي سؤال أو احذفه، أو أضف آية بعينها.',
+      'Swap or remove any question, or add a verse of your own.');
+  String get prepareStep3 => _p('كلماتك له', 'Your words to them');
+  String get prepareStep3Hint => _p('كلمة قبل الاختبار، وكلمة بعده تناسب ما كان.',
+      'A word before the test, and one after it to suit how it went.');
+  String get bySelection => _p('سور وأجزاء', 'Surahs and juz');
+  String get byPages => _p('صفحات', 'Pages');
+  String get myOwn => _p('محفوظي', 'My portion');
+  String get fromPage => _p('من صفحة', 'From page');
+  String get toPage => _p('إلى صفحة', 'To page');
+  String get howMany => _p('عدد الأسئلة', 'How many questions');
+  String get addVerse => _p('أضف آية بعينها', 'Add a verse of your own');
+  String get swap => _p('بدّل', 'Swap');
+  String get remove => _p('احذف', 'Remove');
+  String get noQuestionFits => _p('لا يصلح سؤال عن هذه الآية. اختر غيرها.',
+      'No question fits this verse. Choose another.');
+  String get atLeastOne => _p('أضف سؤالًا واحدًا على الأقل', 'Add at least one question');
+  String get pagesWrong => _p('اكتب صفحتين بين ١ و٦٠٤', 'Write two pages between 1 and 604');
+  String get beforeIt => _p('قبل الاختبار', 'Before the test');
+  String get ifMost => _p('إن أصاب أكثرها', 'If most are right');
+  String get ifMore => _p('إن احتاج إلى مراجعة', 'If more revision is needed');
+  String get introDefault => _p('السلام عليكم. اخترت لك آيات تراجعها، أسأل الله أن يثبّت حفظك.',
+      'Assalamu alaikum. I chose some verses for you to revise. May Allah keep your hifz firm.');
+  String get introBack => _p('جزاك الله خيرًا، تفضّل، جهّزت لك مجموعة مميزة أتحدى فيها حفظك أنا هذه المرة.',
+      'May Allah reward you. Here is a special set: this time I am testing your hifz.');
+  String get goodDefault => _p('ما شاء الله، تبارك الله. زادك الله ثباتًا وإتقانًا.',
+      'Ma sha Allah. May Allah make you firmer still.');
+  String get moreDefault => _p('أحسنت إذ راجعت، ومن شقّ عليه القرآن فله أجران. راجع هذه الآيات ثم أعد المحاولة.',
+      'It is good that you revised, and whoever finds the Quran hard has two rewards. Revise these verses and try again.');
+  String get preview => _p('جرّبه بنفسك', 'Try it yourself');
+  String get sendTest => _p('أرسل الاختبار', 'Send the test');
+  String parcelText(String n) => isAr
+      ? 'وفي ذلك فليتنافس المتنافسون. ${n.isEmpty ? 'أُعدّ لك اختبار' : 'أعدّ لك $n اختبارًا'} في حفظك. افتح الملف في تطبيق تعاهَد: https://ahmadrob.github.io/Taahad/'
+      : 'And for this let the competitors compete. ${n.isEmpty ? 'A test was' : '$n has'} prepared ${n.isEmpty ? '' : 'a test '}for your hifz. Open the file in Taahad: https://ahmadrob.github.io/Taahad/';
+  String resultText(String n) => isAr
+      ? '${n.isEmpty ? 'هذه نتيجتي' : 'هذه نتيجة $n'} في اختبارك. افتح الملف في تطبيق تعاهَد: https://ahmadrob.github.io/Taahad/'
+      : '${n.isEmpty ? 'My' : "$n's"} result in your test. Open the file in Taahad: https://ahmadrob.github.io/Taahad/';
+  String saysTo(String n) => n.isEmpty
+      ? _p('كلمة من صديقك', 'A word from your friend')
+      : isAr ? 'كلمة من $n' : 'A word from $n';
+  String get goodHeading => _p('ما شاء الله، حفظ راسخ', 'Ma sha Allah, held firmly');
+  String get moreHeading => _p('خطوة مباركة نحو الثبات', 'A blessed step towards holding it');
+  String get revisitThese => _p('آيات للمراجعة', 'Verses to revisit');
+  String get resultCard => _p('بطاقة النتيجة', 'Result card');
+  String sendTestBack(String n) => n.isEmpty
+      ? _p('جهّز له اختبارًا', 'Prepare a test in return')
+      : isAr ? 'جهّز اختبارًا لـ$n' : 'Prepare a test for $n';
+  String get sendResultOnly => _p('أرسل له النتيجة وكلمة', 'Send the result with a word');
+  String get cardIncluded => _p('بطاقة النتيجة ترافق الرد في الحالين.',
+      'The result card goes with either reply.');
+  String get replyDefault => _p('جزاك الله خيرًا على هذا الاختبار، نفعني الله به وإياك.',
+      'May Allah reward you for this test, and benefit us both by it.');
+  String get undo => _p('تراجع', 'Undo');
+  String get removedNote => _p('أُزيل من القائمة', 'Removed from the list');
+  String get alreadySolved => _p('أتممته', 'Done');
+
   // ---- brand: the two dots and the chain ------------------------------------
   String todayTitle(int n) => isAr
       ? 'مراجعة اليوم: ${_verses(n)}'

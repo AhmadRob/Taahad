@@ -10,6 +10,7 @@ import '../core/theme.dart';
 import '../data/hadiths.dart';
 import '../data/quran_source.dart';
 import '../models/card_state.dart';
+import '../models/parcel.dart';
 import '../models/portion.dart';
 import '../models/question.dart';
 import '../models/settings.dart';
@@ -71,6 +72,8 @@ class AppState extends ChangeNotifier {
   static const _kCycle = 'cycleDays';
   static const _kReciter = 'reciter';
   static const _kTafsir = 'tafsir_';
+  static const _kName = 'userName';
+  static const _kParcels = 'parcels';
   static const _kKhatma = 'khatma';
   static const _kNewHifz = 'newHifz';
   static const _kPrayer = 'prayer';
@@ -309,6 +312,50 @@ class AppState extends ChangeNotifier {
     await _prefs.setString(_kReciter, folder);
     notifyListeners();
   }
+
+  // ---- name, and tests from friends ------------------------------------------
+
+  /// How the user is named in what they send. Empty until they say.
+  String get userName => _prefs.getString(_kName) ?? '';
+
+  Future<void> setUserName(String name) async {
+    await _prefs.setString(_kName, Parcel.clean(name, Parcel.nameMax));
+    notifyListeners();
+  }
+
+  /// What friends sent, newest first, with the user's own marks once solved.
+  List<(Parcel, ParcelResult?)> get parcels {
+    final out = <(Parcel, ParcelResult?)>[];
+    for (final e in _prefs.getStringList(_kParcels) ?? const <String>[]) {
+      try {
+        final j = jsonDecode(e) as Map<String, dynamic>;
+        final p = Parcel.fromJson(j['p'] as Map<String, dynamic>);
+        if (p != null) out.add((p, ParcelResult.fromJson(j['r'])));
+      } catch (_) {}
+    }
+    return out;
+  }
+
+  Future<void> _saveParcels(List<(Parcel, ParcelResult?)> list) async {
+    await _prefs.setStringList(_kParcels, [
+      for (final (p, r) in list.take(30))
+        jsonEncode({'p': p.toJson(), if (r != null) 'r': r.toJson()})
+    ]);
+    notifyListeners();
+  }
+
+  /// Keeps [p]; opening the same file again keeps the first result.
+  Future<void> keepParcel(Parcel p, {ParcelResult? result}) {
+    final list = parcels;
+    final i = list.indexWhere((e) => e.$1.id == p.id);
+    final old = i < 0 ? null : list.removeAt(i).$2;
+    return _saveParcels([(p, result ?? old), ...list]);
+  }
+
+  Future<void> removeParcel(String id) =>
+      _saveParcels(parcels.where((e) => e.$1.id != id).toList());
+
+  bool inPortion(VerseRef v) => _portionVerses.contains(v);
 
   // ---- tafsir ---------------------------------------------------------------
 

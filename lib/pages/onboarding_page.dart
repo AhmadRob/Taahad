@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../core/theme.dart';
+import '../models/parcel.dart';
 import '../models/portion.dart';
 import '../services/reminder_service.dart';
 import '../state/app_state.dart';
@@ -27,6 +28,9 @@ class _OnboardingPageState extends State<OnboardingPage> {
   Portion _portion = const Portion();
   int _length = 20;
   bool _remind = false;
+
+  late final _name =
+      TextEditingController(text: context.read<AppState>().userName);
 
   bool _finishing = false;
 
@@ -60,11 +64,15 @@ class _OnboardingPageState extends State<OnboardingPage> {
   }
 
   void _next(AppState state) {
-    if (_step == 1 && _portion.isEmpty) {
+    if (_step == 1) {
+      state.setUserName(_name.text);
+      FocusScope.of(context).unfocus();
+    }
+    if (_step == 2 && _portion.isEmpty) {
       notify(ScaffoldMessenger.of(context), state.t.pickSomething);
       return;
     }
-    if (_step < 2) {
+    if (_step < 3) {
       setState(() => _step++);
     } else {
       _finish(state);
@@ -83,7 +91,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(t.stepOf(i, 2), style: theme.textTheme.bodySmall),
+              Text(t.stepOf(i, 3), style: theme.textTheme.bodySmall),
               const SizedBox(height: Gap.xs),
               Text(title, style: theme.textTheme.headlineMedium),
               const SizedBox(height: Gap.xs),
@@ -109,11 +117,31 @@ class _OnboardingPageState extends State<OnboardingPage> {
 
     final Widget body = switch (_step) {
       1 => Column(
+          key: const ValueKey('name'),
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            backButton(),
+            stepHeader(1, t.nameTitle, t.nameHint),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Gap.page),
+              child: TextField(
+                controller: _name,
+                maxLength: Parcel.nameMax,
+                textInputAction: TextInputAction.done,
+                onSubmitted: (_) => _next(state),
+                onChanged: (_) => setState(() {}),
+                decoration:
+                    InputDecoration(hintText: t.yourName, counterText: ''),
+              ),
+            ),
+          ],
+        ),
+      2 => Column(
           key: const ValueKey(1),
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             backButton(),
-            stepHeader(1, t.whatMemorized, t.whatMemorizedHint),
+            stepHeader(2, t.whatMemorized, t.whatMemorizedHint),
             Expanded(
               child: PortionPicker(
                 initial: _portion,
@@ -127,7 +155,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             backButton(),
-            stepHeader(2, t.goalTitle, t.goalHint),
+            stepHeader(3, t.goalTitle, t.goalHint),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.symmetric(horizontal: Gap.page),
@@ -183,7 +211,8 @@ class _OnboardingPageState extends State<OnboardingPage> {
     };
 
     final label = switch (_step) {
-      1 => _portion.isEmpty
+      1 => _name.text.trim().isEmpty ? t.skipName : t.next,
+      2 => _portion.isEmpty
           ? t.next
           : '${t.next} · ${t.verseCountLabel(_portion.expand().length)}',
       _ => t.startFirst,

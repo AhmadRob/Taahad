@@ -9,7 +9,9 @@ import 'how_it_works_page.dart';
 import '../core/strings.dart';
 import '../core/theme.dart';
 import '../models/question.dart';
+import '../models/parcel.dart';
 import '../services/reminder_service.dart';
+import 'tests_page.dart';
 import '../data/reciters.dart';
 import '../state/app_state.dart';
 import '../widgets/ask.dart';
@@ -224,6 +226,12 @@ class SettingsPage extends StatelessWidget {
         ]),
         const SizedBox(height: Gap.m),
         ListGroup(children: [
+          ListRow(
+            icon: Icons.person_outline_rounded,
+            title: t.yourNameTitle,
+            subtitle: state.userName.isEmpty ? t.yourNameHint : state.userName,
+            onTap: () => askName(context),
+          ),
           ListRow(
             icon: Icons.bookmark_outline_rounded,
             title: t.yourPortion,
@@ -648,7 +656,7 @@ void _pickCity(BuildContext context) {
 Future<void> _sendToTeacher(BuildContext context) async {
   final state = context.read<AppState>();
   final t = state.t;
-  final ctrl = TextEditingController();
+  final ctrl = TextEditingController(text: state.userName);
   final name = await showDialog<String>(
     context: context,
     builder: (ctx) => BrandDialog(
@@ -675,12 +683,27 @@ Future<void> _sendToTeacher(BuildContext context) async {
 
 /// Opens a Taahad file: a backup to restore, or a student's file.
 Future<void> openTaahadFile(BuildContext context) async {
-  final t = context.read<AppState>().t;
-  final messenger = ScaffoldMessenger.of(context);
   final (chosen, f) = await Sharing.pick();
   if (!context.mounted || !chosen) return; // closed without choosing
+  await openTaahadData(context, f);
+}
+
+/// Opens what a Taahad file holds, wherever it came from.
+Future<void> openTaahadData(
+    BuildContext context, Map<String, dynamic>? f) async {
+  final t = context.read<AppState>().t;
+  final messenger = ScaffoldMessenger.of(context);
   if (f == null) {
     notify(messenger, t.notTaahadFile);
+    return;
+  }
+  if (f['kind'] == 'test') {
+    final p = Parcel.fromJson(f);
+    if (p == null) return notify(messenger, t.notTaahadFile);
+    await context.read<AppState>().keepParcel(p);
+    if (!context.mounted) return;
+    Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => ParcelPage(parcel: p)));
     return;
   }
   if (f['kind'] == 'student') {

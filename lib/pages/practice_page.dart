@@ -11,6 +11,7 @@ import 'listening_page.dart';
 import 'new_hifz_page.dart';
 import 'settings_page.dart';
 import 'similar_page.dart';
+import 'tests_page.dart';
 
 /// Optional drills. Today's revision is enough; these are extra.
 class PracticePage extends StatelessWidget {
@@ -27,6 +28,17 @@ class PracticePage extends StatelessWidget {
           Gap.page, 0, Gap.page, Gap.navClearance),
       children: [
         PageHeader(title: t.navPractice, trailing: const SettingsButton()),
+        // With friends first: it is the one thing here done together.
+        SectionLabel(t.groupFriends),
+        ListGroup(children: [
+          ListRow(
+            icon: Icons.volunteer_activism_outlined,
+            title: t.testsTitle,
+            subtitle: t.testsHint,
+            onTap: () => Navigator.of(context)
+                .push(MaterialPageRoute(builder: (_) => const TestsPage())),
+          ),
+        ]),
         // Three groups instead of one long list: hifz, testing, listening.
         SectionLabel(t.groupHifz),
         ListGroup(children: [

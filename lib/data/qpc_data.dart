@@ -9,7 +9,10 @@ import '../models/verse_ref.dart';
 class QpcWord {
   final VerseRef verse;
   final String glyphs;
-  const QpcWord(this.verse, this.glyphs);
+
+  /// The verse-end mark after this word ('' in the middle of a verse).
+  final String mark;
+  const QpcWord(this.verse, this.glyphs, [this.mark = '']);
 }
 
 /// A line of an exact page: header (surah), basmala, or words.
@@ -34,23 +37,46 @@ class QpcData {
         _pages = await compute(_parse, raw);
       }();
 
-  static List<List<QpcLine>> _parse(String raw) {
-    final j = jsonDecode(raw) as Map<String, dynamic>;
-    return [
-      for (final pg in j['pages'] as List)
-        [
-          for (final l in pg as List)
-            switch (l[0]) {
-              'h' => QpcLine(surah: l[1] as int),
-              'b' => const QpcLine(basmala: true),
-              _ => QpcLine(words: [
-                  for (final w in l[1] as List)
-                    QpcWord(VerseRef(w[0] as int, w[1] as int), w[2] as String)
-                ]),
+  static List<List<QpcLine>> _parse(String raw) => parsePages(
+      (jsonDecode(raw) as Map<String, dynamic>)['pages'] as List);
+
+  /// The glyphs already carry the calligrapher's own spacing: set one after
+  /// the other they fill the printed line. So no spaces are kept, and the
+  /// last glyph of each verse is set apart as its end mark.
+  static List<List<QpcLine>> parsePages(List pages) => [
+        for (final pg in pages)
+          () {
+            final all = [
+              for (final l in pg as List)
+                if (l[0] == 't') ...(l[1] as List)
+            ];
+            final last = <Object?>{
+              for (var i = 0; i < all.length; i++)
+                if (i + 1 == all.length ||
+                    all[i + 1][0] != all[i][0] ||
+                    all[i + 1][1] != all[i][1])
+                  all[i]
+            };
+            QpcWord word(List w) {
+              final g = (w[2] as String).replaceAll(' ', '');
+              final v = VerseRef(w[0] as int, w[1] as int);
+              return last.contains(w)
+                  ? QpcWord(v, g.substring(0, g.length - 1),
+                      g.substring(g.length - 1))
+                  : QpcWord(v, g);
             }
-        ]
-    ];
-  }
+
+            return [
+              for (final l in pg)
+                switch (l[0]) {
+                  'h' => QpcLine(surah: l[1] as int),
+                  'b' => const QpcLine(basmala: true),
+                  _ => QpcLine(
+                      words: [for (final w in l[1] as List) word(w as List)]),
+                }
+            ];
+          }()
+      ];
 
   static List<QpcLine> page(int p) => _pages![p - 1];
 

@@ -19,7 +19,17 @@ import '../widgets/aura.dart';
 
 class QuizPage extends StatefulWidget {
   const QuizPage(
-      {super.key, required this.questions, this.demoIndex = 0, this.demoSelected});
+      {super.key,
+      required this.questions,
+      this.onDone,
+      this.record = true,
+      this.demoIndex = 0,
+      this.demoSelected});
+
+  /// A test from a friend: what to show after the last answer.
+  final Widget Function(List<AnswerRecord> answers)? onDone;
+  /// False when a maker tries their own test: nothing is counted.
+  final bool record;
   final List<Question> questions;
 
   /// Demo mode only: start at this question, optionally already answered.
@@ -81,7 +91,10 @@ class _QuizPageState extends State<QuizPage> {
     setState(() => _selected = i);
     _answers.add(AnswerRecord(_q, i));
     final state = context.read<AppState>();
-    state.recordAnswer(_q, correct);
+    if (widget.record &&
+        (widget.onDone == null || state.inPortion(_q.anchor))) {
+      state.recordAnswer(_q, correct);
+    }
     if (state.guideActive && state.guideStep == 1) state.advanceGuide();
   }
 
@@ -91,6 +104,12 @@ class _QuizPageState extends State<QuizPage> {
       final state = context.read<AppState>();
       if (state.guideActive) state.skipGuide(); // the tour ends here
       state.refreshToday();
+      if (widget.onDone != null) {
+        final page = widget.onDone!(_answers);
+        Navigator.of(context)
+            .pushReplacement(MaterialPageRoute(builder: (_) => page));
+        return;
+      }
       Widget next = ResultsPage(
           answers: _answers,
           firstSession: _firstEver,
@@ -206,8 +225,17 @@ class _QuizPageState extends State<QuizPage> {
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(
                         horizontal: Gap.xl, vertical: Gap.xxl),
+                    // Calm, close to the choices in weight: a mist of the
+                    // brand's green, with the verse in its own ink.
                     decoration: BoxDecoration(
-                      color: p.deep,
+                      gradient: LinearGradient(
+                        begin: AlignmentDirectional.topStart,
+                        end: AlignmentDirectional.bottomEnd,
+                        colors: [
+                          Color.lerp(p.surface, p.accentSoft, 0.85)!,
+                          Color.lerp(p.surface, p.accentSoft, 0.45)!,
+                        ],
+                      ),
                       borderRadius: BorderRadius.circular(Gap.radius + 4),
                     ),
                     child: q.page != null
@@ -215,11 +243,9 @@ class _QuizPageState extends State<QuizPage> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(t.pageLabel(q.page!),
-                                  style: theme.textTheme.headlineMedium
-                                      ?.copyWith(color: p.onDeep)),
+                                  style: theme.textTheme.headlineMedium),
                               Text(t.surahName(q.anchor.surah),
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                      color: p.onDeep.withAlpha(200))),
+                                  style: theme.textTheme.bodySmall),
                             ],
                           )
                         : Text(
@@ -227,7 +253,7 @@ class _QuizPageState extends State<QuizPage> {
                             textAlign: TextAlign.start,
                             textDirection: TextDirection.rtl,
                             style: AppTheme.quran(context,
-                                size: 24, scale: scale, color: p.onDeep),
+                                size: 24, scale: scale),
                           ),
                   ),
                   const SizedBox(height: Gap.xl),

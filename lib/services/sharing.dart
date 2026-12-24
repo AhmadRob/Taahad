@@ -10,8 +10,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 class Sharing {
   Sharing._();
 
+  /// Set by the robot test, which can't use the phone's share sheet.
+  static void Function(String name, String text)? intercept;
+
   static Future<void> shareBytes(Uint8List bytes, String name, String mime,
       {String? text}) async {
+    if (intercept != null && mime == 'application/json') {
+      return intercept!(name, utf8.decode(bytes));
+    }
     await Share.shareXFiles([XFile.fromData(bytes, name: name, mimeType: mime)],
         text: text, fileNameOverrides: [name]);
   }

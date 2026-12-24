@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:provider/provider.dart';
 
+import '../services/incoming.dart';
 import '../state/app_state.dart';
 import '../widgets/brand.dart';
 import '../widgets/common.dart';
@@ -9,6 +10,7 @@ import 'home_page.dart';
 import 'map_page.dart';
 import 'mushaf_home_page.dart';
 import 'practice_page.dart';
+import 'settings_page.dart' show openTaahadData;
 import '../widgets/aura.dart';
 import '../widgets/when_seen.dart';
 
@@ -48,6 +50,9 @@ class _ShellPageState extends State<ShellPage> {
     super.initState();
     ShellPage.tab.value = widget.initialIndex;
     ShellPage.tab.addListener(_onTab);
+    WidgetsBinding.instance.addPostFrameCallback((_) => Incoming.listen((f) {
+          if (mounted) openTaahadData(context, f);
+        }));
   }
 
   void _onTab() => setState(() {});
@@ -55,6 +60,7 @@ class _ShellPageState extends State<ShellPage> {
   @override
   void dispose() {
     ShellPage.tab.removeListener(_onTab);
+    Incoming.stop();
     super.dispose();
   }
 

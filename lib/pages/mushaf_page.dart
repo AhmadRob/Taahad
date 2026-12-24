@@ -1,5 +1,6 @@
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
@@ -353,7 +354,7 @@ class _MushafPageState extends State<MushafPage> with WidgetsBindingObserver {
                               child: RepaintBoundary(
                                 child: Padding(
                                   padding:
-                                      const EdgeInsets.fromLTRB(6, 36, 6, 30),
+                                      const EdgeInsets.fromLTRB(12, 36, 12, 30),
                                   child: _ExactPage(
                                       key: ValueKey('next-$n'),
                                       page: n,
@@ -825,7 +826,12 @@ class _MushafPageViewState extends State<MushafPageView> {
         child: Column(
           children: [
             header,
-            Expanded(child: body()),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                child: body(),
+              ),
+            ),
             footer,
           ],
         ),
@@ -912,7 +918,8 @@ class _ExactPageState extends State<_ExactPage> {
         if (_shown < _lines.length) _more();
       });
 
-  static String _joined(QpcLine l) => l.words.map((e) => e.glyphs).join(' ');
+  static String _joined(QpcLine l) =>
+      l.words.map((e) => e.glyphs + e.mark).join();
 
   TextStyle _style(double s) => TextStyle(
       fontFamily: _family,
@@ -931,20 +938,13 @@ class _ExactPageState extends State<_ExactPage> {
       final width = c.maxWidth;
       final lineH = c.maxHeight / 15;
 
-      // Size the font by a typical full line of the page (not the very
-      // widest), so most lines fill the width with ordinary gaps; the few
-      // longer lines shrink a touch to fit, as the printed page does.
-      final widths = <double>[
-        for (final l in lines)
-          if (l.isText && l.words.length > 3)
-            _textWidth(_joined(l), style(100))
-      ]..sort();
-      final widest = widths.isEmpty
-          ? 0.0
-          : widths[((widths.length - 1) * 0.75).round()];
+      // Every full line is set to the page's width, as printed: their own
+      // widths differ by a hair, so each has almost the same size.
       final target = opening ? width * 0.78 : width;
-      // As large as the width allows, so lines fill the phone with normal
-      // gaps between words; only shrink if lines would collide.
+      var widest = 0.0;
+      for (final l in lines) {
+        if (l.isText) widest = math.max(widest, _textWidth(_joined(l), style(100)));
+      }
       var size = widest == 0 ? 20.0 : 100 * target / widest;
       if (size > lineH / 1.12) size = lineH / 1.12;
 
@@ -954,7 +954,13 @@ class _ExactPageState extends State<_ExactPage> {
         return SizedBox(
           height: lineH,
           child: _TextLine(
-            words: [for (final wd in l.words) (wd.verse, wd.glyphs)],
+            words: [
+              for (final wd in l.words) ...[
+                if (wd.glyphs.isNotEmpty) (wd.verse, wd.glyphs, false),
+                if (wd.mark.isNotEmpty) (wd.verse, wd.mark, true),
+              ]
+            ],
+            printed: true,
             width: target,
             fontSize: size,
             style: style,
@@ -1031,7 +1037,7 @@ class _ApproxPage extends StatelessWidget {
                       for (var i = r.from;
                           i <= r.to && i < MushafData.words(r.verse).length;
                           i++)
-                        (r.verse, MushafData.words(r.verse)[i])
+                        (r.verse, MushafData.words(r.verse)[i], false)
                   ],
                   width: opening ? width * 0.8 : width,
                   fontSize: size,
@@ -1191,9 +1197,14 @@ class _TextLine extends StatefulWidget {
     required this.style,
     required this.centered,
     required this.view,
+    this.printed = false,
   });
 
-  final List<(VerseRef, String)> words;
+  /// (verse, text, is it the verse-end mark)
+  final List<(VerseRef, String, bool)> words;
+
+  /// Page-font glyphs: no spaces, the line stretched to the full width.
+  final bool printed;
   final double width;
   final double fontSize;
   final TextStyle Function(double) style;
@@ -1224,7 +1235,7 @@ class _TextLineState extends State<_TextLine> {
           .offset;
       var end = 0;
       for (at = 0; at < words.length - 1; at++) {
-        end += words[at].$2.length + 1;
+        end += words[at].$2.length + (widget.printed ? 0 : 1);
         if (offset < end) break;
       }
     }
@@ -1236,7 +1247,8 @@ class _TextLineState extends State<_TextLine> {
     final w = widget;
     final words = w.words;
     if (words.isEmpty) return const SizedBox();
-    final joined = words.map((e) => e.$2).join(' ');
+    final gap = w.printed ? '' : ' ';
+    final joined = words.map((e) => e.$2).join(gap);
     final style = w.style(w.fontSize);
     final from = (w.fontSize, w.width, style.color!, '${style.fontFamily}$joined');
     final tints = <Color?>[];
@@ -1254,29 +1266,35 @@ class _TextLineState extends State<_TextLine> {
     _tints = tints;
 
     var size = w.fontSize;
-    var natural = _textWidth(joined, style);
-    if (natural > w.width) {
+    var spacing = 0.0;
+    final natural = _textWidth(joined, style);
+    if (w.printed && !w.centered && natural > w.width * 0.88) {
+      size = size * w.width / natural * 0.9985;
+    } else if (natural > w.width) {
       size = size * w.width / natural * 0.995;
-      natural = w.width * 0.995;
+    } else if (!w.printed && !w.centered && words.length > 1) {
+      final extra = (w.width - natural) / (words.length - 1);
+      if (extra <= size * 1.2) spacing = extra;
     }
-    final gaps = words.length - 1;
-    final extra = gaps == 0 ? 0.0 : (w.width - natural) / gaps;
-    final narrow = w.centered || extra > size * 1.2;
-    final spacing = narrow ? 0.0 : extra.clamp(0.0, size * 1.2).toDouble();
 
     // One stretch of text per verse, not one per word.
+    final marks = Palette.of(context).accent;
     final spans = <InlineSpan>[];
     var k = 0;
     while (k < words.length) {
-      final v = words[k].$1;
+      final (v, _, mark) = words[k];
       final run = <String>[];
       final tint = tints[k];
-      while (k < words.length && words[k].$1 == v) {
+      while (k < words.length && words[k].$1 == v && words[k].$3 == mark) {
         run.add(words[k++].$2);
       }
-      if (spans.isNotEmpty) spans.add(const TextSpan(text: ' '));
+      if (spans.isNotEmpty && gap.isNotEmpty) spans.add(TextSpan(text: gap));
       spans.add(TextSpan(
-          text: run.join(' '), style: TextStyle(backgroundColor: tint)));
+          text: run.join(gap),
+          style: TextStyle(
+              backgroundColor: tint,
+              color: mark ? marks : null,
+              shadows: mark ? const [] : null)));
     }
 
     return _line = GestureDetector(
@@ -1289,7 +1307,18 @@ class _TextLineState extends State<_TextLine> {
               children: spans,
               style: w
                   .style(size)
-                  .copyWith(wordSpacing: spacing, height: 1.5)),
+                  .copyWith(
+                      wordSpacing: spacing,
+                      height: 1.5,
+                      // The ink of the print: a hair more weight. Light
+                      // letters on dark look bolder by themselves.
+                      shadows: Theme.of(context).brightness == Brightness.light
+                          ? [
+                              Shadow(
+                                  offset: const Offset(0, 0.32),
+                                  color: style.color!)
+                            ]
+                          : null)),
           maxLines: 1,
           softWrap: false,
           overflow: TextOverflow.visible,

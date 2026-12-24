@@ -28,7 +28,17 @@ SCREENS = [
     ("verse-saadi", "screen=verse&s=2&a=4&book=saadi"),
     ("verse-en", "screen=verse&s=2&a=4&book=enkathir"),
     ("onboarding", "screen=onboarding"),
+    ("name", "screen=name"),
     ("portion", "screen=portion"),
+    ("tests", "screen=tests"),
+    ("prepare", "screen=prepare"),
+    ("prepare-2", "screen=prepare&step=1"),
+    ("prepare-3", "screen=prepare&step=2"),
+    ("parcel", "screen=parcel"),
+    ("parcel-reply", "screen=parcel-reply"),
+    ("parcel-good", "screen=parcel-result&good=1"),
+    ("parcel-more", "screen=parcel-result"),
+    ("quiz", "screen=quiz"),
     ("goal", "screen=goal"),
     ("today-first", "screen=home&first=1&guide=0"),
     ("quiz-guide", "screen=quiz&guide=1"),
@@ -60,7 +70,7 @@ SCREENS = [
 
 # Arabic: every screen in the main style; key screens in the other styles
 # and in dark mode. English: key screens in the main style.
-KEY = {"today", "today-done", "hifz", "mushaf", "mushaf-home", "practice", "quiz-wrong", "settings", "today-part", "milestone", "player"}
+KEY = {"tests", "prepare-2", "parcel-more", "parcel-good", "quiz", "today", "today-done", "hifz", "mushaf", "mushaf-home", "practice", "quiz-wrong", "settings", "today-part", "milestone", "player"}
 RUNS = []
 for name, q in SCREENS:
     RUNS.append(("ar", "teal", "light", name, q))

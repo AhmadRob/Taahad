@@ -5,7 +5,10 @@ import 'package:flutter/material.dart';
 
 import 'core/theme.dart';
 import 'data/quran_source.dart';
+import 'models/parcel.dart';
 import 'models/question.dart';
+import 'pages/tests_page.dart';
+import 'services/parcel_builder.dart';
 import 'models/verse_ref.dart';
 import 'pages/hands_free_page.dart';
 import 'pages/hifz_wall_page.dart';
@@ -79,6 +82,29 @@ class Demo {
         await state.startKhatma(30);
         state.khatmaRead = {for (var i = 1; i <= 170; i++) i};
         return const ShellPage(initialIndex: ShellPage.mushaf);
+      case 'name':
+        return const OnboardingPage(startStep: 1);
+      case 'tests':
+        await state.setUserName('أحمد');
+        await state.keepParcel(_demoParcel(state));
+        return const TestsPage();
+      case 'prepare':
+        await state.setUserName('أحمد');
+        return PreparePage(
+            demoStep: int.tryParse(p['step'] ?? '') ?? 0);
+      case 'parcel':
+        return ParcelPage(parcel: _demoParcel(state));
+      case 'parcel-reply':
+        return ParcelPage(parcel: _demoParcel(state, reply: true));
+      case 'parcel-result':
+        final parcel = _demoParcel(state);
+        final ok = p['good'] == '1';
+        return ParcelResultPage(
+            parcel: parcel,
+            result: ParcelResult(testId: parcel.id, by: 'أحمد', marks: [
+              for (final (i, q) in parcel.questions.indexed)
+                (q.verse, ok ? i != 3 : i.isEven && i != 4)
+            ]));
       case 'opening':
         return const OpeningCover();
       case 'day-complete':
@@ -102,9 +128,9 @@ class Demo {
       case 'onboarding':
         return const OnboardingPage();
       case 'portion':
-        return const OnboardingPage(startStep: 1);
-      case 'goal':
         return const OnboardingPage(startStep: 2);
+      case 'goal':
+        return const OnboardingPage(startStep: 3);
       case 'practice':
         return const ShellPage(initialIndex: ShellPage.practice);
       case 'map':
@@ -184,6 +210,28 @@ class Demo {
         return const ShellPage();
     }
   }
+}
+
+/// A test from a friend, for screenshots.
+Parcel _demoParcel(AppState state, {bool reply = false}) {
+  final t = state.t;
+  final qs = ParcelBuilder(Random(4)).make(
+      [for (var a = 1; a <= 30; a++) VerseRef(67, a), for (var s = 78; s < 90; s++) VerseRef(s, 5)],
+      10, QuestionType.daily.toSet());
+  return Parcel(
+    id: 'demo',
+    from: t.isAr ? 'عمر' : 'Omar',
+    at: DateTime.now(),
+    questions: qs,
+    intro: reply ? t.introBack : t.introDefault,
+    good: t.goodDefault,
+    more: t.moreDefault,
+    reply: !reply
+        ? null
+        : ParcelResult(testId: 'x', by: t.isAr ? 'عمر' : 'Omar', marks: [
+            for (var a = 1; a <= 10; a++) (VerseRef(78, a), a != 4 && a != 9)
+          ]),
+  );
 }
 
 /// The verse panel, opened on the reader.

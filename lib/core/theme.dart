@@ -106,7 +106,7 @@ class Palette extends ThemeExtension<Palette> {
     good: Color(0xFF0F6B5F),
     bad: Color(0xFFB4483C),
     warn: Color(0xFFC08A2A),
-    quran: Color(0xFF0E2420),
+    quran: Color(0xFF080F0D),
   );
 
   static const mushaf = Palette(
@@ -138,7 +138,7 @@ class Palette extends ThemeExtension<Palette> {
     good: Color(0xFF0F6B5F),
     bad: Color(0xFFB4483C),
     warn: Color(0xFFC08A2A),
-    quran: Color(0xFF1F1811),
+    quran: Color(0xFF0F0A05),
   );
 
   static const minimal = Palette(
@@ -170,7 +170,7 @@ class Palette extends ThemeExtension<Palette> {
     good: Color(0xFF237A52),
     bad: Color(0xFFC0392B),
     warn: Color(0xFFC08A2A),
-    quran: Color(0xFF111111),
+    quran: Color(0xFF050505),
   );
 
   static const tealDark = Palette(
