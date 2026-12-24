@@ -105,7 +105,7 @@ class TaahadWidget : SizedWidget() {
             }
             views.setViewVisibility(cellId, View.VISIBLE)
             val color = when (strip[i]) {
-                'm' -> R.color.w_accent
+                'm' -> R.color.w_strong
                 's' -> R.color.w_steady
                 'w' -> R.color.w_weak
                 else -> R.color.w_fresh
@@ -118,6 +118,9 @@ class TaahadWidget : SizedWidget() {
         fun updateAll(context: Context) {
             redraw(context, TaahadWidget::class.java) { TaahadWidget() }
             redraw(context, WeakWidget::class.java) { WeakWidget() }
+            redraw(context, TodayWidget::class.java) { TodayWidget() }
+            redraw(context, ChainWidget::class.java) { ChainWidget() }
+            redraw(context, VerseWidget::class.java) { VerseWidget() }
         }
 
         private fun <T : SizedWidget> redraw(context: Context, cls: Class<T>, make: () -> T) {

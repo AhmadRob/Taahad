@@ -590,7 +590,34 @@ class AppState extends ChangeNotifier {
     }
     final weakList = weakBySurah.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
+    // A verse that is due and short enough to be read whole on a widget.
+    final now = todayNumber();
+    VerseRef? shown = firstDueVerse;
+    for (final v in _portionVerses) {
+      final c = cards[v.key];
+      if (c == null || !Fsrs.isDue(c, now)) continue;
+      if (QuranSource.verse(v.surah, v.ayah).length <= 110) {
+        shown = v;
+        break;
+      }
+    }
     await HomeWidget.update(_prefs, {
+      'widget_day': '$now',
+      'widget_share': todayShare.toStringAsFixed(3),
+      'widget_count': t.widgetOf(versesToday, todayTotal),
+      'widget_count_zero': t.widgetOf(0, dailyTarget),
+      'widget_count_label': t.widgetVersesToday,
+      'widget_days': history.entries
+          .where((e) => e.value.answered > 0 && e.key > now - 14)
+          .map((e) => e.key)
+          .join(','),
+      'widget_chain_title': t.weekChain,
+      'widget_streak': t.daysLinked(streak),
+      'widget_verse': shown == null
+          ? ''
+          : '${QuranSource.verse(shown.surah, shown.ayah)}${QuranSource.verseEndSymbol(shown.ayah)}',
+      'widget_verse_title': t.widgetVerseTitle,
+      'widget_verse_ref': shown == null ? '' : t.verseRef(shown),
       'widget_title': t.todaysRevision,
       'widget_line': !onboarded
           ? t.tagline
@@ -793,6 +820,47 @@ class AppState extends ChangeNotifier {
     return dueCount == 0 || versesToday >= dailyTarget;
   }
 
+  /// How many verses today asks for in all, done ones included.
+  int get todayTotal {
+    if (doneToday) return max(versesToday, 1);
+    final n = versesToday + dueCount + newCount;
+    return max(1, min(n, dailyTarget));
+  }
+
+  /// How far today's two dots have come together, 0 to 1.
+  double get todayShare =>
+      doneToday ? 1 : (versesToday / todayTotal).clamp(0.0, 0.96).toDouble();
+
+  /// The days of this week (Sunday first) with revision in them.
+  Set<int> get weekDone {
+    final now = DateTime.now();
+    final sunday = todayNumber() - now.weekday % 7;
+    return {
+      for (var i = 0; i < 7; i++)
+        if ((history[sunday + i]?.answered ?? 0) > 0) i
+    };
+  }
+
+  /// Juz you know from first verse to last, every page mastered.
+  Set<int> get heldJuz {
+    final byPage = portionByPage;
+    final mine = _portionVerses.toSet();
+    final out = <int>{};
+    for (final j in portionJuz) {
+      final all = <VerseRef>[
+        for (final e in QuranSource.juzRanges(j).entries)
+          for (var a = e.value[0]; a <= e.value[1]; a++) VerseRef(e.key, a)
+      ];
+      if (!all.every(mine.contains)) continue;
+      final pages = {for (final v in all) QuranSource.page(v.surah, v.ayah)};
+      if (pages.every((pg) =>
+          levelOfVerses(byPage[pg]!) == MemoryLevel.mastered)) {
+        out.add(j);
+      }
+    }
+    return out;
+  }
+
   /// Verses due tomorrow (as of now), capped at the daily amount.
   int get tomorrowCount {
     final tomorrow = todayNumber() + 1;
@@ -986,7 +1054,8 @@ class AppState extends ChangeNotifier {
       AppStyle style = AppStyle.teal,
       bool doneToday = false,
       bool firstDay = false,
-      int guide = 3}) async {
+      int guide = 3,
+      int part = 0}) async {
     final rng = Random(42);
     final today = todayNumber();
     onboarded = true;
@@ -1036,6 +1105,24 @@ class AppState extends ChangeNotifier {
           return DayStat(n, (n * (0.7 + rng.nextDouble() * 0.25)).round());
         }()
     };
+    if (part > 0) {
+      history[today] = DayStat(part, part);
+      for (final v in _portionVerses
+          .where((v) => cards[v.key] != null)
+          .take(part)
+          .toList()) {
+        final c = cards[v.key]!;
+        cards[v.key] = CardState(
+          stability: c.stability + 2,
+          difficulty: c.difficulty,
+          dueDay: today + 3,
+          correct: c.correct + 1,
+          wrong: c.wrong,
+          lastDay: today,
+          lastCorrect: true,
+        );
+      }
+    }
     if (doneToday) {
       history[today] = const DayStat(20, 17);
       // The verses of today's revision were all answered today.

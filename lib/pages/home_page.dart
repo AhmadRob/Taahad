@@ -4,12 +4,13 @@ import 'package:provider/provider.dart';
 import '../core/day.dart';
 import '../core/theme.dart';
 import '../data/hadiths.dart';
-import '../data/quran_source.dart';
 import '../models/question.dart';
 import '../models/verse_ref.dart';
 import '../state/app_state.dart';
+import '../widgets/brand.dart';
 import '../widgets/common.dart';
 import '../widgets/mark.dart';
+import '../widgets/week_chain.dart';
 import 'kahf_page.dart';
 import 'quiz_page.dart';
 import 'settings_page.dart';
@@ -41,7 +42,6 @@ class HomePage extends StatelessWidget {
     final t = state.t;
     final theme = Theme.of(context);
     final firstEver = state.history.isEmpty;
-    final streak = state.streak;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(
@@ -55,9 +55,11 @@ class HomePage extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(t.appName, style: theme.textTheme.headlineMedium),
-                    Text(firstEver ? t.firstDay : t.streakDays(streak),
-                        style: theme.textTheme.bodySmall),
+                    Wordmark(width: t.isAr ? 104 : 128, latin: !t.isAr),
+                    const SizedBox(height: 6),
+                    Text(firstEver ? t.firstDay : t.weekdayName(DateTime.now()),
+                        style: theme.textTheme.bodyMedium
+                            ?.copyWith(color: Palette.of(context).muted)),
                   ],
                 ),
               ),
@@ -66,16 +68,8 @@ class HomePage extends StatelessWidget {
           ),
         ),
 
-        // The one thing to do today.
-        if (state.doneToday) const _DoneCard() else const _RevisionCard(),
-        if (ramadanNight() != null) ...[
-          const SizedBox(height: Gap.m),
-          TaraweehCard(night: ramadanNight()!),
-        ],
-        if (state.isFriday) ...[
-          const SizedBox(height: Gap.m),
-          const _FridayCard(),
-        ],
+        // The one thing to do today: bring the two dots together.
+        const _TodayCard(),
 
         if (state.guideActive && state.guideStep == 0) ...[
           const SizedBox(height: Gap.s),
@@ -88,6 +82,17 @@ class HomePage extends StatelessWidget {
               startSession(context);
             },
           ),
+        ],
+
+        const SizedBox(height: Gap.m),
+        const WeekCard(),
+        if (ramadanNight() != null) ...[
+          const SizedBox(height: Gap.m),
+          TaraweehCard(night: ramadanNight()!),
+        ],
+        if (state.isFriday) ...[
+          const SizedBox(height: Gap.m),
+          const _FridayCard(),
         ],
 
         if (state.doneToday) ...[
@@ -114,8 +119,10 @@ class HomePage extends StatelessWidget {
   }
 }
 
-class _RevisionCard extends StatelessWidget {
-  const _RevisionCard();
+/// Today's two dots: apart in the morning, closer with every verse
+/// revised, and joined when today is done.
+class _TodayCard extends StatelessWidget {
+  const _TodayCard();
 
   @override
   Widget build(BuildContext context) {
@@ -123,109 +130,71 @@ class _RevisionCard extends StatelessWidget {
     final t = state.t;
     final p = Palette.of(context);
     final theme = Theme.of(context);
+    final done = state.doneToday;
+    final started = state.versesToday > 0;
+    final total = state.todayTotal;
+    final left = (total - state.versesToday).clamp(1, 200).toInt();
     final size = state.todaySize;
-    final due = state.dueCount;
     final firstEver = state.history.isEmpty;
-    final v = state.firstDueVerse;
+    final muted = theme.textTheme.bodyMedium?.copyWith(color: p.muted);
 
     return Panel(
-      padding: const EdgeInsets.all(Gap.xl),
+      padding: const EdgeInsets.fromLTRB(Gap.xl, Gap.xxl, Gap.xl, Gap.xl),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(firstEver ? t.firstRevision : t.todaysRevision,
-                    style: theme.textTheme.labelMedium),
-              ),
-              // Comes together as today's verses are revised.
-              TaahadMark(
-                closeness: state.versesToday / state.dailyTarget,
-                width: 34,
-              ),
-            ],
+          TaahadMark(
+            closeness: state.todayShare,
+            from: done ? 0 : null,
+            apart: 3.2,
+            width: 250,
+            duration: const Duration(milliseconds: 800),
           ),
-          const SizedBox(height: Gap.xs),
+          const SizedBox(height: Gap.xl),
           Text(
-              firstEver
-                  ? t.firstRevisionTitle(size)
-                  : due > 0
-                      ? t.dueBeforeForget(due.clamp(0, state.settings.sessionLength).toInt())
-                      : t.freshToday(size),
-              style: theme.textTheme.titleLarge),
-          if (v != null) ...[
+              done
+                  ? t.dotsMet
+                  : size == 0
+                      ? t.allCaughtUp
+                  : firstEver
+                      ? t.firstRevisionTitle(size)
+                      : started
+                          ? t.revisedOf(state.versesToday, total)
+                          : t.todayTitle(size),
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleLarge?.copyWith(fontSize: 22)),
+          const SizedBox(height: Gap.xs),
+          if (done || size > 0)
+            Text(
+                done
+                    ? t.dayDoneBody(state.versesToday)
+                    : t.untilMeet((left / 2).ceil()),
+                textAlign: TextAlign.center,
+                style: muted),
+          const SizedBox(height: Gap.xl),
+          if (done) ...[
+            Divider(height: 1, color: p.line),
             const SizedBox(height: Gap.l),
-            SizedBox(
-              width: double.infinity,
-              child: Text(
-                QuranSource.verse(v.surah, v.ayah) +
-                    QuranSource.verseEndSymbol(v.ayah),
-                textDirection: TextDirection.rtl,
-                textAlign: TextAlign.start,
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
-                style: AppTheme.quran(context,
-                    size: 22, scale: state.settings.quranFontScale),
-              ),
-            ),
-            const SizedBox(height: Gap.xs),
-            Text(t.firstVerseNote(t.surahName(v.surah)),
-                style: theme.textTheme.bodySmall),
-          ],
-          const SizedBox(height: Gap.l),
-          FilledButton(
-            onPressed: size == 0 ? null : () => HomePage.startSession(context),
-            child: Row(
+            Row(
               children: [
-                Expanded(child: Text(firstEver ? t.startFirst : t.startToday)),
-                Text(t.aboutMinutes((size / 2).ceil().clamp(1, 60).toInt()),
-                    style: theme.textTheme.bodySmall
-                        ?.copyWith(color: p.onAccent.withAlpha(200))),
+                Expanded(
+                    child: Text(t.tomorrowLabel,
+                        style: theme.textTheme.titleMedium)),
+                Text(t.tomorrowLine(state.tomorrowCount),
+                    style: theme.textTheme.bodySmall),
               ],
             ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _DoneCard extends StatelessWidget {
-  const _DoneCard();
-
-  @override
-  Widget build(BuildContext context) {
-    final state = context.watch<AppState>();
-    final t = state.t;
-    final p = Palette.of(context);
-    final theme = Theme.of(context);
-    final d = state.todayStat;
-    return Panel(
-      padding: const EdgeInsets.all(Gap.xl),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Today's two halves have met: the logo, whole.
-          const TaahadMark(
-              from: 0, width: 72, duration: Duration(milliseconds: 700)),
-          const SizedBox(height: Gap.l),
-          Text(t.doneTodayTitle, style: theme.textTheme.titleLarge),
-          const SizedBox(height: Gap.xs),
-          Text(t.doneTodayBody(d.answered, d.correct),
-              style: theme.textTheme.bodyMedium?.copyWith(color: p.muted)),
-          const SizedBox(height: Gap.l),
-          Divider(height: 1, color: p.line),
-          const SizedBox(height: Gap.l),
-          Row(
-            children: [
-              Expanded(
-                  child: Text(t.tomorrowLabel,
-                      style: theme.textTheme.titleMedium)),
-              Text(t.tomorrowLine(state.tomorrowCount),
-                  style: theme.textTheme.bodySmall),
-            ],
-          ),
+          ] else
+            FilledButton(
+              onPressed: size == 0
+                  ? null
+                  : () => HomePage.startSession(context,
+                      length: started ? left : null),
+              child: Text(firstEver
+                  ? t.startFirst
+                  : started
+                      ? t.continueToday
+                      : t.startToday),
+            ),
         ],
       ),
     );

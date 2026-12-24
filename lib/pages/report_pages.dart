@@ -8,9 +8,13 @@ import '../core/day.dart';
 import '../core/theme.dart';
 import '../services/sharing.dart';
 import '../state/app_state.dart';
-import '../widgets/aura.dart';
+import '../widgets/brand.dart';
+import '../widgets/mark.dart';
 import '../widgets/common.dart';
 import 'map_page.dart';
+
+/// Text on the card's dark green.
+const _onCover = Color(0xFFEAF6F4);
 
 /// Your week as a card you can share (as an image).
 class WeeklyReportPage extends StatefulWidget {
@@ -43,15 +47,12 @@ class _WeeklyReportPageState extends State<WeeklyReportPage> {
   Widget build(BuildContext context) {
     final state = context.watch<AppState>();
     final t = state.t;
-    final p = Palette.of(context);
     final theme = Theme.of(context);
     final today = todayNumber();
     final days = [for (var d = today - 6; d <= today; d++) state.history[d]];
     final answered = days.fold<int>(0, (a, d) => a + (d?.answered ?? 0));
     final correct = days.fold<int>(0, (a, d) => a + (d?.correct ?? 0));
     final active = days.where((d) => (d?.answered ?? 0) > 0).length;
-    final dark = theme.brightness == Brightness.dark;
-    final glow = auraColors(state.settings.style, dark);
 
     return PushedPage(
       title: t.weekReport,
@@ -59,68 +60,56 @@ class _WeeklyReportPageState extends State<WeeklyReportPage> {
       children: [
         RepaintBoundary(
           key: _card,
-          child: Container(
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(28),
+            child: BrandPattern(
+              scale: 0.3,
+              child: Padding(
             padding: const EdgeInsets.all(Gap.xl),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(28),
-              gradient: RadialGradient(
-                center: const Alignment(0.9, -1),
-                radius: 1.5,
-                colors: [
-                  Color.alphaBlend(glow[0].withValues(alpha: 0.8), p.accent),
-                  p.accent,
-                  Color.alphaBlend(Colors.black.withValues(alpha: 0.2), p.accent),
-                ],
-                stops: const [0, 0.5, 1],
-              ),
-            ),
             child: DefaultTextStyle(
-              style: TextStyle(color: p.onAccent, fontFamily: theme.textTheme.bodyMedium?.fontFamily),
+              style: TextStyle(color: _onCover, fontFamily: theme.textTheme.bodyMedium?.fontFamily),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(t.appName,
-                      style: theme.textTheme.titleMedium?.copyWith(color: p.onAccent)),
+                  Wordmark(
+                      width: t.isAr ? 92 : 112,
+                      latin: !t.isAr,
+                      color: Colors.white,
+                      ink: MarkInk.reverse),
+                  const SizedBox(height: Gap.s),
                   Text(t.weekReport,
                       style: theme.textTheme.bodySmall
-                          ?.copyWith(color: p.onAccent.withValues(alpha: 0.8))),
+                          ?.copyWith(color: _onCover.withValues(alpha: 0.8))),
                   const SizedBox(height: Gap.xl),
                   Text(t.number(answered),
                       style: theme.textTheme.displaySmall?.copyWith(
-                          color: p.onAccent, fontWeight: FontWeight.w700)),
+                          color: _onCover, fontWeight: FontWeight.w700)),
                   Text(t.answersThisWeek,
-                      style: theme.textTheme.bodyMedium?.copyWith(color: p.onAccent)),
+                      style: theme.textTheme.bodyMedium?.copyWith(color: _onCover)),
                   const SizedBox(height: Gap.l),
-                  Row(
-                    children: [
-                      for (final d in days)
-                        Expanded(
-                          child: Container(
-                            height: 8,
-                            margin: const EdgeInsets.symmetric(horizontal: 2),
-                            decoration: BoxDecoration(
-                              color: (d?.answered ?? 0) > 0
-                                  ? p.onAccent
-                                  : p.onAccent.withValues(alpha: 0.22),
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                          ),
-                        ),
-                    ],
+                  Chain(
+                    count: 7,
+                    reverse: true,
+                    done: {
+                      for (var i = 0; i < 7; i++)
+                        if ((days[i]?.answered ?? 0) > 0) i
+                    },
                   ),
                   const SizedBox(height: Gap.xs),
                   Text(t.activeDays(active),
                       style: theme.textTheme.bodySmall
-                          ?.copyWith(color: p.onAccent.withValues(alpha: 0.85))),
+                          ?.copyWith(color: _onCover.withValues(alpha: 0.85))),
                   const SizedBox(height: Gap.xl),
                   Row(
                     children: [
-                      _Big(t.percent(answered == 0 ? 0 : correct / answered), t.accuracy, p),
-                      _Big(t.number(state.masteredCount), t.masteredStat, p),
-                      _Big(t.number(state.streak), t.streakStat, p),
+                      _Big(t.percent(answered == 0 ? 0 : correct / answered), t.accuracy),
+                      _Big(t.number(state.masteredCount), t.masteredStat),
+                      _Big(t.number(state.streak), t.streakStat),
                     ],
                   ),
                 ],
+              ),
+            ),
               ),
             ),
           ),
@@ -137,9 +126,8 @@ class _WeeklyReportPageState extends State<WeeklyReportPage> {
 }
 
 class _Big extends StatelessWidget {
-  const _Big(this.value, this.label, this.p);
+  const _Big(this.value, this.label);
   final String value, label;
-  final Palette p;
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -149,10 +137,10 @@ class _Big extends StatelessWidget {
         children: [
           Text(value,
               style: theme.textTheme.titleLarge
-                  ?.copyWith(color: p.onAccent, fontWeight: FontWeight.w700)),
+                  ?.copyWith(color: _onCover, fontWeight: FontWeight.w700)),
           Text(label,
               style: theme.textTheme.bodySmall
-                  ?.copyWith(color: p.onAccent.withValues(alpha: 0.85))),
+                  ?.copyWith(color: _onCover.withValues(alpha: 0.85))),
         ],
       ),
     );
@@ -212,10 +200,7 @@ class StudentReportPage extends StatelessWidget {
                 child: Text(t.number(pg),
                     style: theme.textTheme.labelSmall?.copyWith(
                         fontSize: 9,
-                        color: pages[pg] == MemoryLevel.steady ||
-                                pages[pg] == MemoryLevel.fresh
-                            ? p.ink
-                            : Colors.white)),
+                        color: onStrength(pages[pg]!, p))),
               ),
           ],
         ),

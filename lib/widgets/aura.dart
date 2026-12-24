@@ -82,14 +82,14 @@ class _AuraState extends State<Aura> with SingleTickerProviderStateMixin {
 /// Three hues per theme: the accent and two neighbours.
 List<Color> auraColors(AppStyle style, bool dark) => switch ((style, dark)) {
       (AppStyle.teal, false) => const [
-          Color(0xFF4FB8A6), // teal
-          Color(0xFF7FB9E6), // sky
-          Color(0xFFB9E4CF), // mint
+          Color(0xFF62BBB0), // teal
+          Color(0xFFA6CCE4), // sky
+          Color(0xFFCFE8E4), // mint
         ],
       (AppStyle.teal, true) => const [
-          Color(0xFF14806F),
-          Color(0xFF1F4E86),
-          Color(0xFF0E5F57),
+          Color(0xFF0F6B5F),
+          Color(0xFF0B4A41),
+          Color(0xFF0B4A41),
         ],
       (AppStyle.mushaf, false) => const [
           Color(0xFFE9B85C), // amber

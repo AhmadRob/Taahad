@@ -10,7 +10,9 @@ import '../models/verse_ref.dart';
 import '../services/recitation.dart';
 import '../data/quran_source.dart';
 import '../state/app_state.dart';
+import '../widgets/brand.dart';
 import '../widgets/common.dart';
+import 'moments_page.dart';
 import 'results_page.dart';
 import '../widgets/aura.dart';
 
@@ -47,6 +49,7 @@ class _QuizPageState extends State<QuizPage> {
     };
   }();
   late final bool _doneBefore = context.read<AppState>().doneToday;
+  late final Set<int> _heldBefore = context.read<AppState>().heldJuz;
 
   @override
   void initState() {
@@ -54,6 +57,7 @@ class _QuizPageState extends State<QuizPage> {
     // Read them now, before any answer changes them.
     _levelsBefore;
     _doneBefore;
+    _heldBefore;
   }
 
   Question get _q => widget.questions[_index];
@@ -86,13 +90,21 @@ class _QuizPageState extends State<QuizPage> {
       final state = context.read<AppState>();
       if (state.guideActive) state.skipGuide(); // the tour ends here
       state.refreshToday();
-      Navigator.of(context).pushReplacement(MaterialPageRoute(
-          builder: (_) =>
-              ResultsPage(
-                  answers: _answers,
-                  firstSession: _firstEver,
-                  levelsBefore: _levelsBefore,
-                  doneBefore: _doneBefore)));
+      Widget next = ResultsPage(
+          answers: _answers,
+          firstSession: _firstEver,
+          levelsBefore: _levelsBefore);
+      if (!_doneBefore && state.doneToday) {
+        next = DayCompletePage(
+            mistakes: _answers.where((a) => !a.isCorrect).length,
+            session: next);
+      }
+      final held = state.heldJuz.difference(_heldBefore);
+      if (held.isNotEmpty) {
+        next = MilestonePage(juz: held.first, next: next);
+      }
+      Navigator.of(context)
+          .pushReplacement(MaterialPageRoute(builder: (_) => next));
       return;
     }
     setState(() {
@@ -165,8 +177,18 @@ class _QuizPageState extends State<QuizPage> {
                   ),
                   const SizedBox(width: Gap.s),
                   Expanded(
-                      child: SlimBar(
-                          value: (_index + (_answered ? 1 : 0)) / total)),
+                      child: Chain(
+                    count: total,
+                    maxHeight: 40,
+                    done: {
+                      for (var i = 0; i < _index + (_answered ? 1 : 0); i++) i
+                    },
+                    current: _index,
+                    wrong: {
+                      for (var i = 0; i < _answers.length; i++)
+                        if (!_answers[i].isCorrect) widget.demoIndex + i
+                    },
+                  )),
                   const SizedBox(width: Gap.m),
                   Text('${t.number(_index + 1)} / ${t.number(total)}',
                       style: theme.textTheme.labelMedium),
@@ -187,39 +209,29 @@ class _QuizPageState extends State<QuizPage> {
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(
-                        horizontal: Gap.xl, vertical: Gap.xl),
-                    // Focus: the verse on a clean panel with light behind it.
+                        horizontal: Gap.xl, vertical: Gap.xxl),
                     decoration: BoxDecoration(
-                      color: p.surface.withValues(alpha: 0.9),
+                      color: p.deep,
                       borderRadius: BorderRadius.circular(Gap.radius + 4),
-                      border: Border.all(color: Colors.white.withValues(
-                          alpha: Theme.of(context).brightness == Brightness.dark
-                              ? 0.08
-                              : 0.9)),
-                      boxShadow: [
-                        BoxShadow(
-                          color: p.accent.withValues(alpha: 0.22),
-                          blurRadius: 48,
-                          spreadRadius: -6,
-                          offset: const Offset(0, 18),
-                        ),
-                      ],
                     ),
                     child: q.page != null
                         ? Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(t.pageLabel(q.page!),
-                                  style: theme.textTheme.headlineMedium),
+                                  style: theme.textTheme.headlineMedium
+                                      ?.copyWith(color: p.onDeep)),
                               Text(t.surahName(q.anchor.surah),
-                                  style: theme.textTheme.bodySmall),
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                      color: p.onDeep.withAlpha(200))),
                             ],
                           )
                         : Text(
                             q.prompt,
                             textAlign: TextAlign.start,
                             textDirection: TextDirection.rtl,
-                            style: AppTheme.quran(context, size: 23, scale: scale),
+                            style: AppTheme.quran(context,
+                                size: 24, scale: scale, color: p.onDeep),
                           ),
                   ),
                   const SizedBox(height: Gap.xl),
@@ -315,7 +327,9 @@ class _OptionTile extends StatelessWidget {
         onTap: state == _OptionState.idle ? onTap : null,
         color: tone == null
             ? p.surface
-            : Color.alphaBlend(tone.withAlpha(22), p.surface),
+            : state == _OptionState.correct
+                ? p.accentSoft
+                : Color.alphaBlend(tone.withAlpha(22), p.surface),
         borderColor: tone ?? p.line,
         padding: const EdgeInsets.symmetric(horizontal: Gap.l, vertical: Gap.m),
         child: Row(

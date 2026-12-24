@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/w_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_deep"
+    android:layoutDirection="rtl"
+    android:orientation="vertical"
+    android:gravity="center_vertical"
+    android:padding="14dp">
+    <TextView android:id="@+id/c_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="سلسلة الأسبوع" android:textSize="14sp" android:textColor="@color/w_on_deep" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:textStyle="bold" />
+    <ImageView android:id="@+id/c_chain" android:layout_width="match_parent" android:layout_height="0dp" android:scaleType="fitCenter" android:contentDescription="@null" android:src="@drawable/w_chain_preview" android:layout_weight="1" />
+    <TextView android:id="@+id/c_streak" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="" android:textSize="12sp" android:textColor="@color/w_on_deep_muted" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false"  />
+</LinearLayout>

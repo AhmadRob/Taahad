@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/theme.dart';
 import 'aura.dart';
+import 'brand.dart';
 
 /// Base card: surface, hairline border, no shadow.
 class Panel extends StatelessWidget {
@@ -278,13 +279,12 @@ class SlimBar extends StatelessWidget {
 }
 
 class NavItem {
-  final IconData icon;
-  final IconData activeIcon;
+  final BrandIcon icon;
   final String label;
-  const NavItem(this.icon, this.activeIcon, this.label);
+  const NavItem(this.icon, this.label);
 }
 
-/// Floating pill navigation: icons only, the active tab shows its label.
+/// The bar of the four tabs: icon and name, the open one on mist.
 class FloatingNavBar extends StatelessWidget {
   const FloatingNavBar(
       {super.key, required this.items, required this.index, required this.onTap});
@@ -296,40 +296,40 @@ class FloatingNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = Palette.of(context);
-    final theme = Theme.of(context);
+    final dark = Theme.of(context).brightness == Brightness.dark;
     return SafeArea(
       minimum: const EdgeInsets.only(bottom: Gap.m),
       child: Center(
         heightFactor: 1,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(30),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withAlpha(
-                    theme.brightness == Brightness.dark ? 60 : 16),
-                blurRadius: 30,
-                offset: const Offset(0, 10),
-              ),
-            ],
-          ),
-          child: Glass(
-          radius: BorderRadius.circular(30),
+        child: Container(
+          constraints: const BoxConstraints(maxWidth: 460),
+          margin: const EdgeInsets.symmetric(horizontal: Gap.l),
           padding: const EdgeInsets.all(6),
-          child: SizedBox(
-          height: 48,
+          decoration: BoxDecoration(
+            color: p.surface,
+            borderRadius: BorderRadius.circular(28),
+            border: Border.all(color: dark ? p.line : p.surface),
+            boxShadow: dark
+                ? null
+                : [
+                    BoxShadow(
+                      color: p.headline.withAlpha(28),
+                      blurRadius: 28,
+                      offset: const Offset(0, 10),
+                    ),
+                  ],
+          ),
           child: Row(
-            mainAxisSize: MainAxisSize.min,
             children: [
               for (var i = 0; i < items.length; i++)
-                _NavButton(
-                  item: items[i],
-                  active: i == index,
-                  onTap: () => onTap(i),
+                Expanded(
+                  child: _NavButton(
+                    item: items[i],
+                    active: i == index,
+                    onTap: () => onTap(i),
+                  ),
                 ),
             ],
-          ),
-          ),
           ),
         ),
       ),
@@ -347,41 +347,38 @@ class _NavButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = Palette.of(context);
+    final color = active ? p.headline : p.muted;
     return Semantics(
       button: true,
       selected: active,
       label: item.label,
+      excludeSemantics: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 220),
+          duration: const Duration(milliseconds: 200),
           curve: Curves.easeOutCubic,
-          height: 48,
-          padding: EdgeInsets.symmetric(horizontal: active ? 16 : 14),
+          padding: const EdgeInsets.symmetric(vertical: 8),
           decoration: BoxDecoration(
-            color: active ? p.accentSoft : Colors.transparent,
-            borderRadius: BorderRadius.circular(24),
+            color: active ? p.accentSoft : p.accentSoft.withAlpha(0),
+            borderRadius: BorderRadius.circular(22),
           ),
-          child: Row(
+          child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(active ? item.activeIcon : item.icon,
-                  size: 22, color: active ? p.accent : p.muted),
-              AnimatedSize(
-                duration: const Duration(milliseconds: 220),
-                curve: Curves.easeOutCubic,
-                child: active
-                    ? Padding(
-                        padding: const EdgeInsetsDirectional.only(start: Gap.s),
-                        child: Text(item.label,
-                            style: Theme.of(context)
-                                .textTheme
-                                .labelLarge
-                                ?.copyWith(color: p.accent)),
-                      )
-                    : const SizedBox.shrink(),
-              ),
+              BrandGlyph(item.icon, color: color),
+              const SizedBox(height: 3),
+              Text(item.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textScaler: MediaQuery.textScalerOf(context)
+                      .clamp(maxScaleFactor: 1.15),
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: color,
+                      height: 1.3,
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w500)),
             ],
           ),
         ),

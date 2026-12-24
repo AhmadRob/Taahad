@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../core/theme.dart';
 import '../state/app_state.dart';
+import '../widgets/brand.dart';
 import '../widgets/common.dart';
 import '../widgets/mushaf_marks.dart';
 import 'map_page.dart';
@@ -28,15 +29,7 @@ class HowItWorksPage extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                margin: const EdgeInsets.only(top: 3),
-                width: 14,
-                height: 18,
-                decoration: BoxDecoration(
-                  color: strengthColor(l, p),
-                  borderRadius: BorderRadius.circular(3),
-                ),
-              ),
+              DiamondDot(strengthColor(l, p)),
               const SizedBox(width: Gap.m),
               Expanded(
                 child: Column(
@@ -54,11 +47,7 @@ class HowItWorksPage extends StatelessWidget {
     Widget step(int day, String text, Color c) => Expanded(
           child: Column(
             children: [
-              Container(
-                width: 12,
-                height: 12,
-                decoration: BoxDecoration(color: c, shape: BoxShape.circle),
-              ),
+              DiamondDot(c, size: 18),
               const SizedBox(height: Gap.s),
               Text(t.dayN(day), style: theme.textTheme.labelLarge),
               const SizedBox(height: 2),

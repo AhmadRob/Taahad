@@ -11,6 +11,15 @@ BASE, OUT = sys.argv[1], Path(sys.argv[2])
 OUT.mkdir(parents=True, exist_ok=True)
 
 SCREENS = [
+    ("opening", "screen=opening"),
+    ("day-complete", "screen=day-complete&done=1"),
+    ("milestone", "screen=milestone"),
+    ("milestone-card", "screen=milestone-card"),
+    ("new-hifz", "screen=new-hifz"),
+    ("report", "screen=report"),
+    ("how", "screen=how"),
+    ("wall", "screen=wall"),
+    ("today-part", "screen=home&part=8"),
     ("onboarding", "screen=onboarding"),
     ("portion", "screen=portion"),
     ("goal", "screen=goal"),
@@ -44,7 +53,7 @@ SCREENS = [
 
 # Arabic: every screen in the main style; key screens in the other styles
 # and in dark mode. English: key screens in the main style.
-KEY = {"today", "today-done", "hifz", "mushaf", "mushaf-home", "practice", "quiz-wrong", "settings"}
+KEY = {"today", "today-done", "hifz", "mushaf", "mushaf-home", "practice", "quiz-wrong", "settings", "today-part", "milestone"}
 RUNS = []
 for name, q in SCREENS:
     RUNS.append(("ar", "teal", "light", name, q))
@@ -55,7 +64,7 @@ for style in ("teal", "mushaf", "minimal"):
                 RUNS.append(("ar", style, "light", name, q))
             RUNS.append(("ar", style, "dark", name, q))
 for name, q in SCREENS:
-    if name in KEY | {"onboarding", "goal", "results"}:
+    if name in KEY | {"onboarding", "goal", "results", "day-complete", "milestone-card"}:
         RUNS.append(("en", "teal", "light", name, q))
 
 with sync_playwright() as p:

@@ -9,6 +9,8 @@ import '../data/quran_source.dart';
 import '../models/verse_ref.dart';
 import '../state/app_state.dart';
 import '../widgets/common.dart';
+import '../widgets/mark.dart';
+import 'moments_page.dart';
 import '../widgets/mushaf_marks.dart';
 import 'mushaf_page.dart';
 import 'quran_search_page.dart';
@@ -477,13 +479,20 @@ class _KhatmaCard extends StatelessWidget {
     final ahead = read - target;
     final done = read >= 604;
     return Panel(
-      onTap: () => MushafPage.open(context, state.khatmaNextPage),
+      onTap: () => done
+          ? Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const MilestonePage()))
+          : MushafPage.open(context, state.khatmaNextPage),
       padding: const EdgeInsets.all(Gap.l),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
+              if (done) ...[
+                const TaahadMark(apart: 1, width: 34, ink: MarkInk.gold),
+                const SizedBox(width: Gap.m),
+              ],
               Expanded(
                 child: Text(
                     done ? t.khatmaDone : t.khatmaDayOf(state.khatmaDay, state.khatmaDays),

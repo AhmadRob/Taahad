@@ -429,6 +429,68 @@ class Strings {
   String get stripHintFirst => _p(
       'بعد أول جلسة تتلوّن كل صفحة حسب ثبات حفظك لها.',
       'After your first session, each page takes a colour for how well you know it.');
+  // ---- brand: the two dots and the chain ------------------------------------
+  String todayTitle(int n) => isAr
+      ? 'مراجعة اليوم: ${_verses(n)}'
+      : "Today's revision: ${_verses(n)}";
+  String revisedOf(int done, int total) => isAr
+      ? 'راجعت ${number(done)} من ${_verses(total)}'
+      : 'Revised $done of ${_verses(total)}';
+  String untilMeet(int min) => isAr
+      ? 'نحو ${minutes(min)} لتلتقي النقطتان'
+      : 'About ${minutes(min)} until the two dots meet';
+  String get dotsMet => _p('التقت النقطتان', 'The two dots have met');
+  String dayDoneBody(int n) => isAr
+      ? 'أتممت مراجعة اليوم: ${_verses(n)} من محفوظك.'
+      : "Today's revision is done: ${_verses(n)} from your hifz.";
+  String get continueToday => _p('أكمل المراجعة', 'Continue revising');
+  String get weekChain => _p('سلسلة الأسبوع', "This week's chain");
+  String daysLinked(int n) => isAr
+      ? (n == 0
+          ? 'تبدأ اليوم'
+          : '${_ar(n, 'يوم واحد', 'يومان', 'أيام', 'يومًا')} من المواظبة')
+      : (n == 0 ? 'Starts today' : '${_en(n, 'day', 'days')} in a row');
+  List<String> get weekDays => isAr
+      ? const ['أحد', 'إثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت']
+      : const ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  String weekdayName(DateTime d) => (isAr
+      ? const ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت']
+      : const ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'])[d.weekday % 7];
+  String seeMistakes(int n) => isAr
+      ? 'راجع أخطاءك (${number(n)})'
+      : 'See your mistakes ($n)';
+  String get seeSession => _p('تفاصيل الجلسة', 'Session details');
+  String pagesWeakening(int n) => isAr
+      ? switch (n) {
+          1 => 'صفحة واحدة تحتاج مراجعة',
+          2 => 'صفحتان تحتاجان مراجعة',
+          _ => '${_ar(n, '', '', 'صفحات', 'صفحة')} تحتاج مراجعة',
+        }
+      : (n == 1 ? '1 page needs revision' : '$n pages need revision');
+  String reviseThem(int min) => isAr
+      ? 'راجعها اليوم في نحو ${minutes(min)}.'
+      : 'Revise them today in about ${minutes(min)}.';
+  String get startWithThem => _p('ابدأ بها', 'Start with these');
+  String get gridHint =>
+      _p('كل معيّن صفحة من المصحف', 'Every diamond is a Mushaf page');
+  String juzHeld(int j) =>
+      isAr ? 'ثبت حفظك للجزء ${number(j)}' : 'You hold juz $j';
+  String get juzHeldBody => _p('كل صفحاته متقنة اليوم، ما شاء الله.',
+      'Every page of it is mastered today, ma sha Allah.');
+  String juzCardLine(int j) => isAr
+      ? 'أتممتُ مراجعة الجزء ${number(j)} وثبت حفظه'
+      : 'I revised juz $j until I held all of it';
+  String get khatmaCardLine =>
+      _p('أتممتُ ختمة القرآن الكريم', 'I completed a khatma of the Quran');
+  String get cardTitle => _p('الحمد لله', 'Alhamdulillah');
+  String cardDate(DateTime d) => isAr
+      ? '${number(d.day)} / ${number(d.month)} / ${number(d.year)}'
+      : '${d.day} / ${d.month} / ${d.year}';
+  String widgetOf(int done, int total) =>
+      isAr ? '${number(done)} من ${number(total)}' : '$done of $total';
+  String get widgetVersesToday => _p('آية اليوم', 'verses today');
+  String get widgetVerseTitle =>
+      _p('من آيات مراجعتك', 'From your revision');
   String get startToday => _p('ابدأ مراجعة اليوم', "Start today's revision");
   String aboutMinutes(int n) =>
       isAr ? 'نحو ${minutes(n)}' : 'About ${minutes(n)}';

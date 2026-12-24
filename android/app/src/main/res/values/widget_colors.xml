@@ -1,10 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="w_bg">#FFFFFF</color>
-    <color name="w_ink">#142321</color>
-    <color name="w_muted">#5F6E6C</color>
-    <color name="w_accent">#0F6B5F</color>
-    <color name="w_steady">#8FC3B8</color>
-    <color name="w_weak">#B0443A</color>
-    <color name="w_fresh">#E3E9E7</color>
+    <color name="w_ink">#12302B</color>
+    <color name="w_headline">#004D40</color>
+    <color name="w_muted">#54706A</color>
+    <color name="w_accent">#004D40</color>
+    <color name="w_strong">#1F7D6E</color>
+    <color name="w_steady">#A9DAD2</color>
+    <color name="w_weak">#F0B9B0</color>
+    <color name="w_weak_text">#B4483C</color>
+    <color name="w_fresh">#D5E2DF</color>
+    <color name="w_overlap">#004D40</color>
+    <color name="w_deep">#004D40</color>
+    <color name="w_on_deep">#EAF6F4</color>
+    <color name="w_on_deep_muted">#B9D3CD</color>
 </resources>

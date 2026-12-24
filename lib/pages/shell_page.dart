@@ -3,6 +3,7 @@ import 'package:flutter/rendering.dart';
 import 'package:provider/provider.dart';
 
 import '../state/app_state.dart';
+import '../widgets/brand.dart';
 import '../widgets/common.dart';
 import 'home_page.dart';
 import 'map_page.dart';
@@ -105,12 +106,10 @@ class _ShellPageState extends State<ShellPage> {
           index: _index,
           onTap: _go,
           items: [
-            NavItem(Icons.wb_sunny_outlined, Icons.wb_sunny_rounded, t.navToday),
-            NavItem(Icons.auto_stories_outlined, Icons.auto_stories_rounded,
-                t.navMushaf),
-            NavItem(Icons.track_changes_outlined, Icons.track_changes_rounded,
-                t.navPractice),
-            NavItem(Icons.grid_view_outlined, Icons.grid_view_rounded, t.navHifz),
+            NavItem(BrandIcon.today, t.navToday),
+            NavItem(BrandIcon.mushaf, t.navMushaf),
+            NavItem(BrandIcon.practice, t.navPractice),
+            NavItem(BrandIcon.hifz, t.navHifz),
           ],
         ),
         ),

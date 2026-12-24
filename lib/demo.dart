@@ -7,7 +7,13 @@ import 'core/theme.dart';
 import 'data/quran_source.dart';
 import 'models/question.dart';
 import 'models/verse_ref.dart';
+import 'pages/hifz_wall_page.dart';
+import 'pages/how_it_works_page.dart';
 import 'pages/kahf_page.dart';
+import 'pages/moments_page.dart';
+import 'pages/new_hifz_page.dart';
+import 'pages/opening_page.dart';
+import 'pages/report_pages.dart';
 import 'pages/listening_page.dart';
 import 'data/mushaf_data.dart';
 import 'pages/mushaf_page.dart';
@@ -47,11 +53,32 @@ class Demo {
       doneToday: p['done'] == '1',
       firstDay: p['first'] == '1',
       guide: int.tryParse(p['guide'] ?? '') ?? 3,
+      part: int.tryParse(p['part'] ?? '') ?? 0,
     );
     state.forceFriday = p['friday'] == '1';
 
     final gen = QuestionGenerator(Random(3));
     switch (p['screen']) {
+      case 'opening':
+        return const OpeningCover();
+      case 'day-complete':
+        return const DayCompletePage(session: SizedBox(), mistakes: 3);
+      case 'milestone':
+        return const MilestonePage(juz: 30);
+      case 'milestone-card':
+        return const Scaffold(
+            body: SafeArea(
+                child: Align(
+                    alignment: Alignment.bottomCenter,
+                    child: MilestoneCardSheet(juz: 30))));
+      case 'new-hifz':
+        return const NewHifzPage();
+      case 'report':
+        return const WeeklyReportPage();
+      case 'how':
+        return const HowItWorksPage();
+      case 'wall':
+        return const HifzWallPage();
       case 'onboarding':
         return const OnboardingPage();
       case 'portion':

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 
 import 'core/theme.dart';
 import 'pages/onboarding_page.dart';
+import 'pages/opening_page.dart';
 import 'pages/shell_page.dart';
 import 'state/app_state.dart';
 
@@ -38,7 +40,21 @@ class TaahadApp extends StatelessWidget {
         GlobalCupertinoLocalizations.delegate,
       ],
       home: demoHome ??
-          (state.onboarded ? const ShellPage() : const OnboardingPage()),
+          Opening(
+              child: state.onboarded
+                  ? const ShellPage()
+                  : const OnboardingPage()),
+      // Status-bar icons follow the theme; green covers set their own.
+      builder: (context, child) {
+        final dark = Theme.of(context).brightness == Brightness.dark;
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          value: (dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark)
+              .copyWith(
+                  statusBarColor: Colors.transparent,
+                  systemNavigationBarColor: Palette.of(context).bg),
+          child: child!,
+        );
+      },
     );
   }
 }

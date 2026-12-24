@@ -13,7 +13,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:textSize="26sp"
-        android:textColor="@color/w_weak"
+        android:textColor="@color/w_weak_text"
         android:maxLines="1"
         android:ellipsize="end"
         android:includeFontPadding="false"

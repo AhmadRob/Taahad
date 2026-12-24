@@ -6,6 +6,8 @@ import '../core/theme.dart';
 import '../data/quran_source.dart';
 import '../state/app_state.dart';
 import '../widgets/aura.dart';
+import '../widgets/brand.dart';
+import '../widgets/mark.dart';
 import 'map_page.dart';
 import 'mushaf_page.dart';
 
@@ -169,12 +171,7 @@ class _HifzWallPageState extends State<HifzWallPage> {
                       (MemoryLevel.fresh, t.legendNew),
                     ])
                       Row(mainAxisSize: MainAxisSize.min, children: [
-                        Container(
-                            width: 12,
-                            height: 12,
-                            decoration: BoxDecoration(
-                                color: strengthColor(l, p),
-                                borderRadius: BorderRadius.circular(3))),
+                        DiamondDot(strengthColor(l, p)),
                         const SizedBox(width: 6),
                         Text(label, style: theme.textTheme.bodySmall),
                       ]),
@@ -216,15 +213,15 @@ class _WallPainter extends CustomPainter {
         final pg = rows[r][i];
         final x = (cols - 1 - i) * (cell + gap);
         final y = r * (cell + gap * 3);
-        final rect = RRect.fromRectAndRadius(
-            Rect.fromLTWH(x, y, cell, cell), const Radius.circular(3));
+        final mid = Offset(x + cell / 2, y + cell / 2);
+        final shape = Diamond.reaching(mid, cell / 2 + 1.2);
         paint
           ..color = colorOf(pg)
           ..style = PaintingStyle.fill;
-        canvas.drawRRect(rect, paint);
+        canvas.drawPath(shape, paint);
         if (pg == highlight) {
-          canvas.drawRRect(
-              rect.inflate(1.5),
+          canvas.drawPath(
+              Diamond.reaching(mid, cell / 2 + 3),
               Paint()
                 ..color = outline
                 ..style = PaintingStyle.stroke

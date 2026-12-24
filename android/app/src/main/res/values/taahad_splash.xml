@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="taahad_splash">#FFFFFF</color>
+    <!-- The app opens on the brand's green in light and dark. -->
+    <color name="taahad_splash">#004D40</color>
+    <color name="ic_launcher_background">#FFFFFF</color>
 </resources>

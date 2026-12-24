@@ -5,6 +5,7 @@ import '../core/theme.dart';
 import '../models/portion.dart';
 import '../services/reminder_service.dart';
 import '../state/app_state.dart';
+import '../widgets/brand.dart';
 import '../widgets/common.dart';
 import '../widgets/mark.dart';
 import '../widgets/portion_picker.dart';
@@ -107,7 +108,6 @@ class _OnboardingPageState extends State<OnboardingPage> {
         );
 
     final Widget body = switch (_step) {
-      0 => _Welcome(key: const ValueKey(0), state: state),
       1 => Column(
           key: const ValueKey(1),
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -187,12 +187,31 @@ class _OnboardingPageState extends State<OnboardingPage> {
     };
 
     final label = switch (_step) {
-      0 => t.getStarted,
       1 => _portion.isEmpty
           ? t.next
           : '${t.next} · ${t.verseCountLabel(_portion.expand().length)}',
       _ => t.startFirst,
     };
+
+    if (_step == 0) {
+      return BrandCover(
+        child: Scaffold(
+          backgroundColor: Colors.transparent,
+          body: SafeArea(child: _Welcome(state: state)),
+          bottomNavigationBar: SafeArea(
+            child: Padding(
+              padding:
+                  const EdgeInsets.fromLTRB(Gap.page, Gap.s, Gap.page, Gap.m),
+              child: FilledButton(
+                style: coverButton,
+                onPressed: () => _next(state),
+                child: Text(t.getStarted),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
 
     return Aura(
       strength: 1.0,
@@ -216,69 +235,76 @@ class _OnboardingPageState extends State<OnboardingPage> {
   }
 }
 
+/// Welcome, on the brand's green: the name, what the app is, and the
+/// three things it does.
 class _Welcome extends StatelessWidget {
-  const _Welcome({super.key, required this.state});
+  const _Welcome({required this.state});
   final AppState state;
 
   @override
   Widget build(BuildContext context) {
     final t = state.t;
     final theme = Theme.of(context);
-    final p = Palette.of(context);
     final isAr = state.settings.lang == 'ar';
+    const on = Color(0xFFEAF6F4);
     final steps = [
       (t.step1Title, t.step1Body),
       (t.step2Title, t.step2Body),
       (t.step3Title, t.step3Body),
     ];
     return ListView(
-      padding: const EdgeInsets.fromLTRB(Gap.page, Gap.s, Gap.page, Gap.xxl),
+      padding: const EdgeInsets.fromLTRB(Gap.xxl, Gap.s, Gap.xxl, Gap.xxl),
       children: [
         Align(
           alignment: AlignmentDirectional.centerEnd,
           child: TextButton(
+            style: TextButton.styleFrom(foregroundColor: on),
             onPressed: () => state.updateSettings(
                 state.settings.copyWith(lang: isAr ? 'en' : 'ar')),
             child: Text(isAr ? 'English' : 'العربية'),
           ),
         ),
-        const SizedBox(height: Gap.xxl),
+        const SizedBox(height: Gap.xxl * 1.6),
         Align(
           alignment: AlignmentDirectional.centerStart,
-          child: const TaahadMark(
-              from: 0, width: 104, duration: Duration(milliseconds: 1100)),
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0, end: 1),
+            duration: const Duration(milliseconds: 1100),
+            curve: Curves.easeInOutCubic,
+            builder: (_, v, __) => Wordmark(
+                width: isAr ? 200 : 236,
+                latin: !isAr,
+                color: Colors.white,
+                ink: MarkInk.reverse,
+                closeness: v),
+          ),
         ),
         const SizedBox(height: Gap.xl),
-        Text(t.appName,
-            style: theme.textTheme.headlineMedium?.copyWith(fontSize: 36)),
-        const SizedBox(height: Gap.s),
         Text(t.tagline13,
-            style: theme.textTheme.bodyLarge?.copyWith(color: p.muted)),
-        const SizedBox(height: Gap.xxl * 1.5),
-        for (var i = 0; i < steps.length; i++)
+            style: theme.textTheme.bodyLarge
+                ?.copyWith(color: on, fontSize: 17)),
+        const SizedBox(height: Gap.xxl * 1.6),
+        for (final (title, body) in steps)
           Padding(
             padding: const EdgeInsets.only(bottom: Gap.xl),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  width: 28,
-                  height: 28,
-                  alignment: Alignment.center,
-                  decoration:
-                      BoxDecoration(color: p.accentSoft, shape: BoxShape.circle),
-                  child: Text(t.number(i + 1),
-                      style: theme.textTheme.labelMedium
-                          ?.copyWith(color: p.accent)),
+                const Padding(
+                  padding: EdgeInsets.only(top: 3),
+                  child: DiamondDot(Color(0xFF3C9A8E), size: 18),
                 ),
                 const SizedBox(width: Gap.m),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(steps[i].$1, style: theme.textTheme.titleMedium),
-                      Text(steps[i].$2,
-                          style: theme.textTheme.bodySmall),
+                      Text(title,
+                          style: theme.textTheme.titleMedium
+                              ?.copyWith(color: Colors.white)),
+                      Text(body,
+                          style: theme.textTheme.bodyMedium
+                              ?.copyWith(color: on.withAlpha(205))),
                     ],
                   ),
                 ),

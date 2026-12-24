@@ -384,7 +384,8 @@ class _HeaderTools extends StatelessWidget {
                         closeness: lensOn ? 1 : 0,
                         width: 22,
                         duration: const Duration(milliseconds: 160),
-                        color: lensOn ? p.onAccent : p.accent),
+                        ink: MarkInk.single(
+                            lensOn ? p.onAccent : p.accent)),
                     const SizedBox(width: 6),
                     Text(t.lensName,
                         style: theme.textTheme.labelMedium?.copyWith(
@@ -1107,13 +1108,7 @@ void verseSheet(BuildContext context, VerseRef v) {
               const SizedBox(height: Gap.s),
               Row(
                 children: [
-                  Container(
-                    width: 10,
-                    height: 10,
-                    decoration: BoxDecoration(
-                        color: strengthColor(level, p),
-                        borderRadius: BorderRadius.circular(3)),
-                  ),
+                  DiamondDot(strengthColor(level, p)),
                   const SizedBox(width: Gap.s),
                   Expanded(
                     child: Text('${t.verseRef(v)} · $levelText',

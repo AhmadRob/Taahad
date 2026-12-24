@@ -10,7 +10,7 @@ import '../widgets/mark.dart';
 import 'quiz_page.dart';
 import 'shell_page.dart';
 import '../widgets/aura.dart';
-import '../widgets/mushaf_marks.dart';
+import '../widgets/brand.dart';
 import 'map_page.dart';
 
 class ResultsPage extends StatelessWidget {
@@ -19,12 +19,10 @@ class ResultsPage extends StatelessWidget {
     required this.answers,
     this.firstSession = false,
     this.levelsBefore = const {},
-    this.doneBefore = true,
   });
   final List<AnswerRecord> answers;
   final bool firstSession;
   final Map<int, MemoryLevel> levelsBefore;
-  final bool doneBefore;
 
   @override
   Widget build(BuildContext context) {
@@ -51,8 +49,7 @@ class ResultsPage extends StatelessWidget {
             state.levelOfVerses(byPage[e.key]!) != e.value)
           (e.key, e.value, state.levelOfVerses(byPage[e.key]!))
     ]..sort((a, b) => a.$1 - b.$1);
-    final finishedToday = !doneBefore && state.doneToday;
-    final celebrate = newlyMastered.isNotEmpty || finishedToday;
+    final celebrate = newlyMastered.isNotEmpty;
 
     // When the verses answered right come back.
     final today = todayNumber();
@@ -85,9 +82,7 @@ class ResultsPage extends StatelessWidget {
                           duration: Duration(milliseconds: 900)),
                       const SizedBox(height: Gap.xs),
                       Text(
-                        newlyMastered.isNotEmpty
-                            ? t.pagesMastered(newlyMastered)
-                            : t.doneTodayTitle,
+                        t.pagesMastered(newlyMastered),
                         textAlign: TextAlign.center,
                         style: theme.textTheme.titleMedium
                             ?.copyWith(color: p.accent),
@@ -103,27 +98,15 @@ class ResultsPage extends StatelessWidget {
                 style: theme.textTheme.headlineMedium),
             const SizedBox(height: Gap.l),
             // One mark per question, in order.
-            LayoutBuilder(builder: (context, c) {
-              const gap = 4.0;
-              final w = ((c.maxWidth - gap * (total - 1)) / total)
-                  .clamp(4.0, 28.0)
-                  .toDouble();
-              return Wrap(
-                spacing: gap,
-                runSpacing: gap,
-                children: [
-                  for (final a in answers)
-                    Container(
-                      width: w,
-                      height: 8,
-                      decoration: BoxDecoration(
-                        color: a.isCorrect ? p.accent : p.bad,
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                    ),
-                ],
-              );
-            }),
+            Chain(
+              count: total,
+              done: {for (var i = 0; i < total; i++) i},
+              wrong: {
+                for (var i = 0; i < total; i++)
+                  if (!answers[i].isCorrect) i
+              },
+              maxHeight: 44,
+            ),
             // Pages whose colour changed in this session: each one turns
             // from its old colour to the new one, one after another.
             if (changed.isNotEmpty) ...[
@@ -304,15 +287,17 @@ class _ChangingPageState extends State<_ChangingPage> {
         tween: ColorTween(end: c),
         duration: const Duration(milliseconds: 520),
         curve: Curves.easeOutCubic,
-        builder: (context, color, _) => SizedBox(
-          width: 40,
-          height: 54,
-          child: MiniPage(
-            color: color ?? c,
-            frame: Colors.white.withAlpha(110),
-            child: Text(t.number(widget.page),
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: widget.to == MemoryLevel.fresh ? p.ink : Colors.white)),
+        builder: (context, color, _) => SizedBox.square(
+          dimension: 56,
+          child: CustomPaint(
+            painter: DiamondPainter(color ?? c),
+            child: Center(
+              child: Text(t.number(widget.page),
+                  textScaler: TextScaler.noScaling,
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: onStrength(
+                          _turned ? widget.to : widget.from, p))),
+            ),
           ),
         ),
       ),

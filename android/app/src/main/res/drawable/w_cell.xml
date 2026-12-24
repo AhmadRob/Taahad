@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="#FFFFFFFF" />
-    <corners android:radius="3dp" />
-</shape>
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="12dp" android:height="12dp" android:viewportWidth="440" android:viewportHeight="440">
+    <group android:translateX="220.0" android:translateY="220.0">
+        <group android:rotation="45">
+            <path android:fillColor="#FFFFFFFF" android:pathData="M-127.0,-155.6H127.0A28.6,28.6 0 0 1 155.6,-127.0V127.0A28.6,28.6 0 0 1 127.0,155.6H-127.0A28.6,28.6 0 0 1 -155.6,127.0V-127.0A28.6,28.6 0 0 1 -127.0,-155.6Z" />
+        </group>
+    </group>
+</vector>

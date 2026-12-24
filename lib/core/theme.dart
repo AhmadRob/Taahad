@@ -4,34 +4,70 @@ import 'package:flutter/material.dart';
 enum AppStyle { teal, mushaf, minimal }
 
 /// Every colour the app uses. Screens read colours only from here, so a theme
-/// is one place to change. One accent per theme; colour elsewhere only means
-/// something (right, wrong, fading).
+/// is one place to change. From the brand guide: green for the overlap,
+/// titles and covers, teal for links, two lighter diamonds, mist for quiet
+/// surfaces. Gold is kept for a finished juz or khatma only ([gold]).
 @immutable
 class Palette extends ThemeExtension<Palette> {
   final Color bg; // page background
   final Color surface; // cards
-  final Color sunken; // quiet fills: prompt card, chips, inactive tracks
+  final Color sunken; // quiet fills: chips, inactive tracks
   final Color ink; // main text
+  final Color headline; // titles
   final Color muted; // secondary text
   final Color line; // hairlines and borders
-  final Color accent; // the one brand colour
+  final Color accent; // links, icons, progress
   final Color onAccent; // text on accent
-  final Color accentSoft; // light accent fill (selected states)
+  final Color accentSoft; // mist: selected states
+  final Color action; // the main button
+  final Color onAction; // text on the main button
+  final Color deep; // dark green cards and covers
+  final Color onDeep; // text on them
+  final Color linkA; // first diamond
+  final Color linkB; // second diamond
+  final Color overlap; // where they meet
+  final Color linkOff; // a diamond still to come
+  final Color overlapOff; // where those meet
+  final Color strong; // memory: mastered
+  final Color onStrong;
+  final Color steady; // memory: steady
+  final Color onSteady;
+  final Color weak; // memory: needs revision
+  final Color onWeak;
   final Color good; // right answer
   final Color bad; // wrong answer, destructive
-  final Color warn; // fading memory
+  final Color warn; // a verse just opened
   final Color quran; // verse text
+
+  /// A finished juz or khatma, and nothing else.
+  static const gold = Color(0xFFF2B73F);
 
   const Palette({
     required this.bg,
     required this.surface,
     required this.sunken,
     required this.ink,
+    required this.headline,
     required this.muted,
     required this.line,
     required this.accent,
     required this.onAccent,
     required this.accentSoft,
+    required this.action,
+    required this.onAction,
+    required this.deep,
+    required this.onDeep,
+    required this.linkA,
+    required this.linkB,
+    required this.overlap,
+    required this.linkOff,
+    required this.overlapOff,
+    required this.strong,
+    required this.onStrong,
+    required this.steady,
+    required this.onSteady,
+    required this.weak,
+    required this.onWeak,
     required this.good,
     required this.bad,
     required this.warn,
@@ -41,37 +77,67 @@ class Palette extends ThemeExtension<Palette> {
   static Palette of(BuildContext context) =>
       Theme.of(context).extension<Palette>()!;
 
-  // ---- light palettes ----------------------------------------------------
-
   static const teal = Palette(
-    bg: Color(0xFFF5F7F6),
+    bg: Color(0xFFF4F8F7),
     surface: Color(0xFFFFFFFF),
-    sunken: Color(0xFFEEF2F1),
-    ink: Color(0xFF16211F),
-    muted: Color(0xFF6A7A77),
-    line: Color(0xFFE3E9E7),
+    sunken: Color(0xFFE9F2F0),
+    ink: Color(0xFF12302B),
+    headline: Color(0xFF004D40),
+    muted: Color(0xFF54706A),
+    line: Color(0xFFDAE6E3),
     accent: Color(0xFF0F6B5F),
     onAccent: Color(0xFFFFFFFF),
-    accentSoft: Color(0xFFE2EEEB),
+    accentSoft: Color(0xFFCFE8E4),
+    action: Color(0xFF004D40),
+    onAction: Color(0xFFFFFFFF),
+    deep: Color(0xFF004D40),
+    onDeep: Color(0xFFEAF6F4),
+    linkA: Color(0xFF62BBB0),
+    linkB: Color(0xFF3FA195),
+    overlap: Color(0xFF004D40),
+    linkOff: Color(0xFFD5E2DF),
+    overlapOff: Color(0xFFFFFFFF),
+    strong: Color(0xFF1F7D6E),
+    onStrong: Color(0xFFFFFFFF),
+    steady: Color(0xFFA9DAD2),
+    onSteady: Color(0xFF0B3A32),
+    weak: Color(0xFFF0B9B0),
+    onWeak: Color(0xFF5C1B12),
     good: Color(0xFF0F6B5F),
     bad: Color(0xFFB4483C),
     warn: Color(0xFFC08A2A),
-    quran: Color(0xFF16211F),
+    quran: Color(0xFF0E2420),
   );
 
   static const mushaf = Palette(
-    bg: Color(0xFFF3EBD7),
-    surface: Color(0xFFFAF5E9),
-    sunken: Color(0xFFEDE2C8),
-    ink: Color(0xFF2A2117),
-    muted: Color(0xFF7D6B55),
-    line: Color(0xFFE1D3B5),
-    accent: Color(0xFF7B5B22),
-    onAccent: Color(0xFFFFFBF2),
-    accentSoft: Color(0xFFEBDDBC),
-    good: Color(0xFF5A7640),
-    bad: Color(0xFFA9493A),
-    warn: Color(0xFFB98325),
+    bg: Color(0xFFF3EAD8),
+    surface: Color(0xFFFBF6EA),
+    sunken: Color(0xFFEADFC8),
+    ink: Color(0xFF2A2A1E),
+    headline: Color(0xFF004D40),
+    muted: Color(0xFF6B6650),
+    line: Color(0xFFE0D4B8),
+    accent: Color(0xFF0F6B5F),
+    onAccent: Color(0xFFFFFFFF),
+    accentSoft: Color(0xFFD3E0CC),
+    action: Color(0xFF004D40),
+    onAction: Color(0xFFFFFFFF),
+    deep: Color(0xFF004D40),
+    onDeep: Color(0xFFEAF6F4),
+    linkA: Color(0xFF93B5A2),
+    linkB: Color(0xFF7AA38F),
+    overlap: Color(0xFF004D40),
+    linkOff: Color(0xFFE0D6BF),
+    overlapOff: Color(0xFFFBF6EA),
+    strong: Color(0xFF1F7D6E),
+    onStrong: Color(0xFFFFFFFF),
+    steady: Color(0xFFB9D3C0),
+    onSteady: Color(0xFF0B3A32),
+    weak: Color(0xFFEDB9A8),
+    onWeak: Color(0xFF5C1B12),
+    good: Color(0xFF0F6B5F),
+    bad: Color(0xFFB4483C),
+    warn: Color(0xFFC08A2A),
     quran: Color(0xFF1F1811),
   );
 
@@ -80,52 +146,138 @@ class Palette extends ThemeExtension<Palette> {
     surface: Color(0xFFFFFFFF),
     sunken: Color(0xFFF4F4F4),
     ink: Color(0xFF111111),
-    muted: Color(0xFF6F6F6F),
-    line: Color(0xFFEAEAEA),
+    headline: Color(0xFF111111),
+    muted: Color(0xFF666666),
+    line: Color(0xFFE8E8E8),
     accent: Color(0xFF111111),
     onAccent: Color(0xFFFFFFFF),
-    accentSoft: Color(0xFFF0F0F0),
+    accentSoft: Color(0xFFEEEEEE),
+    action: Color(0xFF111111),
+    onAction: Color(0xFFFFFFFF),
+    deep: Color(0xFF141414),
+    onDeep: Color(0xFFFFFFFF),
+    linkA: Color(0xFFBDBDBD),
+    linkB: Color(0xFFA6A6A6),
+    overlap: Color(0xFF111111),
+    linkOff: Color(0xFFEDEDED),
+    overlapOff: Color(0xFFFFFFFF),
+    strong: Color(0xFF333333),
+    onStrong: Color(0xFFFFFFFF),
+    steady: Color(0xFFC9C9C9),
+    onSteady: Color(0xFF111111),
+    weak: Color(0xFFF0B9B0),
+    onWeak: Color(0xFF5C1B12),
     good: Color(0xFF237A52),
     bad: Color(0xFFC0392B),
-    warn: Color(0xFFB7791F),
+    warn: Color(0xFFC08A2A),
     quran: Color(0xFF111111),
   );
 
-  // ---- dark palettes (one per style, same structure) ----------------------
+  static const tealDark = Palette(
+    bg: Color(0xFF06251F),
+    surface: Color(0xFF0D362F),
+    sunken: Color(0xFF154239),
+    ink: Color(0xFFEAF6F4),
+    headline: Color(0xFFFFFFFF),
+    muted: Color(0xFF9FBFB8),
+    line: Color(0xFF1B4A41),
+    accent: Color(0xFF7CCBC0),
+    onAccent: Color(0xFF06251F),
+    accentSoft: Color(0xFF1C574C),
+    action: Color(0xFFEAF6F4),
+    onAction: Color(0xFF004D40),
+    deep: Color(0xFF0F4A40),
+    onDeep: Color(0xFFEAF6F4),
+    linkA: Color(0xFF3C9A8E),
+    linkB: Color(0xFF2C8A7E),
+    overlap: Color(0xFFEAF6F4),
+    linkOff: Color(0xFF1B4A41),
+    overlapOff: Color(0xFF0B2E28),
+    strong: Color(0xFF5CB8AB),
+    onStrong: Color(0xFF06251F),
+    steady: Color(0xFF22665A),
+    onSteady: Color(0xFFEAF6F4),
+    weak: Color(0xFFD98B7D),
+    onWeak: Color(0xFF34100A),
+    good: Color(0xFF7CCBC0),
+    bad: Color(0xFFEE9A8C),
+    warn: Color(0xFFE0B868),
+    quran: Color(0xFFF2F7F3),
+  );
 
-  static Palette _dark(Color accent, Color onAccent, Color good) => Palette(
-        bg: const Color(0xFF0F1312),
-        surface: const Color(0xFF161B1A),
-        sunken: const Color(0xFF1D2322),
-        ink: const Color(0xFFE7ECEB),
-        muted: const Color(0xFF94A19E),
-        line: const Color(0xFF262D2C),
-        accent: accent,
-        onAccent: onAccent,
-        accentSoft: Color.alphaBlend(accent.withAlpha(38), const Color(0xFF161B1A)),
-        good: good,
-        bad: const Color(0xFFE07B6E),
-        warn: const Color(0xFFD9A84E),
-        quran: const Color(0xFFEDEFEA),
-      );
+  static const mushafDark = Palette(
+    bg: Color(0xFF1A1710),
+    surface: Color(0xFF242017),
+    sunken: Color(0xFF2F2A1F),
+    ink: Color(0xFFF1E8D6),
+    headline: Color(0xFFF8F1E2),
+    muted: Color(0xFFB8AB92),
+    line: Color(0xFF3A3426),
+    accent: Color(0xFF9CC7B4),
+    onAccent: Color(0xFF1A1710),
+    accentSoft: Color(0xFF33433A),
+    action: Color(0xFFF3EAD8),
+    onAction: Color(0xFF004D40),
+    deep: Color(0xFF23382F),
+    onDeep: Color(0xFFF3EAD8),
+    linkA: Color(0xFF6B9C88),
+    linkB: Color(0xFF568875),
+    overlap: Color(0xFFF3EAD8),
+    linkOff: Color(0xFF3A3426),
+    overlapOff: Color(0xFF242017),
+    strong: Color(0xFF7FB39F),
+    onStrong: Color(0xFF1A1710),
+    steady: Color(0xFF3E5B4E),
+    onSteady: Color(0xFFF1E8D6),
+    weak: Color(0xFFD98B7D),
+    onWeak: Color(0xFF34100A),
+    good: Color(0xFF9CC7B4),
+    bad: Color(0xFFEE9A8C),
+    warn: Color(0xFFE0B868),
+    quran: Color(0xFFF6EFDF),
+  );
 
-  static Palette forStyle(AppStyle style, Brightness b) {
-    if (b == Brightness.dark) {
-      return switch (style) {
-        AppStyle.teal => _dark(const Color(0xFF5FB7A7), const Color(0xFF07211D),
-            const Color(0xFF5FB7A7)),
-        AppStyle.mushaf => _dark(const Color(0xFFD4B06A), const Color(0xFF241A09),
-            const Color(0xFF9CBF7A)),
-        AppStyle.minimal => _dark(const Color(0xFFF2F2F2), const Color(0xFF111111),
-            const Color(0xFF6CC79A)),
+  static const minimalDark = Palette(
+    bg: Color(0xFF101010),
+    surface: Color(0xFF1A1A1A),
+    sunken: Color(0xFF242424),
+    ink: Color(0xFFEDEDED),
+    headline: Color(0xFFFFFFFF),
+    muted: Color(0xFFA3A3A3),
+    line: Color(0xFF2C2C2C),
+    accent: Color(0xFFF2F2F2),
+    onAccent: Color(0xFF111111),
+    accentSoft: Color(0xFF303030),
+    action: Color(0xFFF2F2F2),
+    onAction: Color(0xFF111111),
+    deep: Color(0xFF262626),
+    onDeep: Color(0xFFF2F2F2),
+    linkA: Color(0xFF7A7A7A),
+    linkB: Color(0xFF666666),
+    overlap: Color(0xFFF2F2F2),
+    linkOff: Color(0xFF303030),
+    overlapOff: Color(0xFF1A1A1A),
+    strong: Color(0xFFCFCFCF),
+    onStrong: Color(0xFF111111),
+    steady: Color(0xFF555555),
+    onSteady: Color(0xFFF2F2F2),
+    weak: Color(0xFFD98B7D),
+    onWeak: Color(0xFF34100A),
+    good: Color(0xFF6CC79A),
+    bad: Color(0xFFEE9A8C),
+    warn: Color(0xFFE0B868),
+    quran: Color(0xFFF2F2F2),
+  );
+
+  static Palette forStyle(AppStyle style, Brightness b) =>
+      switch ((style, b == Brightness.dark)) {
+        (AppStyle.teal, false) => teal,
+        (AppStyle.teal, true) => tealDark,
+        (AppStyle.mushaf, false) => mushaf,
+        (AppStyle.mushaf, true) => mushafDark,
+        (AppStyle.minimal, false) => minimal,
+        (AppStyle.minimal, true) => minimalDark,
       };
-    }
-    return switch (style) {
-      AppStyle.teal => teal,
-      AppStyle.mushaf => mushaf,
-      AppStyle.minimal => minimal,
-    };
-  }
 
   @override
   Palette copyWith() => this;
@@ -139,11 +291,27 @@ class Palette extends ThemeExtension<Palette> {
       surface: l(surface, other.surface),
       sunken: l(sunken, other.sunken),
       ink: l(ink, other.ink),
+      headline: l(headline, other.headline),
       muted: l(muted, other.muted),
       line: l(line, other.line),
       accent: l(accent, other.accent),
       onAccent: l(onAccent, other.onAccent),
       accentSoft: l(accentSoft, other.accentSoft),
+      action: l(action, other.action),
+      onAction: l(onAction, other.onAction),
+      deep: l(deep, other.deep),
+      onDeep: l(onDeep, other.onDeep),
+      linkA: l(linkA, other.linkA),
+      linkB: l(linkB, other.linkB),
+      overlap: l(overlap, other.overlap),
+      linkOff: l(linkOff, other.linkOff),
+      overlapOff: l(overlapOff, other.overlapOff),
+      strong: l(strong, other.strong),
+      onStrong: l(onStrong, other.onStrong),
+      steady: l(steady, other.steady),
+      onSteady: l(onSteady, other.onSteady),
+      weak: l(weak, other.weak),
+      onWeak: l(onWeak, other.onWeak),
       good: l(good, other.good),
       bad: l(bad, other.bad),
       warn: l(warn, other.warn),
@@ -161,11 +329,12 @@ class Gap {
   static const double page = 20;
 
   /// Space kept free at the bottom for the floating navigation bar.
-  static const double navClearance = 104;
+  static const double navClearance = 116;
 
-  static const double radius = 16; // cards
-  static const double radiusSmall = 12; // tiles, chips, buttons
-  static const double buttonHeight = 52;
+  static const double radius = 24; // cards
+  static const double radiusSmall = 14; // tiles, chips
+  static const double radiusButton = 18;
+  static const double buttonHeight = 54;
 }
 
 class AppTheme {
@@ -201,9 +370,9 @@ class AppTheme {
     // One type scale for the whole app.
     final text = base.textTheme.copyWith(
       headlineMedium: TextStyle(
-          fontSize: 28, height: 1.25, fontWeight: FontWeight.w700, color: p.ink),
+          fontSize: 28, height: 1.25, fontWeight: FontWeight.w600, color: p.headline),
       titleLarge: TextStyle(
-          fontSize: 20, height: 1.3, fontWeight: FontWeight.w700, color: p.ink),
+          fontSize: 20, height: 1.3, fontWeight: FontWeight.w600, color: p.headline),
       titleMedium: TextStyle(
           fontSize: 16, height: 1.4, fontWeight: FontWeight.w600, color: p.ink),
       bodyLarge: TextStyle(fontSize: 15, height: 1.55, color: p.ink),
@@ -219,6 +388,9 @@ class AppTheme {
 
     final shapeSmall =
         RoundedRectangleBorder(borderRadius: BorderRadius.circular(Gap.radiusSmall));
+
+    final shapeButton = RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Gap.radiusButton));
 
     return base.copyWith(
       extensions: [p],
@@ -241,13 +413,13 @@ class AppTheme {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: p.accent,
-          foregroundColor: p.onAccent,
+          backgroundColor: p.action,
+          foregroundColor: p.onAction,
           minimumSize: const Size.fromHeight(Gap.buttonHeight),
-          shape: shapeSmall,
+          shape: shapeButton,
           elevation: 0,
           textStyle: const TextStyle(
-              fontFamily: uiFont, fontSize: 15, fontWeight: FontWeight.w600),
+              fontFamily: uiFont, fontSize: 15.5, fontWeight: FontWeight.w500),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -256,9 +428,9 @@ class AppTheme {
           backgroundColor: p.sunken,
           side: BorderSide.none,
           minimumSize: const Size.fromHeight(Gap.buttonHeight),
-          shape: shapeSmall,
+          shape: shapeButton,
           textStyle: const TextStyle(
-              fontFamily: uiFont, fontSize: 15, fontWeight: FontWeight.w600),
+              fontFamily: uiFont, fontSize: 15.5, fontWeight: FontWeight.w500),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
@@ -323,7 +495,7 @@ class AppTheme {
         surfaceTintColor: Colors.transparent,
         dragHandleColor: p.line,
         shape: const RoundedRectangleBorder(
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,

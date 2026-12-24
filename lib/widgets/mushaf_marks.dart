@@ -80,35 +80,3 @@ class Ornament extends StatelessWidget {
     );
   }
 }
-
-/// A tiny Mushaf page: a thin inner frame, like the printed page border.
-class MiniPage extends StatelessWidget {
-  const MiniPage(
-      {super.key,
-      required this.color,
-      required this.frame,
-      this.child,
-      this.radius = 6});
-  final Color color;
-  final Color frame;
-  final Widget? child;
-  final double radius;
-
-  @override
-  Widget build(BuildContext context) => Container(
-        decoration: BoxDecoration(
-          color: color,
-          borderRadius: BorderRadius.circular(radius),
-        ),
-        padding: const EdgeInsets.all(3),
-        child: Container(
-          decoration: BoxDecoration(
-            border: Border.all(color: frame, width: 0.8),
-            borderRadius: BorderRadius.circular(radius - 2),
-          ),
-          alignment: Alignment.bottomCenter,
-          padding: const EdgeInsets.only(bottom: 3),
-          child: child,
-        ),
-      );
-}

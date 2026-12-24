@@ -10,6 +10,7 @@ import '../models/verse_ref.dart';
 import '../services/reader_player.dart';
 import '../state/app_state.dart';
 import '../widgets/aura.dart';
+import '../widgets/brand.dart';
 import '../widgets/common.dart';
 
 /// New memorization in three steps, a few verses at a time:
@@ -186,18 +187,17 @@ class _NewHifzPageState extends State<NewHifzPage> {
                           padding: const EdgeInsets.symmetric(horizontal: 3),
                           child: Column(
                             children: [
-                              AnimatedContainer(
-                                duration: const Duration(milliseconds: 250),
-                                height: 4,
-                                decoration: BoxDecoration(
-                                  color: i <= _step ? p.accent : p.line,
-                                  borderRadius: BorderRadius.circular(2),
-                                ),
-                              ),
-                              const SizedBox(height: Gap.xs),
+                              DiamondDot(
+                                  i < _step
+                                      ? p.headline
+                                      : i == _step
+                                          ? p.linkA
+                                          : p.linkOff,
+                                  size: 34),
+                              const SizedBox(height: Gap.s),
                               Text(label,
                                   style: theme.textTheme.labelMedium?.copyWith(
-                                      color: i == _step ? p.accent : p.muted)),
+                                      color: i == _step ? p.headline : p.muted)),
                             ],
                           ),
                         ),

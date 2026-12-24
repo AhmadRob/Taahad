@@ -5,8 +5,8 @@ import '../core/theme.dart';
 import '../data/quran_source.dart';
 import '../models/verse_ref.dart';
 import '../state/app_state.dart';
+import '../widgets/brand.dart';
 import '../widgets/common.dart';
-import '../widgets/mushaf_marks.dart';
 import 'how_it_works_page.dart';
 import 'hifz_wall_page.dart';
 import 'home_page.dart';
@@ -18,17 +18,17 @@ import 'settings_page.dart';
 /// Four levels, one hue for good memory and red only when it needs work.
 Color strengthColor(MemoryLevel l, Palette p) => switch (l) {
       MemoryLevel.fresh => p.sunken,
-      MemoryLevel.weak => p.bad,
-      MemoryLevel.steady =>
-        Color.alphaBlend(p.accent.withAlpha(110), p.surface),
-      MemoryLevel.mastered => p.accent,
+      MemoryLevel.weak => p.weak,
+      MemoryLevel.steady => p.steady,
+      MemoryLevel.mastered => p.strong,
     };
 
-Color _onStrength(MemoryLevel l, Palette p) => switch (l) {
+/// Text on [strengthColor].
+Color onStrength(MemoryLevel l, Palette p) => switch (l) {
       MemoryLevel.fresh => p.muted,
-      MemoryLevel.weak => Colors.white,
-      MemoryLevel.steady => p.ink,
-      MemoryLevel.mastered => p.onAccent,
+      MemoryLevel.weak => p.onWeak,
+      MemoryLevel.steady => p.onSteady,
+      MemoryLevel.mastered => p.onStrong,
     };
 
 /// My hifz: what you know, page by page, one juz at a time.
@@ -69,37 +69,15 @@ class _HifzPageState extends State<HifzPage> {
       padding: const EdgeInsets.fromLTRB(
           Gap.page, 0, Gap.page, Gap.navClearance),
       children: [
-        PageHeader(title: t.navHifz, trailing: const SettingsButton()),
+        PageHeader(
+            title: t.navHifz,
+            subtitle: t.gridHint,
+            trailing: const SettingsButton()),
         StatStrip(items: [
           (retention == null ? '—' : t.percent(retention), t.retentionStat),
           (t.number(state.masteredCount), t.masteredStat),
           (t.number(state.streak), t.streakStat),
         ]),
-        const SizedBox(height: Gap.xl),
-        // One quiet line of colours instead of a block of explanations.
-        Wrap(
-          spacing: Gap.l,
-          runSpacing: Gap.s,
-          children: [
-            for (final (lvl, label) in [
-              (MemoryLevel.mastered, t.legendStrong),
-              (MemoryLevel.steady, t.legendSteady),
-              (MemoryLevel.weak, t.legendWeak),
-              (MemoryLevel.fresh, t.legendNew),
-            ])
-              Row(mainAxisSize: MainAxisSize.min, children: [
-                Container(
-                  width: 10,
-                  height: 10,
-                  decoration: BoxDecoration(
-                      color: strengthColor(lvl, p),
-                      borderRadius: BorderRadius.circular(3)),
-                ),
-                const SizedBox(width: 6),
-                Text(label, style: theme.textTheme.bodySmall),
-              ]),
-          ],
-        ),
         const SizedBox(height: Gap.l),
         if (juzList.length > 1)
           SizedBox(
@@ -125,53 +103,58 @@ class _HifzPageState extends State<HifzPage> {
             ),
           ),
         if (juz != null) ...[
-          Padding(
-            padding: const EdgeInsets.only(top: Gap.l, bottom: Gap.s),
-            child: Row(
+          const SizedBox(height: Gap.m),
+          Panel(
+            padding: const EdgeInsets.all(Gap.xl),
+            child: Column(
               children: [
-                Expanded(
-                  child: Text(
-                      '${t.juzName(juz)} · ${t.pagesCount(pages.length)}',
-                      style: theme.textTheme.titleMedium),
+                Row(
+                  children: [
+                    Expanded(
+                        child: Text(t.juzName(juz),
+                            style: theme.textTheme.titleLarge)),
+                    Text(t.pagesCount(pages.length),
+                        style: theme.textTheme.bodySmall),
+                  ],
                 ),
-                TextButton.icon(
+                const SizedBox(height: Gap.xl),
+                _PageGrid(pages: pages, byPage: byPage),
+                const SizedBox(height: Gap.xl),
+        Wrap(
+          spacing: Gap.l,
+          runSpacing: Gap.s,
+          alignment: WrapAlignment.center,
+          children: [
+            for (final (lvl, label) in [
+              (MemoryLevel.mastered, t.legendStrong),
+              (MemoryLevel.steady, t.legendSteady),
+              (MemoryLevel.weak, t.legendWeak),
+              (MemoryLevel.fresh, t.legendNew),
+            ])
+              Row(mainAxisSize: MainAxisSize.min, children: [
+                DiamondDot(strengthColor(lvl, p)),
+                const SizedBox(width: 6),
+                Text(label, style: theme.textTheme.bodySmall),
+              ]),
+          ],
+        ),
+                const SizedBox(height: Gap.s),
+                TextButton(
                   onPressed: () => HomePage.startSession(context,
                       only: [for (final pg in pages) ...byPage[pg]!]),
-                  icon: const Icon(Icons.play_arrow_rounded, size: 20),
-                  label: Text(t.reviseJuz),
-                  style: TextButton.styleFrom(foregroundColor: p.accent),
+                  child: Text(t.reviseJuz),
                 ),
               ],
             ),
           ),
-          LayoutBuilder(builder: (context, c) {
-            const cols = 7, gap = Gap.s;
-            final w = (c.maxWidth - gap * (cols - 1)) / cols;
-            return Wrap(
-              spacing: gap,
-              runSpacing: gap,
-              children: [
-                for (final page in pages)
-                  _PageTile(page: page, verses: byPage[page]!, width: w),
-              ],
-            );
-          }),
-          SectionLabel(t.pagesToRevise),
-          if (weakPages.isEmpty)
-            Text(t.noWeakPages, style: theme.textTheme.bodySmall)
-          else
-            ListGroup(children: [
-              for (final pg in weakPages.take(5))
-                ListRow(
-                  title: t.pageAndSurah(pg,
-                      byPage[pg]!.map((v) => v.surah).toSet().map(t.surahName).join(' · ')),
-                  subtitle:
-                      '${t.retentionShort} ${t.percent(state.retentionOf(byPage[pg]!) ?? 0)}',
-                  trailing: Text(t.reviseIt,
-                      style: theme.textTheme.labelLarge?.copyWith(color: p.accent)),
-                  onTap: () => HomePage.startSession(context, only: byPage[pg]!),
-                ),
+          if (weakPages.isNotEmpty) ...[
+            const SizedBox(height: Gap.m),
+            _WeakCard(pages: weakPages.length, verses: [
+              for (final pg in weakPages)
+                for (final v in byPage[pg]!)
+                  if (state.levelOf(v) == MemoryLevel.weak) v
             ]),
+          ],
         ],
         SectionLabel(t.readingTitle,
             trailing: Text(t.readingToday(state.readingToday.pages.length),
@@ -263,39 +246,117 @@ void _pickMemorizing(BuildContext context) {
   );
 }
 
-class _PageTile extends StatelessWidget {
-  const _PageTile(
-      {required this.page, required this.verses, required this.width});
-  final int page;
-  final List<VerseRef> verses;
-  final double width;
+/// The pages of a juz as diamonds, five and four to a row, so each row
+/// settles into the one above.
+class _PageGrid extends StatelessWidget {
+  const _PageGrid({required this.pages, required this.byPage});
+  final List<int> pages;
+  final Map<int, List<VerseRef>> byPage;
 
   @override
   Widget build(BuildContext context) {
     final state = context.watch<AppState>();
     final p = Palette.of(context);
-    final r = state.levelOfVerses(verses);
-    final on = _onStrength(r, p);
-    // A tiny printed page: framed, with its number at the foot.
-    return InkWell(
-      borderRadius: BorderRadius.circular(6),
-      onTap: () => Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => MushafPage(startPage: page))),
-      child: SizedBox(
-        width: width,
-        height: width * 1.35,
-        child: MiniPage(
-          color: strengthColor(r, p),
-          frame: on.withAlpha(70),
-          child: Text(state.t.number(page),
-              style: Theme.of(context)
-                  .textTheme
-                  .labelSmall
-                  ?.copyWith(color: on)),
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    return LayoutBuilder(builder: (context, c) {
+      final width = c.maxWidth.clamp(0.0, 440.0).toDouble();
+      final pitch = width / 5;
+      final d = pitch * 0.88, rowH = pitch * 0.56;
+      // Where each page goes: rows of 5, 4, 5, 4…
+      final spots = <Offset>[];
+      var row = 0, col = 0;
+      for (var i = 0; i < pages.length; i++) {
+        final short = row.isOdd;
+        final x = pitch * (col + (short ? 1.0 : 0.5));
+        spots.add(Offset(rtl ? width - x : x, d / 2 + row * rowH));
+        if (++col == (short ? 4 : 5)) {
+          col = 0;
+          row++;
+        }
+      }
+      final rows = col == 0 ? row : row + 1;
+      return Center(
+        child: SizedBox(
+          width: width,
+          height: d + (rows - 1) * rowH,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              for (var i = 0; i < pages.length; i++)
+                Positioned(
+                  left: spots[i].dx - d / 2,
+                  top: spots[i].dy - d / 2,
+                  width: d,
+                  height: d,
+                  child: _tile(context, state, p, pages[i], d),
+                ),
+            ],
+          ),
+        ),
+      );
+    });
+  }
+
+  Widget _tile(
+      BuildContext context, AppState state, Palette p, int page, double d) {
+    final level = state.levelOfVerses(byPage[page]!);
+    return Semantics(
+      button: true,
+      label: state.t.pageLabel(page),
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: () => Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => MushafPage(startPage: page))),
+        child: CustomPaint(
+          painter: DiamondPainter(strengthColor(level, p), extent: d),
+          child: IgnorePointer(
+            child: Center(
+              child: Text(state.t.number(page),
+                  textScaler: TextScaler.noScaling,
+                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                      fontWeight: FontWeight.w500,
+                      color: onStrength(level, p))),
+            ),
+          ),
         ),
       ),
     );
   }
 }
 
+/// Pages that need work, and one button to start with them.
+class _WeakCard extends StatelessWidget {
+  const _WeakCard({required this.pages, required this.verses});
+  final int pages;
+  final List<VerseRef> verses;
 
+  @override
+  Widget build(BuildContext context) {
+    final t = context.watch<AppState>().t;
+    final p = Palette.of(context);
+    final theme = Theme.of(context);
+    final n = verses.length.clamp(1, 30).toInt();
+    return Panel(
+      color: p.deep,
+      borderColor: p.deep,
+      padding: const EdgeInsets.all(Gap.xl),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(t.pagesWeakening(pages),
+              style: theme.textTheme.titleLarge?.copyWith(color: p.onDeep)),
+          const SizedBox(height: Gap.xs),
+          Text(t.reviseThem((n / 2).ceil()),
+              style: theme.textTheme.bodyMedium
+                  ?.copyWith(color: p.onDeep.withAlpha(205))),
+          const SizedBox(height: Gap.l),
+          FilledButton(
+            style: coverButton,
+            onPressed: () => HomePage.startSession(context, only: verses),
+            child: Text(t.startWithThem),
+          ),
+        ],
+      ),
+    );
+  }
+}
