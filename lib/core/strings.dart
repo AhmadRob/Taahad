@@ -879,6 +879,9 @@ class Strings {
   String get widgetRetention => _p('ثبات الحفظ', 'Hifz holding');
   String get widgetWeakTitle => _p('سور تحتاج مراجعة', 'Surahs to revise');
   String get widgetWeakEmpty => _p('حفظك ثابت، ما شاء الله', 'Your hifz is holding');
+  String get groupHifz => _p('الحفظ', 'Hifz');
+  String get groupTest => _p('اختبر نفسك', 'Test yourself');
+  String get groupListen => _p('الاستماع', 'Listening');
   String get goToTitle => _p('انتقل إلى', 'Go to');
   String get searchVerses => _p('ابحث في الآيات', 'Search verses');
   String versesOf(int s) => isAr ? 'آيات ${surahName(s)}' : 'Verses of ${surahName(s)}';

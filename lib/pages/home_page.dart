@@ -308,9 +308,10 @@ class _HifzStrip extends StatelessWidget {
               ],
             );
           }),
-          const SizedBox(height: Gap.m),
-          Text(firstEver ? t.stripHintFirst : t.stripHint,
-              style: theme.textTheme.bodySmall),
+          if (firstEver) ...[
+            const SizedBox(height: Gap.m),
+            Text(t.stripHintFirst, style: theme.textTheme.bodySmall),
+          ],
         ],
       ),
     );

@@ -27,72 +27,79 @@ class PracticePage extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(
           Gap.page, 0, Gap.page, Gap.navClearance),
       children: [
-        PageHeader(
-            title: t.navPractice,
-            subtitle: t.practiceHint,
-            trailing: const SettingsButton()),
-        _Drill(
-          icon: Icons.add_circle_outline_rounded,
-          title: t.newHifz,
-          subtitle: t.newHifzHint,
-          onTap: () => Navigator.of(context)
-              .push(MaterialPageRoute(builder: (_) => const NewHifzPage())),
-        ),
-        _Drill(
-          icon: Icons.refresh_rounded,
-          title: t.myMistakes,
-          subtitle: t.recentMistakes(weak.length),
-          onTap: weak.isEmpty
-              ? null
-              : () => HomePage.startSession(context, only: weak),
-        ),
-        _Drill(
-          icon: Icons.schedule_rounded,
-          title: t.beforePrayer,
-          subtitle: t.beforePrayerHint,
-          onTap: () => HomePage.startSession(context, length: 3),
-        ),
-        _Drill(
-          icon: Icons.compare_arrows_rounded,
-          title: t.similarVerses,
-          subtitle: t.similarHome,
-          onTap: () => Navigator.of(context)
-              .push(MaterialPageRoute(builder: (_) => const SimilarPage())),
-        ),
-        _Drill(
-          icon: Icons.headphones_rounded,
-          title: t.listening,
-          subtitle: t.listeningHint,
-          onTap: () => Navigator.of(context)
-              .push(MaterialPageRoute(builder: (_) => const ListeningPage())),
-        ),
-        _Drill(
-          icon: Icons.auto_stories_outlined,
-          title: t.pageToStart,
-          subtitle: t.pageToStartHint,
-          onTap: () => HomePage.startSession(context,
-              length: 10, types: {QuestionType.pageStart}),
-        ),
-        _Drill(
-          icon: Icons.directions_walk_rounded,
-          title: t.handsFree,
-          subtitle: t.handsFreeHint,
-          onTap: () => Navigator.of(context)
-              .push(MaterialPageRoute(builder: (_) => const HandsFreePage())),
-        ),
-        _Drill(
-          icon: Icons.nights_stay_outlined,
-          title: t.taraweeh,
-          subtitle: t.taraweehHint,
-          onTap: () => Navigator.of(context)
-              .push(MaterialPageRoute(builder: (_) => const TaraweehPage())),
-        ),
-        _Drill(
-          icon: Icons.assignment_outlined,
-          title: t.juzTest,
-          subtitle: t.juzTestHint,
-          onTap: () => _juzTest(context),
-        ),
+        PageHeader(title: t.navPractice, trailing: const SettingsButton()),
+        // Three groups instead of one long list: hifz, testing, listening.
+        SectionLabel(t.groupHifz),
+        ListGroup(children: [
+          ListRow(
+            icon: Icons.add_circle_outline_rounded,
+            title: t.newHifz,
+            subtitle: t.newHifzHint,
+            onTap: () => Navigator.of(context)
+                .push(MaterialPageRoute(builder: (_) => const NewHifzPage())),
+          ),
+          ListRow(
+            icon: Icons.refresh_rounded,
+            title: t.myMistakes,
+            subtitle: t.recentMistakes(weak.length),
+            onTap: weak.isEmpty
+                ? null
+                : () => HomePage.startSession(context, only: weak),
+          ),
+          ListRow(
+            icon: Icons.schedule_rounded,
+            title: t.beforePrayer,
+            subtitle: t.beforePrayerHint,
+            onTap: () => HomePage.startSession(context, length: 3),
+          ),
+        ]),
+        SectionLabel(t.groupTest),
+        ListGroup(children: [
+          ListRow(
+            icon: Icons.compare_arrows_rounded,
+            title: t.similarVerses,
+            subtitle: t.similarHome,
+            onTap: () => Navigator.of(context)
+                .push(MaterialPageRoute(builder: (_) => const SimilarPage())),
+          ),
+          ListRow(
+            icon: Icons.auto_stories_outlined,
+            title: t.pageToStart,
+            subtitle: t.pageToStartHint,
+            onTap: () => HomePage.startSession(context,
+                length: 10, types: {QuestionType.pageStart}),
+          ),
+          ListRow(
+            icon: Icons.assignment_outlined,
+            title: t.juzTest,
+            subtitle: t.juzTestHint,
+            onTap: () => _juzTest(context),
+          ),
+        ]),
+        SectionLabel(t.groupListen),
+        ListGroup(children: [
+          ListRow(
+            icon: Icons.headphones_rounded,
+            title: t.listening,
+            subtitle: t.listeningHint,
+            onTap: () => Navigator.of(context)
+                .push(MaterialPageRoute(builder: (_) => const ListeningPage())),
+          ),
+          ListRow(
+            icon: Icons.directions_walk_rounded,
+            title: t.handsFree,
+            subtitle: t.handsFreeHint,
+            onTap: () => Navigator.of(context)
+                .push(MaterialPageRoute(builder: (_) => const HandsFreePage())),
+          ),
+          ListRow(
+            icon: Icons.nights_stay_outlined,
+            title: t.taraweeh,
+            subtitle: t.taraweehHint,
+            onTap: () => Navigator.of(context)
+                .push(MaterialPageRoute(builder: (_) => const TaraweehPage())),
+          ),
+        ]),
       ],
     );
   }

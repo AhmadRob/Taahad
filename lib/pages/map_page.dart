@@ -74,21 +74,28 @@ class _HifzPageState extends State<HifzPage> {
           (t.number(state.streak), t.streakStat),
         ]),
         const SizedBox(height: Gap.xl),
-        Text(t.scaleIntro,
-            style: theme.textTheme.bodyMedium?.copyWith(color: p.muted)),
-        const SizedBox(height: Gap.m),
-        GridView.count(
-          crossAxisCount: 2,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          childAspectRatio: 2.8,
-          mainAxisSpacing: Gap.s,
-          crossAxisSpacing: Gap.m,
+        // One quiet line of colours instead of a block of explanations.
+        Wrap(
+          spacing: Gap.l,
+          runSpacing: Gap.s,
           children: [
-            _Legend(color: strengthColor(MemoryLevel.mastered, p), label: t.legendStrong, hint: t.legendStrongHint),
-            _Legend(color: strengthColor(MemoryLevel.steady, p), label: t.legendSteady, hint: t.legendSteadyHint),
-            _Legend(color: strengthColor(MemoryLevel.weak, p), label: t.legendWeak, hint: t.legendWeakHint),
-            _Legend(color: strengthColor(MemoryLevel.fresh, p), label: t.legendNew, hint: t.legendNewHint),
+            for (final (lvl, label) in [
+              (MemoryLevel.mastered, t.legendStrong),
+              (MemoryLevel.steady, t.legendSteady),
+              (MemoryLevel.weak, t.legendWeak),
+              (MemoryLevel.fresh, t.legendNew),
+            ])
+              Row(mainAxisSize: MainAxisSize.min, children: [
+                Container(
+                  width: 10,
+                  height: 10,
+                  decoration: BoxDecoration(
+                      color: strengthColor(lvl, p),
+                      borderRadius: BorderRadius.circular(3)),
+                ),
+                const SizedBox(width: 6),
+                Text(label, style: theme.textTheme.bodySmall),
+              ]),
           ],
         ),
         const SizedBox(height: Gap.l),
@@ -275,43 +282,4 @@ class _PageTile extends StatelessWidget {
   }
 }
 
-class _Legend extends StatelessWidget {
-  const _Legend({required this.color, required this.label, required this.hint});
-  final Color color;
-  final String label;
-  final String hint;
 
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(top: 4),
-          child: Container(
-            width: 12,
-            height: 12,
-            decoration:
-                BoxDecoration(color: color, borderRadius: BorderRadius.circular(3)),
-          ),
-        ),
-        const SizedBox(width: Gap.s),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(label,
-                  style: theme.textTheme.labelLarge,
-                  maxLines: 1),
-              Text(hint,
-                  style: theme.textTheme.bodySmall,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}

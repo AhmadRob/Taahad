@@ -459,7 +459,7 @@ class _KhatmaCard extends StatelessWidget {
     if (!state.khatmaActive) {
       return Panel(
         onTap: () => _start(context),
-        padding: const EdgeInsets.all(Gap.l),
+        padding: const EdgeInsets.symmetric(horizontal: Gap.l, vertical: Gap.m),
         child: Row(
           children: [
             Icon(Icons.flag_outlined, color: p.accent),
@@ -469,7 +469,6 @@ class _KhatmaCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(t.khatmaStart, style: theme.textTheme.titleMedium),
-                  Text(t.khatmaHint, style: theme.textTheme.bodySmall),
                 ],
               ),
             ),

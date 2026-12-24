@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../core/theme.dart';
 import 'aura.dart';
-import 'aura.dart';
 
 /// Base card: surface, hairline border, no shadow.
 class Panel extends StatelessWidget {
