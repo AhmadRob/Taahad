@@ -471,8 +471,8 @@ class Strings {
       ? _p('أتمّ صديقك اختبارك', 'Your friend finished your test')
       : isAr ? 'أتمّ $n اختبارك' : '$n finished your test';
   String get prepareStep1 => _p('ممَّ تختبره؟', 'What should it cover?');
-  String get prepareStep1Hint => _p('اختر من محفوظه هو، لا من محفوظك.',
-      'Choose from what they have memorized, not only what you have.');
+  String get prepareStep1Hint => _p('اختر مما يحفظه هو.',
+      'Choose from what they have memorized.');
   String get prepareStep2 => _p('أسئلتك', 'Your questions');
   String get prepareStep2Hint => _p('بدّل أي سؤال أو احذفه، أو أضف آية بعينها.',
       'Swap or remove any question, or add a verse of your own.');

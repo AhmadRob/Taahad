@@ -58,7 +58,7 @@ Future<String?> _nameToSend(BuildContext context) async {
   return name.isEmpty ? askName(context) : name;
 }
 
-/// ﴿وفي ذلك فليتنافس المتنافسون﴾: the spirit of the whole thing, always read
+/// «وفي ذلك فليتنافس المتنافسون»: the spirit of the whole thing, always read
 /// from the app's own Mushaf text.
 class CompeteVerse extends StatelessWidget {
   const CompeteVerse({super.key, required this.color, this.size = 22});
@@ -71,7 +71,9 @@ class CompeteVerse extends StatelessWidget {
     final words = QuranSource.verse(83, 26).split(' ');
     return Column(
       children: [
-        Text('﴿${words.sublist(words.length - 4).join(' ')}﴾',
+        // No brackets: phones and browsers draw this font's pair in opposite
+        // directions, and the surah's name below already says what it is.
+        Text(words.sublist(words.length - 4).join(' '),
             textAlign: TextAlign.center,
             textDirection: TextDirection.rtl,
             style: AppTheme.quran(context, size: size, color: color)),
@@ -196,9 +198,7 @@ class PreparePage extends StatefulWidget {
 class _PreparePageState extends State<PreparePage> {
   final _builder = ParcelBuilder();
   var _step = 0;
-  late var _scope = context.read<AppState>().portion.isEmpty
-      ? _Scope.choose
-      : _Scope.own;
+  var _scope = _Scope.choose;
   var _portion = const Portion();
   final _from = TextEditingController(), _to = TextEditingController();
   var _count = 10;
@@ -222,6 +222,7 @@ class _PreparePageState extends State<PreparePage> {
   void initState() {
     super.initState();
     if (widget.demoStep > 0) {
+      _scope = _Scope.own;
       _questions = _builder.make(_verses()!, _count, _types);
       _step = widget.demoStep;
     }
@@ -377,8 +378,11 @@ class _PreparePageState extends State<PreparePage> {
                     Row(children: [
                       const PageBack(),
                       const Spacer(),
-                      Text(_t.stepOf(_step + 1, 3),
-                          style: theme.textTheme.bodySmall),
+                      Padding(
+                        padding: const EdgeInsets.only(top: Gap.s),
+                        child: Text(_t.stepOf(_step + 1, 3),
+                            style: theme.textTheme.bodySmall),
+                      ),
                     ]),
                     const SizedBox(height: Gap.xs),
                     Text(title, style: theme.textTheme.headlineMedium),
@@ -443,9 +447,9 @@ class _PreparePageState extends State<PreparePage> {
     final theme = Theme.of(context);
     final p = Palette.of(context);
     final scopes = [
-      if (!state.portion.isEmpty) _Scope.own,
       _Scope.choose,
       _Scope.pages,
+      if (!state.portion.isEmpty) _Scope.own,
     ];
     Widget field(TextEditingController c, String label) => Expanded(
           child: Column(
@@ -975,8 +979,10 @@ class ResultCard extends StatelessWidget {
     final missed = [
       for (final (v, ok) in result.marks)
         if (!ok) v
-    ];
+    ]..sort((a, b) =>
+        a.surah != b.surah ? a.surah - b.surah : a.ayah - b.ayah);
     return Panel(
+      color: p.surface,
       padding: const EdgeInsets.all(Gap.xl),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -997,7 +1003,7 @@ class ResultCard extends StatelessWidget {
           const SizedBox(height: Gap.l),
           Chain(
             count: result.total,
-            maxHeight: 34,
+            maxHeight: 56,
             done: {
               for (final (i, m) in result.marks.indexed)
                 if (m.$2) i

@@ -299,7 +299,7 @@ void main() {
       await tap(find.byIcon(Icons.close_rounded).first);
       await tap(find.byIcon(Icons.autorenew_rounded).first);
       await tap(t().addVerse, 1500);
-      await tap(find.byIcon(Icons.arrow_back_rounded).last, 1000);
+      await tap(find.text(t().number(6)).last, 1200);
       await tap(t().next, 1200);
       await shot('43-prepare-words');
       await tap(t().preview, 2200);
@@ -344,6 +344,7 @@ void main() {
 
       // Then a test in return, with the result inside.
       await tap(t().sendTestBack('أحمد'), 1200);
+      await tap(t().myOwn);
       await tap(t().next, 1200);
       await tap(t().next, 1200);
       expect(find.text(t().introBack), findsOneWidget);
