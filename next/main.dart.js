@@ -121725,11 +121725,11 @@ m=t.p
 r=A.b([A.I1(0,A.dP(!0,A.hf(B.cX,new A.zr(n,r,a7,new A.aQT(a6,a8),new A.JH(new A.aQU(a6,p,a8),604,!0,!0,!0,A.beX(),a7),B.a4,B.U,a7),B.a4,!1,a7,a7,a7,a7,a7,a7,a7,a7,a7,a7,a7,a7,a7,a7,a7,a7,a7,a7,a7,a7,a7,a7,a6.gaCH(),a7,a7,a7,a7,a7,a7,!1,B.bq),B.N,!0))],m)
 n=a6.CW
 if(n.a!=null)r.push(B.asQ)
-j=p&&a6.w<=0?A.aq(b2,B.bS,t.l).w.r.b+30:-90
+j=p&&a6.w<=0?A.aq(b2,B.bS,t.l).w.r.b-3:-90
 i=a6.as&&!a8.z
 r.push(A.b1P(A.cU(new A.a8q(i,new A.aR0(a8),a7),a7,a7),B.dK,B.Tc,0,0,j))
 if(a8.as!==1){j=A.aq(b2,B.bS,t.l).w
-r.push(A.v7(a7,A.b6I(B.VY,A.x(a9==="ar"?"\u0627\u0644\u0635\u0641\u062d\u0629 \u0627\u0644\u0623\u0635\u0644\u064a\u0629":"Exact page",a7,a7,a7,a7,a7,a7,a7,a7),new A.aR1(a8),B.iY),a7,a7,16,a7,j.r.b+30,a7))}j=a6.y
+r.push(A.v7(j.r.d+12,A.b6I(B.VY,A.x(a9==="ar"?"\u0627\u0644\u0635\u0641\u062d\u0629 \u0627\u0644\u0623\u0635\u0644\u064a\u0629":"Exact page",a7,a7,a7,a7,a7,a7,a7,a7),new A.aR1(a8),B.iY),a7,a7,16,a7,a7,a7))}j=a6.y
 if(j!=null){i=A.c8(16)
 j=A.x(A.dm(57344+B.b.gX(A.hp(j))[0]),a7,a7,a7,a7,A.df(a7,a7,b1.r,a7,a7,a7,a7,a7,"QpcSurahNames",a7,a7,44,a7,a7,a7,a7,1.2,!0,a7,a7,a7,a7,a7,a7,a7,a7),a7,a7,B.a1)
 h=a6.y
@@ -121770,7 +121770,7 @@ a3=a9?"\u062d\u062c\u0645 \u0627\u0644\u062e\u0637":"Text size"
 a4=k?B.os:B.kd
 a5=a9?"\u0627\u0644\u0639\u0644\u0627\u0645\u0627\u062a":"Bookmarks"
 a9=a9?"\u062e\u0631\u0648\u062c":"Close"
-r.push(A.v7(n.r.d+18,A.b1O(new A.eI(!m,A.cU(new A.NK(i,q,h,g,f,A.b([new A.lE(B.Vr,d,new A.aR3(a6),!1,!1),new A.lE(B.ov,c,a6.gay7(),!1,!1),new A.lE(B.fn,b,a6.gazw(),!1,!1),new A.lE(B.uv,a,new A.aR4(a8),!0,g),new A.lE(a1,a2,new A.aR5(a6,a8),!1,a0),new A.lE(B.VF,a3,new A.aR6(b2),!1,!1),new A.lE(a4,a5,new A.aR7(a6),!1,k),new A.lE(B.fm,a9,new A.aQV(b2),!1,!1)],t.xH),new A.aQW(a6),new A.aQX(a6),new A.aQY(a6),new A.aQZ(a6),new A.aR_(a6),a7),a7,a7),a7),B.a0,B.jQ,j),a7,a7,0,0,a7,a7))
+r.push(A.v7(n.r.d+2,A.b1O(new A.eI(!m,A.cU(new A.NK(i,q,h,g,f,A.b([new A.lE(B.Vr,d,new A.aR3(a6),!1,!1),new A.lE(B.ov,c,a6.gay7(),!1,!1),new A.lE(B.fn,b,a6.gazw(),!1,!1),new A.lE(B.uv,a,new A.aR4(a8),!0,g),new A.lE(a1,a2,new A.aR5(a6,a8),!1,a0),new A.lE(B.VF,a3,new A.aR6(b2),!1,!1),new A.lE(a4,a5,new A.aR7(a6),!1,k),new A.lE(B.fm,a9,new A.aQV(b2),!1,!1)],t.xH),new A.aQW(a6),new A.aQX(a6),new A.aQY(a6),new A.aQZ(a6),new A.aR_(a6),a7),a7,a7),a7),B.a0,B.jQ,j),a7,a7,0,0,a7,a7))
 return A.iO(a7,b1.b,A.iR(B.cn,r,B.U,B.bM,a7),a7,!1)}}
 A.aR9.prototype={
 $1(a){var s=this.a
@@ -122026,7 +122026,7 @@ r=p[0]
 r=k==="ar"?A.fN(r):A.fM(r)
 n=s.ok.Q
 m=t.p
-return new A.au(B.nI,A.aQ(A.b([A.cl(A.bi(A.b([A.x(r,l,l,l,l,n,l,l,l),B.m_,A.x(new A.bq(k).um(A.Db(p[0],p[1])),l,l,l,l,n,l,l,l)],m),B.t,B.j,B.m,0,l),26,l),A.bC(o,1),A.cl(A.cU(new A.a9t(q,j.r,l),l,l),30,l)],m),B.t,l,B.j,B.m,0,B.q),l)}}
+return new A.au(B.nI,A.aQ(A.b([A.cl(A.bi(A.b([A.x(r,l,l,l,l,n,l,l,l),B.m_,A.x(new A.bq(k).um(A.Db(p[0],p[1])),l,l,l,l,n,l,l,l)],m),B.t,B.j,B.m,0,l),26,l),A.bC(o,1),A.cl(A.cU(new A.a9t(q,j.r,l),l,l),68,l)],m),B.t,l,B.j,B.m,0,B.q),l)}}
 A.aRd.prototype={
 $1(a){var s=this.a
 if(s.c!=null)s.T(new A.aRc())},
@@ -122546,13 +122546,13 @@ m=p?q:f.r
 m=m.dB(p?0.6:0.25)
 l=p?34:20
 m=A.b([new A.e1(p?2:0,B.cE,m,B.i,l)],t.sq)
-l=A.c8(64)
+l=A.c8(60)
 k=p?5:3.5
 j=i.a
 if(j.c)g=A.ck(B.fm,f.d,h,h)
 else{g=new A.bq(g.a).bb(j.d)
 f=s.ok.as
-g=A.x(g,h,h,h,h,f==null?h:f.aGm(B.cu),h,h,h)}r.push(A.v7(0,A.hf(h,A.rZ(new A.pO(A.fT(A.cU(g,h,h),h,h,new A.abD(q,k,h),B.X),l,B.N,h),h,B.a0,new A.bN(h,h,h,h,m,h,B.ca),B.tF,64,h,64),B.a4,!1,h,h,h,h,new A.aU8(i),new A.aU9(i),new A.aUa(i),h,new A.aUb(i),h,new A.aUc(i),h,h,h,h,h,h,h,h,h,h,h,n,h,h,h,h,h,h,!1,B.bq),h,h,h,h,h,h))
+g=A.x(g,h,h,h,h,f==null?h:f.aGm(B.cu),h,h,h)}r.push(A.v7(0,A.hf(h,A.rZ(new A.pO(A.fT(A.cU(g,h,h),h,h,new A.abD(q,k,h),B.X),l,B.N,h),h,B.a0,new A.bN(h,h,h,h,m,h,B.ca),B.tF,60,h,60),B.a4,!1,h,h,h,h,new A.aU8(i),new A.aU9(i),new A.aUa(i),h,new A.aUb(i),h,new A.aUc(i),h,h,h,h,h,h,h,h,h,h,h,n,h,h,h,h,h,h,!1,B.bq),h,h,h,h,h,h))
 return A.cl(A.iR(B.hl,r,B.v,B.bM,h),200,340)}}
 A.aU7.prototype={
 $2(a,b){var s,r,q,p,o,n,m,l,k,j=this,i=null,h=j.b,g=j.c,f=h/g*0.45,e=j.a,d=e.goh(),c=d.x
@@ -122581,7 +122581,7 @@ o=o?m.w:m.r
 e=A.hf(i,A.cn(i,A.ck(p.a,o,i,i),B.v,i,i,new A.bN(n,i,i,i,k,i,B.ca),i,52,i,i,i,i,52),B.a4,!1,i,i,i,i,i,i,i,i,i,i,i,i,i,i,i,i,i,i,i,i,i,i,new A.aU6(e,p),i,i,i,i,i,i,!1,B.bq)
 k=j.e.ok.ax
 o=k==null?i:k.aH3(B.o,B.aes)
-return A.v7(6+q*c*0.92,new A.eI(d<0.9,A.zi(A.cl(A.aQ(A.b([e,B.bg,A.x(p.b,1,B.M7,i,i,o,B.bO,i,i)],t.p),B.t,i,B.j,B.aw,0,B.q),i,68),h),i),i,i,136+q*g,i,i,i)},
+return A.v7(4+q*c*0.92,new A.eI(d<0.9,A.zi(A.cl(A.aQ(A.b([e,B.bg,A.x(p.b,1,B.M7,i,i,o,B.bO,i,i)],t.p),B.t,i,B.j,B.aw,0,B.q),i,68),h),i),i,i,136+q*g,i,i,i)},
 $S:223}
 A.aU6.prototype={
 $0(){A.mb()
