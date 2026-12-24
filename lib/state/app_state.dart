@@ -1078,16 +1078,18 @@ class AppState extends ChangeNotifier {
           : (rng.nextDouble() * 0.9 * Fsrs.intervalDays(
                   1.5 + strength * strength * 60))
               .floor();
+      // The sample was last revised yesterday at the latest.
+      final past = max(1, age);
       final stability = wrong > 0
           ? 0.6 + rng.nextDouble() * 2
           : 1.5 + strength * strength * 60 + rng.nextDouble() * 4;
       cards[v.key] = CardState(
         stability: stability,
         difficulty: 3 + rng.nextDouble() * 5,
-        dueDay: today - age + Fsrs.intervalDays(stability),
+        dueDay: today - past + Fsrs.intervalDays(stability),
         correct: 1 + rng.nextInt(4),
         wrong: wrong,
-        lastDay: today - age,
+        lastDay: today - past,
         lastCorrect: wrong == 0,
       );
     }

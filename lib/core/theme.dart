@@ -369,20 +369,20 @@ class AppTheme {
 
     // One type scale for the whole app.
     final text = base.textTheme.copyWith(
-      headlineMedium: TextStyle(
+      headlineMedium: TextStyle(letterSpacing: 0, 
           fontSize: 28, height: 1.25, fontWeight: FontWeight.w600, color: p.headline),
-      titleLarge: TextStyle(
+      titleLarge: TextStyle(letterSpacing: 0, 
           fontSize: 20, height: 1.3, fontWeight: FontWeight.w600, color: p.headline),
-      titleMedium: TextStyle(
+      titleMedium: TextStyle(letterSpacing: 0, 
           fontSize: 16, height: 1.4, fontWeight: FontWeight.w600, color: p.ink),
-      bodyLarge: TextStyle(fontSize: 15, height: 1.55, color: p.ink),
-      bodyMedium: TextStyle(fontSize: 14, height: 1.55, color: p.ink),
-      bodySmall: TextStyle(fontSize: 12.5, height: 1.45, color: p.muted),
-      labelLarge: TextStyle(
+      bodyLarge: TextStyle(letterSpacing: 0, fontSize: 15, height: 1.55, color: p.ink),
+      bodyMedium: TextStyle(letterSpacing: 0, fontSize: 14, height: 1.55, color: p.ink),
+      bodySmall: TextStyle(letterSpacing: 0, fontSize: 12.5, height: 1.45, color: p.muted),
+      labelLarge: TextStyle(letterSpacing: 0, 
           fontSize: 14, fontWeight: FontWeight.w600, color: p.ink),
-      labelMedium: TextStyle(
+      labelMedium: TextStyle(letterSpacing: 0, 
           fontSize: 12.5, fontWeight: FontWeight.w600, color: p.muted),
-      labelSmall: TextStyle(
+      labelSmall: TextStyle(letterSpacing: 0, 
           fontSize: 11, fontWeight: FontWeight.w600, color: p.muted),
     );
 
@@ -471,13 +471,16 @@ class AppTheme {
           color: p.accent, linearTrackColor: p.line, circularTrackColor: p.line),
       chipTheme: ChipThemeData(
         backgroundColor: p.surface,
-        selectedColor: p.accentSoft,
+        selectedColor: p.action,
+        checkmarkColor: p.onAction,
         side: BorderSide(color: p.line),
         labelStyle: TextStyle(
             fontFamily: uiFont,
+            letterSpacing: 0,
             fontSize: 13,
             fontWeight: FontWeight.w600,
-            color: p.ink),
+            color: WidgetStateColor.resolveWith((s) =>
+                s.contains(WidgetState.selected) ? p.onAction : p.ink)),
         shape: shapeSmall,
       ),
       inputDecorationTheme: InputDecorationTheme(

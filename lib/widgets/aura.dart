@@ -50,7 +50,7 @@ class _AuraState extends State<Aura> with SingleTickerProviderStateMixin {
       1 => [base[0], Color.lerp(base[1], base[2], 0.6)!, base[2]],
       2 => [
           base[0],
-          Color.lerp(base[1], const Color(0xFFF0B36B), dark ? 0.35 : 0.55)!,
+          Color.lerp(base[1], const Color(0xFFE9D3A6), dark ? 0.35 : 0.55)!,
           base[2]
         ],
       _ => base,
@@ -82,9 +82,9 @@ class _AuraState extends State<Aura> with SingleTickerProviderStateMixin {
 /// Three hues per theme: the accent and two neighbours.
 List<Color> auraColors(AppStyle style, bool dark) => switch ((style, dark)) {
       (AppStyle.teal, false) => const [
-          Color(0xFF62BBB0), // teal
-          Color(0xFFA6CCE4), // sky
-          Color(0xFFCFE8E4), // mint
+          Color(0xFF62BBB0),
+          Color(0xFFA6CCE4),
+          Color(0xFFCFE8E4),
         ],
       (AppStyle.teal, true) => const [
           Color(0xFF0F6B5F),
@@ -92,9 +92,9 @@ List<Color> auraColors(AppStyle style, bool dark) => switch ((style, dark)) {
           Color(0xFF0B4A41),
         ],
       (AppStyle.mushaf, false) => const [
-          Color(0xFFE9B85C), // amber
-          Color(0xFFE2A88E), // sand rose
-          Color(0xFFCBD39A), // olive
+          Color(0xFFE6D3A8),
+          Color(0xFFE0CBAE),
+          Color(0xFFCBD8BC),
         ],
       (AppStyle.mushaf, true) => const [
           Color(0xFF8A5E1E),
@@ -102,14 +102,14 @@ List<Color> auraColors(AppStyle style, bool dark) => switch ((style, dark)) {
           Color(0xFF4E5524),
         ],
       (AppStyle.minimal, false) => const [
-          Color(0xFFA9C2E8), // blue grey
-          Color(0xFFD2C6F0), // lilac
-          Color(0xFFBFE0E6), // ice
+          Color(0xFFDCE8E5),
+          Color(0xFFE8E8E8),
+          Color(0xFFE6F0EE),
         ],
       (AppStyle.minimal, true) => const [
-          Color(0xFF2F4670),
-          Color(0xFF45386E),
-          Color(0xFF1E4B57),
+          Color(0xFF303030),
+          Color(0xFF262626),
+          Color(0xFF2A2A2A),
         ],
     };
 

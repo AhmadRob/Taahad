@@ -141,12 +141,7 @@ class _NewHifzPageState extends State<NewHifzPage> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(Gap.page, 0, Gap.page, Gap.xxl),
             children: [
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: IconButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.arrow_back_rounded)),
-              ),
+              const PageBack(),
               PageHeader(title: t.newHifz, subtitle: t.newHifzHint),
               Panel(
                 onTap: _pickSurah,

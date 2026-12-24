@@ -387,6 +387,34 @@ class _NavButton extends StatelessWidget {
   }
 }
 
+/// The back arrow of a pushed screen, in line with the page's own margin.
+class PageBack extends StatelessWidget {
+  const PageBack({super.key});
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(top: Gap.s),
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Transform.translate(
+            // The icon sits 8px inside its tap area; line it up.
+            offset: Offset(
+                Directionality.of(context) == TextDirection.rtl ? 8 : -8, 0),
+            child: SizedBox(
+              width: 40,
+              height: 40,
+              child: InkResponse(
+                onTap: () => Navigator.of(context).maybePop(),
+                radius: 22,
+                child: Icon(Icons.arrow_back_rounded,
+                    color: Palette.of(context).ink),
+              ),
+            ),
+          ),
+        ),
+      );
+}
+
 /// A screen opened on top of the tabs: back button, title, scrolling body.
 class PushedPage extends StatelessWidget {
   const PushedPage(
@@ -397,7 +425,6 @@ class PushedPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final p = Palette.of(context);
     return Aura(
       strength: 0.6,
       child: Scaffold(
@@ -406,27 +433,7 @@ class PushedPage extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(Gap.page, 0, Gap.page, Gap.xxl),
           children: [
-            Padding(
-              padding: const EdgeInsetsDirectional.only(start: 0, top: Gap.s),
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: Transform.translate(
-                  // The icon sits 8px inside its tap area; line it up.
-                  offset: Offset(
-                      Directionality.of(context) == TextDirection.rtl ? 8 : -8,
-                      0),
-                  child: SizedBox(
-                    width: 40,
-                    height: 40,
-                    child: InkResponse(
-                      onTap: () => Navigator.of(context).maybePop(),
-                      radius: 22,
-                      child: Icon(Icons.arrow_back_rounded, color: p.ink),
-                    ),
-                  ),
-                ),
-              ),
-            ),
+            const PageBack(),
             PageHeader(title: title, subtitle: subtitle),
             ...children,
           ],

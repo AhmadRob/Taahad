@@ -439,7 +439,7 @@ class Strings {
   String untilMeet(int min) => isAr
       ? 'نحو ${minutes(min)} لتلتقي النقطتان'
       : 'About ${minutes(min)} until the two dots meet';
-  String get dotsMet => _p('التقت النقطتان', 'The two dots have met');
+  String get dotsMet => _p('التقت النقطتان', 'The two dots meet');
   String dayDoneBody(int n) => isAr
       ? 'أتممت مراجعة اليوم: ${_verses(n)} من محفوظك.'
       : "Today's revision is done: ${_verses(n)} from your hifz.";

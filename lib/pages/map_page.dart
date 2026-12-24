@@ -17,7 +17,7 @@ import 'settings_page.dart';
 
 /// Four levels, one hue for good memory and red only when it needs work.
 Color strengthColor(MemoryLevel l, Palette p) => switch (l) {
-      MemoryLevel.fresh => p.sunken,
+      MemoryLevel.fresh => p.linkOff,
       MemoryLevel.weak => p.weak,
       MemoryLevel.steady => p.steady,
       MemoryLevel.mastered => p.strong,
@@ -351,7 +351,8 @@ class _WeakCard extends StatelessWidget {
                   ?.copyWith(color: p.onDeep.withAlpha(205))),
           const SizedBox(height: Gap.l),
           FilledButton(
-            style: coverButton,
+            style: FilledButton.styleFrom(
+                backgroundColor: p.onDeep, foregroundColor: p.deep),
             onPressed: () => HomePage.startSession(context, only: verses),
             child: Text(t.startWithThem),
           ),

@@ -311,13 +311,13 @@ class _PatternPainter extends CustomPainter {
         rect,
         Paint()
           ..shader = RadialGradient(
-            radius: 0.95,
+            radius: 1.05,
             colors: [
               base.withValues(alpha: calm),
-              base.withValues(alpha: calm * 0.75),
+              base.withValues(alpha: calm * 0.82),
               base.withValues(alpha: 0),
             ],
-            stops: const [0, 0.45, 1],
+            stops: const [0, 0.6, 1],
           ).createShader(rect));
   }
 
