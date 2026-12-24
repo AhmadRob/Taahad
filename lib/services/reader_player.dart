@@ -37,12 +37,54 @@ class ReaderPlayer extends ChangeNotifier {
     await Recitation.player.setSpeed(s);
   }
   int _played = 0;
-  bool get active => current != null;
+
+  /// On the page and in its bar (playing or paused).
+  bool get active => current != null && !hidden;
+
+  /// Sound is on.
+  bool get playing => active && !paused;
+
+  bool paused = false;
+
+  /// Put away by a tap elsewhere: silent, but the verse, stretch, repeats
+  /// and speed are kept, so it can go on from the same place.
+  bool hidden = false;
+
+  Future<void> pause() async {
+    if (current == null || paused) return;
+    paused = true;
+    notifyListeners();
+    await Recitation.pause();
+  }
+
+  void resume() {
+    final c = current;
+    if (c == null) return;
+    paused = hidden = false;
+    notifyListeners();
+    // Something else was played meanwhile: start the verse again.
+    if (Recitation.current != Recitation.verseKey(c)) {
+      start(c);
+    } else {
+      Recitation.resume();
+    }
+  }
+
+  void toggle() => paused ? resume() : pause();
+
+  Future<void> putAway() async {
+    if (!active) return;
+    paused = hidden = true;
+    notifyListeners();
+    await Recitation.pause();
+  }
+
   StreamSubscription<ProcessingState>? _sub;
 
   void start(VerseRef from) {
     _sub ??= Recitation.player.processingStateStream.listen(_onState);
     current = from;
+    paused = hidden = false;
     _played = 0;
     notifyListeners();
     Recitation.play(from).then((_) => Recitation.player.setSpeed(speed));
@@ -55,6 +97,7 @@ class ReaderPlayer extends ChangeNotifier {
 
   Future<void> stop() async {
     current = null;
+    paused = hidden = false;
     rangeStart = rangeEnd = null;
     notifyListeners();
     await Recitation.stop();

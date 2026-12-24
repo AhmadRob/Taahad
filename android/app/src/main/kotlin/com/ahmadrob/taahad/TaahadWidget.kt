@@ -31,7 +31,7 @@ abstract class SizedWidget : AppWidgetProvider() {
         draw(context, manager, id)
     }
 
-    private fun build(context: Context, layout: Int): RemoteViews {
+    fun build(context: Context, layout: Int): RemoteViews {
         val prefs = context.getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
         val views = RemoteViews(context.packageName, layout)
         fill(context, prefs, views, layout)
@@ -77,7 +77,8 @@ abstract class SizedWidget : AppWidgetProvider() {
         prefs.getString("flutter.$key", null) ?: def
 }
 
-/** حفظي: how well your hifz holds, today's revision, and your pages. */
+/** محفوظي: your pages as diamonds in their memory colours, and the surahs
+ *  with verses that need work, most first. */
 class TaahadWidget : SizedWidget() {
     override val tiny = R.layout.w_hifz_tiny
     override val small = R.layout.w_hifz_small
@@ -85,42 +86,55 @@ class TaahadWidget : SizedWidget() {
     override val large = R.layout.w_hifz_large
 
     override fun fill(context: Context, prefs: SharedPreferences, views: RemoteViews, layout: Int) {
-        views.setTextViewText(R.id.w_ret, str(prefs, "widget_ret", "—"))
-        views.setTextViewText(R.id.w_ret_label, str(prefs, "widget_ret_label", "ثبات الحفظ"))
-        if (layout != tiny) views.setTextViewText(R.id.w_line, str(prefs, "widget_line", "مراجعة اليوم"))
-        if (layout == wide || layout == large) views.setTextViewText(R.id.w_title, str(prefs, "widget_title", "تعاهد"))
-        val cells = when (layout) { small -> 13; large -> 26; else -> 0 }
-        if (cells == 0) return
-        var strip = str(prefs, "widget_strip")
-        if (cells == 13 && strip.length > 13) {
-            // Every other page, so the short strip still covers the whole hifz.
-            strip = strip.filterIndexed { i, _ -> i % 2 == 0 }
+        if (layout == tiny || layout == wide) {
+            views.setTextViewText(R.id.h_label, str(prefs, "widget_ret_label", "ثبات الحفظ"))
         }
-        for (i in 0 until cells) {
-            val cellId = context.resources.getIdentifier("c$i", "id", context.packageName)
-            if (cellId == 0) continue
-            if (i >= strip.length) {
-                views.setViewVisibility(cellId, View.INVISIBLE)
-                continue
-            }
-            views.setViewVisibility(cellId, View.VISIBLE)
-            val color = when (strip[i]) {
-                'm' -> R.color.w_strong
-                's' -> R.color.w_steady
-                'w' -> R.color.w_weak
-                else -> R.color.w_fresh
-            }
-            views.setInt(cellId, "setColorFilter", context.getColor(color))
+        if (layout == tiny) {
+            views.setTextViewText(R.id.h_ret, str(prefs, "widget_ret", "—"))
+            return
+        }
+        if (layout == wide) {
+            views.setTextViewText(
+                R.id.h_label,
+                str(prefs, "widget_ret_label", "ثبات الحفظ") + " " + str(prefs, "widget_ret", "—")
+            )
+        }
+        val strip = str(prefs, "widget_strip")
+        if (strip.isNotEmpty()) {
+            views.setImageViewBitmap(R.id.h_grid, Brand.grid(strip.map {
+                context.getColor(
+                    when (it) {
+                        'm' -> R.color.w_strong
+                        's' -> R.color.w_steady
+                        'w' -> R.color.w_weak
+                        else -> R.color.w_fresh
+                    }
+                )
+            }))
+        }
+        views.setTextViewText(R.id.h_weak, str(prefs, "widget_weak_title", "محفوظي"))
+        if (layout != large) return
+        // One surah per line: "name|count".
+        val rows = str(prefs, "widget_weak").split('\n').filter { it.contains('|') }
+        val ids = listOf(
+            Triple(R.id.r0, R.id.r0_name, R.id.r0_count),
+            Triple(R.id.r1, R.id.r1_name, R.id.r1_count),
+            Triple(R.id.r2, R.id.r2_name, R.id.r2_count),
+        )
+        for ((i, id) in ids.withIndex()) {
+            val row = rows.getOrNull(i)
+            views.setViewVisibility(id.first, if (row == null) View.GONE else View.VISIBLE)
+            if (row == null) continue
+            views.setTextViewText(id.second, row.substringBefore('|'))
+            views.setTextViewText(id.third, row.substringAfter('|'))
         }
     }
 
     companion object {
         fun updateAll(context: Context) {
-            redraw(context, TaahadWidget::class.java) { TaahadWidget() }
-            redraw(context, WeakWidget::class.java) { WeakWidget() }
             redraw(context, TodayWidget::class.java) { TodayWidget() }
             redraw(context, ChainWidget::class.java) { ChainWidget() }
-            redraw(context, VerseWidget::class.java) { VerseWidget() }
+            redraw(context, TaahadWidget::class.java) { TaahadWidget() }
         }
 
         private fun <T : SizedWidget> redraw(context: Context, cls: Class<T>, make: () -> T) {
@@ -128,51 +142,6 @@ class TaahadWidget : SizedWidget() {
             val ids = manager.getAppWidgetIds(ComponentName(context, cls))
             val w = make()
             for (id in ids) w.draw(context, manager, id)
-        }
-    }
-}
-
-/** سور تحتاج مراجعة: the surahs with verses that need work, most first. */
-class WeakWidget : SizedWidget() {
-    override val tiny = R.layout.w_weak_tiny
-    override val small = R.layout.w_weak_small
-    override val wide = R.layout.w_weak_wide
-    override val large = R.layout.w_weak_large
-
-    override fun fill(context: Context, prefs: SharedPreferences, views: RemoteViews, layout: Int) {
-        // One surah per line: "name|count".
-        val rows = str(prefs, "widget_weak").split('\n').filter { it.contains('|') }
-            .map { it.substringBefore('|') to it.substringAfter('|') }
-        views.setTextViewText(R.id.k_count, str(prefs, "widget_weak_count", "—"))
-        views.setTextViewText(R.id.k_label, str(prefs, "widget_weak_title", "سور تحتاج مراجعة"))
-        if (layout == wide) {
-            views.setTextViewText(
-                R.id.k_list,
-                if (rows.isEmpty()) str(prefs, "widget_weak_empty", "حفظك ثابت")
-                else rows.joinToString("، ") { it.first }
-            )
-        }
-        val n = when (layout) { small -> 2; large -> 5; else -> 0 }
-        val ids = listOf(
-            Triple(R.id.r0, R.id.r0_name, R.id.r0_count),
-            Triple(R.id.r1, R.id.r1_name, R.id.r1_count),
-            Triple(R.id.r2, R.id.r2_name, R.id.r2_count),
-            Triple(R.id.r3, R.id.r3_name, R.id.r3_count),
-            Triple(R.id.r4, R.id.r4_name, R.id.r4_count),
-        )
-        for (i in 0 until n) {
-            val (row, name, count) = ids[i]
-            if (i < rows.size) {
-                views.setViewVisibility(row, View.VISIBLE)
-                views.setTextViewText(name, rows[i].first)
-                views.setTextViewText(count, rows[i].second)
-            } else if (i == 0) {
-                views.setViewVisibility(row, View.VISIBLE)
-                views.setTextViewText(name, str(prefs, "widget_weak_empty", "حفظك ثابت"))
-                views.setTextViewText(count, "")
-            } else {
-                views.setViewVisibility(row, View.GONE)
-            }
         }
     }
 }

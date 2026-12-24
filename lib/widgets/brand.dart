@@ -72,7 +72,7 @@ class Wordmark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-        label: latin ? 'Taahad' : 'تعاهد',
+        label: latin ? 'Taahad' : 'تعاهَد',
         child: CustomPaint(
           size: Size(width, width * (latin ? 300 / 1720 : 402 / 1180)),
           painter: _WordPainter(color ?? Palette.of(context).headline,
@@ -444,4 +444,92 @@ class _GlyphPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_GlyphPainter o) => o.icon != icon || o.color != color;
+}
+
+/// Waiting: the two dots move together and apart.
+class BrandLoader extends StatefulWidget {
+  const BrandLoader({super.key, this.width = 56});
+  final double width;
+
+  @override
+  State<BrandLoader> createState() => _BrandLoaderState();
+}
+
+class _BrandLoaderState extends State<BrandLoader>
+    with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 850))
+    ..repeat(reverse: true);
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+        animation: _c,
+        builder: (_, __) => TaahadMark(
+          closeness: Curves.easeInOut.transform(_c.value),
+          width: widget.width,
+          duration: Duration.zero,
+        ),
+      );
+}
+
+/// A choice in a list: an empty diamond, filled when chosen.
+class DiamondCheck extends StatelessWidget {
+  const DiamondCheck({super.key, required this.on, this.partly = false});
+  final bool on, partly;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(context);
+    return TweenAnimationBuilder<double>(
+      tween: Tween(end: on ? 1 : (partly ? 0.5 : 0)),
+      duration: const Duration(milliseconds: 180),
+      curve: Curves.easeOutCubic,
+      builder: (_, v, __) => CustomPaint(
+          size: const Size.square(26),
+          painter: _CheckPainter(v, p.linkOff, p.accent, p.onAccent)),
+    );
+  }
+}
+
+class _CheckPainter extends CustomPainter {
+  _CheckPainter(this.v, this.off, this.on, this.tick);
+  final double v;
+  final Color off, on, tick;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero), r = size.width / 2;
+    canvas.drawPath(
+        Diamond.reaching(c, r - 1),
+        Paint()
+          ..color = Color.lerp(off, on, v)!
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.6);
+    if (v > 0) {
+      canvas.drawPath(
+          Diamond.reaching(c, (v == 1 ? r : r * 0.9) * v), Paint()..color = on);
+    }
+    if (v > 0.8) {
+      canvas.drawPath(
+          Path()
+            ..moveTo(c.dx - 4.2, c.dy + 0.2)
+            ..lineTo(c.dx - 1.2, c.dy + 3.2)
+            ..lineTo(c.dx + 4.4, c.dy - 2.8),
+          Paint()
+            ..color = tick
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.8
+            ..strokeCap = StrokeCap.round
+            ..strokeJoin = StrokeJoin.round);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_CheckPainter o) => o.v != v || o.on != on || o.off != off;
 }

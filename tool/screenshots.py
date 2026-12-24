@@ -20,6 +20,13 @@ SCREENS = [
     ("how", "screen=how"),
     ("wall", "screen=wall"),
     ("today-part", "screen=home&part=8"),
+    ("player", "screen=player"),
+    ("player-paused", "screen=player&paused=1"),
+    ("hands", "screen=hands"),
+    ("khatma", "screen=khatma"),
+    ("verse-first", "screen=verse&s=67&a=1"),
+    ("verse-saadi", "screen=verse&s=2&a=4&book=saadi"),
+    ("verse-en", "screen=verse&s=2&a=4&book=enkathir"),
     ("onboarding", "screen=onboarding"),
     ("portion", "screen=portion"),
     ("goal", "screen=goal"),
@@ -53,7 +60,7 @@ SCREENS = [
 
 # Arabic: every screen in the main style; key screens in the other styles
 # and in dark mode. English: key screens in the main style.
-KEY = {"today", "today-done", "hifz", "mushaf", "mushaf-home", "practice", "quiz-wrong", "settings", "today-part", "milestone"}
+KEY = {"today", "today-done", "hifz", "mushaf", "mushaf-home", "practice", "quiz-wrong", "settings", "today-part", "milestone", "player"}
 RUNS = []
 for name, q in SCREENS:
     RUNS.append(("ar", "teal", "light", name, q))
@@ -64,7 +71,7 @@ for style in ("teal", "mushaf", "minimal"):
                 RUNS.append(("ar", style, "light", name, q))
             RUNS.append(("ar", style, "dark", name, q))
 for name, q in SCREENS:
-    if name in KEY | {"onboarding", "goal", "results", "day-complete", "milestone-card"}:
+    if name in KEY | {"onboarding", "goal", "results", "day-complete", "milestone-card", "verse-en"}:
         RUNS.append(("en", "teal", "light", name, q))
 
 with sync_playwright() as p:
@@ -78,7 +85,7 @@ with sync_playwright() as p:
         page = ctx.new_page()
         url = f"{BASE}?demo=1&lang={lang}&style={style}&theme={theme}&{query}"
         page.goto(url, wait_until="networkidle")
-        page.wait_for_timeout(9000 if ("similar" in query or "mushaf" in query) else 4500)
+        page.wait_for_timeout(9000 if ("similar" in query or "mushaf" in query or "verse" in query or "player" in query or "khatma" in query) else 4500)
         file = OUT / f"{lang}-{style}-{theme}-{name}.png"
         page.screenshot(path=str(file))
         print("saved", file)

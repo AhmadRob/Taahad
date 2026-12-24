@@ -10,6 +10,7 @@ import '../models/verse_ref.dart';
 import '../services/fsrs.dart';
 import '../services/recitation.dart';
 import '../state/app_state.dart';
+import '../widgets/brand.dart';
 import '../widgets/common.dart';
 import '../widgets/aura.dart';
 
@@ -130,8 +131,14 @@ class _ListeningPageState extends State<ListeningPage> {
                   ),
                   const SizedBox(width: Gap.s),
                   Expanded(
-                      child: SlimBar(
-                          value: (_index + (_revealed ? 1 : 0)) / _items.length)),
+                      child: Chain(
+                    count: _items.length,
+                    maxHeight: 40,
+                    done: {
+                      for (var i = 0; i < _index + (_revealed ? 1 : 0); i++) i
+                    },
+                    current: _index,
+                  )),
                   const SizedBox(width: Gap.m),
                   Text('${t.number(_index + 1)} / ${t.number(_items.length)}',
                       style: theme.textTheme.labelMedium),

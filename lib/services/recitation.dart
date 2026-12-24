@@ -33,9 +33,25 @@ class Recitation {
   static Future<void> playSurah(int s) =>
       _play(surahKey(s), QuranSource.surahAudioUrl(s));
 
+  /// Paused before the audio even finished loading.
+  static bool _hold = false;
+
+  static Future<void> pause() async {
+    _hold = true;
+    try {
+      await _player?.pause();
+    } catch (_) {}
+  }
+
+  static void resume() {
+    _hold = false;
+    player.play();
+  }
+
   static Future<void> _play(String key, String url, {bool cache = false}) async {
     try {
       _current = key;
+      _hold = false;
       if (cache && !kIsWeb) {
         // Kept on the phone after the first listen, so it plays offline.
         // If the cache can't start, stream it directly instead.
@@ -48,6 +64,8 @@ class Recitation {
       } else {
         await player.setUrl(url);
       }
+      // Stopped, paused or replaced while it was loading.
+      if (_current != key || _hold) return;
       player.play(); // completes when playback ends; don't wait for it
     } catch (e) {
       debugPrint('Recitation failed: $e');

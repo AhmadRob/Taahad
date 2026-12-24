@@ -3,7 +3,7 @@
     android:initialLayout="@layout/w_today_small"
     android:previewLayout="@layout/w_today_small"
     android:minWidth="110dp"
-    android:minHeight="40dp"
+    android:minHeight="110dp"
     android:minResizeWidth="110dp"
     android:minResizeHeight="40dp"
     android:targetCellWidth="2"

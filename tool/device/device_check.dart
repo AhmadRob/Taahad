@@ -1,0 +1,79 @@
+// A separate entry point for the emulator check in CI (never shipped):
+// sample data, a real reminder a few seconds ahead, then a few screens.
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:taahad/app.dart';
+import 'package:taahad/data/mushaf_data.dart';
+import 'package:taahad/data/quran_source.dart';
+import 'package:taahad/models/verse_ref.dart';
+import 'package:taahad/pages/mushaf_page.dart';
+import 'package:taahad/pages/settings_page.dart';
+import 'package:taahad/pages/shell_page.dart';
+import 'package:taahad/services/reader_player.dart';
+import 'package:taahad/services/reminder_service.dart';
+import 'package:taahad/state/app_state.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await QuranSource.init();
+  final state = await AppState.load();
+  await ReminderService.init();
+  await state.seedDemo(lang: 'ar', dark: false, part: 8);
+  await MushafData.load();
+  debugPrint('CHECK allowed=${await ReminderService.allowed()} '
+      'exact=${await ReminderService.exact()}');
+  debugPrint('CHECK daily=${await state.setReminder(on: true, hour: 20, minute: 30)}');
+  await state.refreshToday();
+  await ReminderService.replaceOnce([777], [
+    DatedReminder(777, DateTime.now().add(const Duration(seconds: 25)),
+        state.t.reminderTitle, 'SCHEDULED'),
+  ]);
+  debugPrint('CHECK pending=${await ReminderService.pending()} '
+      'error=${ReminderService.lastError} next=${state.nextDailyReminder}');
+  debugPrint('CHECK shown=${await ReminderService.test(state.t.reminderTitle, 'NOW')}');
+  runApp(ChangeNotifierProvider.value(
+      value: state, child: const TaahadApp(demoHome: _Tour())));
+}
+
+class _Tour extends StatefulWidget {
+  const _Tour();
+  @override
+  State<_Tour> createState() => _TourState();
+}
+
+class _TourState extends State<_Tour> {
+  int _i = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    Timer(const Duration(seconds: 50), () {
+      setState(() => _i = 1);
+      Timer(const Duration(seconds: 8),
+          () => ReaderPlayer.instance.start(const VerseRef(67, 3)));
+      Timer(const Duration(seconds: 18), () {
+        final p = ReaderPlayer.instance;
+        debugPrint('CHECK playing=${p.playing} verse=${p.current}');
+        p.setRepeat(3);
+        p.pause();
+        debugPrint('CHECK paused active=${p.active} playing=${p.playing}');
+      });
+      Timer(const Duration(seconds: 26), () {
+        final p = ReaderPlayer.instance;
+        final was = p.current;
+        p.resume();
+        debugPrint('CHECK resumed same=${p.current == was} repeat=${p.repeat}');
+      });
+      Timer(const Duration(seconds: 34), () => setState(() => _i = 2));
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => switch (_i) {
+        0 => const ShellPage(),
+        1 => const MushafPage(startPage: 562),
+        _ => const SettingsPage(),
+      };
+}

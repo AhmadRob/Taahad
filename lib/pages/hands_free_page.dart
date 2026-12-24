@@ -15,6 +15,7 @@ import '../services/recitation.dart';
 import '../state/app_state.dart';
 import '../widgets/aura.dart';
 import '../widgets/common.dart';
+import '../widgets/mark.dart';
 
 /// Revision without looking at the screen: a verse plays, a pause leaves
 /// time to recite the next one, then the next verse plays so you can check.
@@ -131,12 +132,7 @@ class _HandsFreePageState extends State<HandsFreePage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: IconButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      icon: const Icon(Icons.arrow_back_rounded)),
-                ),
+                const PageBack(),
                 PageHeader(title: t.handsFree, subtitle: t.handsFreeHint),
                 const Spacer(),
                 // One large, calm status, readable at a glance.
@@ -145,28 +141,18 @@ class _HandsFreePageState extends State<HandsFreePage> {
                     duration: const Duration(milliseconds: 400),
                     width: 200,
                     height: 200,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: p.surface.withValues(alpha: 0.8),
-                      boxShadow: [
-                        BoxShadow(
-                          color: p.accent.withValues(
-                              alpha: _phase == _Phase.pause ? 0.45 : 0.2),
-                          blurRadius: _phase == _Phase.pause ? 70 : 40,
-                        ),
-                      ],
-                    ),
-                    child: Center(
-                      child: Icon(
-                        switch (_phase) {
-                          _Phase.prompt => Icons.headphones_rounded,
-                          _Phase.pause => Icons.record_voice_over_rounded,
-                          _Phase.answer => Icons.check_rounded,
-                          _Phase.idle => Icons.play_arrow_rounded,
-                        },
-                        size: 72,
-                        color: p.accent,
-                      ),
+                    alignment: Alignment.center,
+                    // Apart while you listen, together while you recite.
+                    child: TaahadMark(
+                      width: 200,
+                      apart: 2.2,
+                      closeness: switch (_phase) {
+                        _Phase.prompt => 0.25,
+                        _Phase.pause => 0.7,
+                        _Phase.answer => 1,
+                        _Phase.idle => done ? 1 : 0,
+                      },
+                      duration: const Duration(milliseconds: 700),
                     ),
                   ),
                 ),

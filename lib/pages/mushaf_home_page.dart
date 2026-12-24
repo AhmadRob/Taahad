@@ -8,6 +8,7 @@ import '../data/qpc_data.dart';
 import '../data/quran_source.dart';
 import '../models/verse_ref.dart';
 import '../state/app_state.dart';
+import '../widgets/brand.dart';
 import '../widgets/common.dart';
 import '../widgets/mark.dart';
 import 'moments_page.dart';
@@ -515,25 +516,11 @@ class _KhatmaCard extends StatelessWidget {
                       : t.khatmaBehind(read, -ahead),
               style: theme.textTheme.bodySmall),
           const SizedBox(height: Gap.m),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(3),
-            child: Stack(
-              children: [
-                LinearProgressIndicator(
-                  value: target / 604,
-                  minHeight: 6,
-                  backgroundColor: p.line,
-                  color: p.accent.withValues(alpha: 0.25),
-                ),
-                LinearProgressIndicator(
-                  value: read / 604,
-                  minHeight: 6,
-                  backgroundColor: Colors.transparent,
-                  color: p.accent,
-                ),
-              ],
-            ),
-          ),
+          // Thirty links, one for each juz read.
+          Chain(count: 30, done: state.khatmaJuz, maxHeight: 34),
+          const SizedBox(height: Gap.xs),
+          Text(t.juzRead(state.khatmaJuz.length),
+              style: theme.textTheme.bodySmall),
           const SizedBox(height: Gap.s),
           if (!done)
             Text(t.khatmaContinue(state.khatmaNextPage),

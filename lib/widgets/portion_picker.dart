@@ -5,6 +5,7 @@ import '../core/theme.dart';
 import '../data/quran_source.dart';
 import '../models/portion.dart';
 import '../state/app_state.dart';
+import 'brand.dart';
 
 /// Pick memorized surahs and/or juz.
 class PortionPicker extends StatefulWidget {
@@ -314,26 +315,7 @@ class _Row extends StatelessWidget {
                 ],
               ),
             ),
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 160),
-              width: 22,
-              height: 22,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: selected
-                    ? p.accent
-                    : partial
-                        ? p.accentSoft
-                        : Colors.transparent,
-                border: Border.all(
-                    color: selected || partial ? p.accent : p.line, width: 1.5),
-              ),
-              child: selected
-                  ? Icon(Icons.check_rounded, size: 14, color: p.onAccent)
-                  : partial
-                      ? Icon(Icons.remove_rounded, size: 14, color: p.accent)
-                      : null,
-            ),
+            DiamondCheck(on: selected, partly: partial),
           ],
         ),
       ),

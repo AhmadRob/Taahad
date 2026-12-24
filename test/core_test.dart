@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:taahad/data/tafsir_data.dart';
 import 'package:taahad/core/strings.dart';
 import 'package:taahad/data/quran_source.dart';
 import 'package:taahad/models/portion.dart';
@@ -412,6 +413,26 @@ void main() {
       expect(p, inInclusiveRange(400, 1200));
       expect(QuranSource.readSecondsFor(1), greaterThanOrEqualTo(20));
       expect(QuranSource.readSecondsFor(50), inInclusiveRange(25, 80));
+    });
+  });
+
+  group('Tafsir passages', () {
+    final d = {
+      't': ['{1} one {2 - 3} two and three\n{4} four', 'alone'],
+      'at': [0, 0, 0, 0, 1],
+      'intro': 'about',
+    };
+    d['t'] = ['{1} one\n{2 - 3} two and three\n{4} four', 'alone'];
+    test('a verse inside a passage gets its own lines', () {
+      final x = TafsirData.pick(d, 3);
+      expect((x.from, x.to), (1, 4));
+      expect(x.own, 'two and three');
+      expect(x.intro, isNull);
+    });
+    test('the introduction comes only with the first verse', () {
+      expect(TafsirData.pick(d, 1).intro, 'about');
+      expect(TafsirData.pick(d, 5).intro, isNull);
+      expect(TafsirData.pick(d, 5).own, isNull);
     });
   });
 }

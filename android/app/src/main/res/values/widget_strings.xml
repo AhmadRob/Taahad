@@ -1,13 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="w_hifz_name">حفظي</string>
-    <string name="w_hifz_desc">ثبات حفظك ومراجعة اليوم وصفحاتك بألوان الحفظ</string>
-    <string name="w_weak_name">سور تحتاج مراجعة</string>
-    <string name="w_weak_desc">السور التي فيها آيات تحتاج مراجعة</string>
     <string name="w_today_name">مراجعة اليوم</string>
     <string name="w_today_desc">نقطتان تقتربان كلما راجعت، وتلتقيان حين تتم مراجعة اليوم</string>
     <string name="w_chain_name">سلسلة الأسبوع</string>
-    <string name="w_chain_desc">أيام مراجعتك هذا الأسبوع</string>
-    <string name="w_verse_name">آية من مراجعتك</string>
-    <string name="w_verse_desc">آية من محفوظك حان وقت مراجعتها</string>
+    <string name="w_chain_desc">أيام مراجعتك هذا الأسبوع، حلقة لكل يوم</string>
+    <string name="w_hifz_name">محفوظي</string>
+    <string name="w_hifz_desc">صفحاتك بألوان الحفظ، والسور التي تحتاج مراجعة</string>
 </resources>

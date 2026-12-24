@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:quran/quran.dart' as q;
 
+import '../models/verse_ref.dart';
+
 /// All Quran data used by the app.
 ///
 /// Verse text and page numbers come from the King Fahd Glorious Quran
@@ -50,6 +52,10 @@ class QuranSource {
   static int indexOf(int surah, int ayah) => _offset[surah] + ayah - 1;
 
   static int verseCount(int surah) => q.getVerseCount(surah);
+
+  /// English meaning, Saheeh International.
+  static String translation(VerseRef v) => q.getVerseTranslation(v.surah, v.ayah,
+      translation: q.Translation.enSaheeh);
 
   /// Uthmani text, without the ayah number.
   static String verse(int surah, int ayah) => _text![indexOf(surah, ayah)];

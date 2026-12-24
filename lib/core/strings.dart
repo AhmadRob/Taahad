@@ -104,7 +104,7 @@ class Strings {
 
   // ---- general ----------------------------------------------------------------
 
-  String get appName => _p('تعاهد', 'Taahad');
+  String get appName => _p('تعاهَد', 'Taahad');
   String get tagline => _p('راجع ما حفظت من القرآن، كل يوم، بأسئلة قصيرة.',
       'Revise the Quran you have memorized, a little every day.');
   String get greeting => _p('السلام عليكم', 'Assalamu alaikum');
@@ -376,7 +376,7 @@ class Strings {
   String get step2Title => _p('أجب عن أسئلة قصيرة', 'Answer short questions');
   String get step2Body => _p('ما الآية التالية؟ من أي سورة؟ أكمل الآية.',
       'What comes next? Which surah? Complete the verse.');
-  String get step3Title => _p('تعاهد يذكّرك بما تنساه', 'Taahad brings back what you forget');
+  String get step3Title => _p('تعاهَد يذكّرك بما تنساه', 'Taahad brings back what you forget');
   String get step3Body => _p(
       'تعود إليك الآيات التي تخطئ فيها أسرع، وتتباعد الآيات التي أتقنتها.',
       'Verses you miss come back sooner; verses you know come back later.');
@@ -488,6 +488,17 @@ class Strings {
       : '${d.day} / ${d.month} / ${d.year}';
   String widgetOf(int done, int total) =>
       isAr ? '${number(done)} من ${number(total)}' : '$done of $total';
+  String weakSurahs(int n) => isAr
+      ? switch (n) {
+          0 => 'حفظك ثابت',
+          1 => 'سورة واحدة تحتاج مراجعة',
+          2 => 'سورتان تحتاجان مراجعة',
+          _ => '${_ar(n, '', '', 'سور', 'سورة')} تحتاج مراجعة',
+        }
+      : (n == 0 ? 'Your hifz is holding' : '$n surahs need revision');
+  String juzRead(int n) => isAr
+      ? 'أتممت ${_ar(n, 'جزءًا واحدًا', 'جزأين', 'أجزاء', 'جزءًا')} من ${number(30)}'
+      : '$n of 30 juz read';
   String get widgetVersesToday => _p('آية اليوم', 'verses today');
   String get widgetVerseTitle =>
       _p('من آيات مراجعتك', 'From your revision');
@@ -586,7 +597,7 @@ class Strings {
   // guide
   String guideOf(int i) => isAr ? '${number(i)} من ٣' : '$i of 3';
   String get guide1 => _p(
-      'ابدأ من هنا. الجلسة الأولى تساعد تعاهد على معرفة مستواك، فلا بأس إن أخطأت.',
+      'ابدأ من هنا. الجلسة الأولى تساعد تعاهَد على معرفة مستواك، فلا بأس إن أخطأت.',
       'Start here. The first session helps Taahad learn your level, so mistakes are fine.');
   String get guide2 => _p(
       'اقرأ الآية في نفسك، ثم اختر الآية التي تأتي بعدها في المصحف.',
@@ -664,8 +675,48 @@ class Strings {
   String get bookmarked => _p('محفوظة', 'Saved');
   String get copy => _p('نسخ', 'Copy');
   String get copied => _p('نُسخت الآية', 'Verse copied');
-  String get tafsirTitle => _p('التفسير الميسر', 'Tafsir al-Muyassar');
-  String get tafsirLoading => _p('جارٍ تحميل التفسير…', 'Loading tafsir…');
+  String get tafsirTitle => _p('التفسير والمعنى', 'Meaning and tafsir');
+  String get tafsirNone => _p('لا يوجد نص لهذه الآية في هذا الكتاب.',
+      'This book has no text for this verse.');
+  String tafsirRange(int a, int b) => isAr
+      ? 'تفسير الآيات ${number(a)} إلى ${number(b)}'
+      : 'On verses $a to $b';
+  String wholePassage(int a, int b) => isAr
+      ? 'المقطع كاملًا: الآيات ${number(a)} إلى ${number(b)}'
+      : 'The whole passage: verses $a to $b';
+  String get readOn => _p('تابع القراءة', 'Read on');
+  String get aboutSurah => _p('عن السورة', 'About the surah');
+  String get pausedHint => _p('متوقف، اضغط للمتابعة', 'Paused, tap to go on');
+  String get openSettings => _p('الإعدادات', 'Settings');
+  String nextReminder(DateTime d, String time) {
+    final now = DateTime.now();
+    final days = DateTime(d.year, d.month, d.day)
+        .difference(DateTime(now.year, now.month, now.day))
+        .inDays;
+    final day = days == 0
+        ? _p('اليوم', 'today')
+        : days == 1
+            ? _p('غدًا', 'tomorrow')
+            : weekdayName(d);
+    return isAr ? 'التذكير القادم: $day، $time' : 'Next reminder: $day, $time';
+  }
+
+  String get noneScheduled => _p('لا تذكير مجدول', 'No reminder is scheduled');
+  String get skipDoneToday => _p('أتممت مراجعة اليوم، فلا تذكير اليوم.',
+      "Today's revision is done, so none today.");
+  String get remindersBlocked =>
+      _p('الإشعارات موقوفة في هاتفك', 'Notifications are off on your phone');
+  String get remindersBlockedHint =>
+      _p('اضغط هنا للسماح بها', 'Tap here to allow them');
+  String get exactTitle => _p('تذكير في الدقيقة نفسها', 'Remind me on the minute');
+  String get exactHint => _p(
+      'قد يؤخّر هاتفك التذكير ساعة أو أكثر. اضغط للسماح بالمنبّهات الدقيقة.',
+      'Your phone may delay reminders by an hour or more. Tap to allow exact alarms.');
+  String get testReminder => _p('جرّب التذكير الآن', 'Try a reminder now');
+  String get testReminderHint =>
+      _p('يصلك إشعار خلال لحظات', 'A notification comes in a moment');
+  String get testReminderBody =>
+      _p('هكذا ستصلك تذكيرات تعاهَد.', 'This is how Taahad reminds you.');
   String get repeatLabel => _p('تكرار الآية', 'Repeat each verse');
   String repeatTimes(int n) => isAr
       ? (n == 1 ? 'مرة' : n == 2 ? 'مرتين' : '${number(n)} مرات')
@@ -794,7 +845,7 @@ class Strings {
 
   // khatma
   String get khatmaTitle => _p('خطة ختمة', 'Khatma plan');
-  String get khatmaHint => _p('اختر مدة الختمة، ويحسب تعاهد وردك اليومي ويتابع ما قرأت.',
+  String get khatmaHint => _p('اختر مدة الختمة، ويحسب تعاهَد وردك اليومي ويتابع ما قرأت.',
       'Pick a length; Taahad sets your daily portion and tracks what you read.');
   String khatmaIn(int d) => isAr ? 'ختمة في ${_ar(d, 'يوم', 'يومين', 'أيام', 'يومًا')}' : 'Finish in $d days';
   String pagesADay(int n) => isAr
@@ -817,7 +868,7 @@ class Strings {
 
   // settings
   String get cycleTitle => _p('دورة المراجعة', 'Revision cycle');
-  String get cycleHint => _p('راجع محفوظك كله كل عدة أيام، ويزيد تعاهد مراجعة اليوم عند الحاجة.',
+  String get cycleHint => _p('راجع محفوظك كله كل عدة أيام، ويزيد تعاهَد مراجعة اليوم عند الحاجة.',
       'Go through your whole portion every few days; Taahad raises the daily amount when needed.');
   String cycleOn(int days, int target) => isAr
       ? 'محفوظك كله كل ${_ar(days, 'يوم', 'يومين', 'أيام', 'يومًا')}: نحو ${_ar(target, 'سؤال', 'سؤالين', 'أسئلة', 'سؤالًا')} يوميًا.'
@@ -876,13 +927,13 @@ class Strings {
   String get restoreConfirm => _p('ستحل بيانات الملف محل بياناتك الحالية كلها. أتتابع؟',
       'The file will replace all your current data. Continue?');
   String get teacherFile => _p('ملف لمعلمك', 'File for your teacher');
-  String get teacherFileHint => _p('أرسل حال محفوظك صفحة صفحة، ويفتحه معلمك في تعاهد على هاتفه.',
+  String get teacherFileHint => _p('أرسل حال محفوظك صفحة صفحة، ويفتحه معلمك في تعاهَد على هاتفه.',
       'Send your hifz page by page; your teacher opens it in Taahad on their phone.');
   String get yourName => _p('اسمك', 'Your name');
   String get send => _p('إرسال', 'Send');
-  String get teacherShareText => _p('ملف تعاهد: افتحه من الإحصاءات ← «افتح ملف طالب».',
+  String get teacherShareText => _p('ملف تعاهَد: افتحه من الإحصاءات ← «افتح ملف طالب».',
       'Taahad file: open it from Statistics → "Open a student file".');
-  String get notTaahadFile => _p('هذا ليس ملفًا من تعاهد.', 'This is not a Taahad file.');
+  String get notTaahadFile => _p('هذا ليس ملفًا من تعاهَد.', 'This is not a Taahad file.');
   String get openStudentFile => _p('افتح ملف طالب', 'Open a student file');
   String get openStudentFileHint => _p('للمعلمين: اعرض حفظ طالب أرسل إليك ملفه.',
       'For teachers: see the hifz of a student who sent you their file.');
@@ -939,10 +990,10 @@ class Strings {
       'المس اسم السورة للتنقل، واضغط مطولًا على آية لخدماتها، وباعد بإصبعين لتكبير الخط.',
       'Tap the surah name to go anywhere, hold a verse for its options, pinch to enlarge.');
   // ---- How it works ----
-  String get howTitle => _p('كيف يعمل تعاهد', 'How Taahad works');
+  String get howTitle => _p('كيف يعمل تعاهَد', 'How Taahad works');
   String get howShort => _p('الألوان، والإتقان، والمراجعة اليومية', 'Colours, mastery and the daily revision');
   String get howIntro => _p(
-      'يتابع تعاهد كل آية في محفوظك: متى راجعتها، وهل أصبت فيها، وكم يُرجَّح أن تتذكرها اليوم. ومن ذلك يختار لك مراجعة اليوم، ويلوّن المصحف.',
+      'يتابع تعاهَد كل آية في محفوظك: متى راجعتها، وهل أصبت فيها، وكم يُرجَّح أن تتذكرها اليوم. ومن ذلك يختار لك مراجعة اليوم، ويلوّن المصحف.',
       'Taahad follows every verse you have memorized: when you last revised it, whether you got it right, and how likely you are to remember it today. From that it picks today\'s revision and colours the Mushaf.');
   String get howColoursTitle => _p('ماذا تعني الألوان', 'What the colours mean');
   String get howWeakRule => _p(

@@ -7,7 +7,9 @@ import 'core/theme.dart';
 import 'data/quran_source.dart';
 import 'models/question.dart';
 import 'models/verse_ref.dart';
+import 'pages/hands_free_page.dart';
 import 'pages/hifz_wall_page.dart';
+import 'services/reader_player.dart';
 import 'pages/how_it_works_page.dart';
 import 'pages/kahf_page.dart';
 import 'pages/moments_page.dart';
@@ -59,6 +61,24 @@ class Demo {
 
     final gen = QuestionGenerator(Random(3));
     switch (p['screen']) {
+      case 'verse':
+        await MushafData.load();
+        await state.setTafsirBook(p['book'] ?? 'muyassar');
+        return _DemoVerse(VerseRef(int.tryParse(p['s'] ?? '') ?? 67,
+            int.tryParse(p['a'] ?? '') ?? 1));
+      case 'player':
+        await MushafData.load();
+        final player = ReaderPlayer.instance;
+        player.current = const VerseRef(67, 3);
+        player.paused = p['paused'] == '1';
+        return const MushafPage(startPage: 562);
+      case 'hands':
+        return const HandsFreePage();
+      case 'khatma':
+        await MushafData.load();
+        await state.startKhatma(30);
+        state.khatmaRead = {for (var i = 1; i <= 170; i++) i};
+        return const ShellPage(initialIndex: ShellPage.mushaf);
       case 'opening':
         return const OpeningCover();
       case 'day-complete':
@@ -164,6 +184,27 @@ class Demo {
         return const ShellPage();
     }
   }
+}
+
+/// The verse panel, opened on the reader.
+class _DemoVerse extends StatefulWidget {
+  const _DemoVerse(this.verse);
+  final VerseRef verse;
+  @override
+  State<_DemoVerse> createState() => _DemoVerseState();
+}
+
+class _DemoVerseState extends State<_DemoVerse> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback(
+        (_) => verseSheet(context, widget.verse));
+  }
+
+  @override
+  Widget build(BuildContext context) => MushafPage(
+      startPage: QuranSource.page(widget.verse.surah, widget.verse.ayah));
 }
 
 /// Search screen with a query typed in, for screenshots.

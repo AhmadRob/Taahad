@@ -70,6 +70,7 @@ class AppState extends ChangeNotifier {
   static const _kWordMisses = 'wordMisses';
   static const _kCycle = 'cycleDays';
   static const _kReciter = 'reciter';
+  static const _kTafsir = 'tafsir_';
   static const _kKhatma = 'khatma';
   static const _kNewHifz = 'newHifz';
   static const _kPrayer = 'prayer';
@@ -303,6 +304,16 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  // ---- tafsir ---------------------------------------------------------------
+
+  /// The book last chosen, kept apart for Arabic and English.
+  String get tafsirBook =>
+      _prefs.getString('$_kTafsir${settings.lang}') ??
+      (settings.lang == 'ar' ? 'muyassar' : 'enmukhtasar');
+
+  Future<void> setTafsirBook(String id) =>
+      _prefs.setString('$_kTafsir${settings.lang}', id);
+
   // ---- khatma ---------------------------------------------------------------
 
   // ---- prayer times ---------------------------------------------------------
@@ -310,7 +321,11 @@ class AppState extends ChangeNotifier {
   PrayerCity? get city =>
       prayerCity >= 0 && prayerCity < prayerCities.length ? prayerCities[prayerCity] : null;
 
-  Future<void> setPrayer({int? city, bool? reminder, int? lead}) async {
+  /// Returns false if notifications are not allowed.
+  Future<bool> setPrayer({int? city, bool? reminder, int? lead}) async {
+    if (reminder == true && !await ReminderService.requestPermission()) {
+      return false;
+    }
     if (city != null) prayerCity = city;
     if (reminder != null) prayerReminder = reminder;
     if (lead != null) prayerLead = lead;
@@ -318,6 +333,7 @@ class AppState extends ChangeNotifier {
         jsonEncode({'c': prayerCity, 'on': prayerReminder, 'm': prayerLead}));
     notifyListeners();
     await _schedulePrayer();
+    return true;
   }
 
   /// Short "before prayer" revision reminders for the next three days.
@@ -381,6 +397,19 @@ class AppState extends ChangeNotifier {
   }
 
   bool get khatmaActive => khatmaDays > 0;
+
+  /// Juz whose pages have all been read in this khatma, counted from 0.
+  Set<int> get khatmaJuz => {
+        for (var j = 0; j < 30; j++)
+          if (_juzPages(j + 1).every(khatmaRead.contains)) j
+      };
+
+  static final _juzPageCache = <int, Set<int>>{};
+  static Set<int> _juzPages(int j) => _juzPageCache[j] ??= {
+        for (final e in QuranSource.juzRanges(j).entries)
+          for (var a = e.value[0]; a <= e.value[1]; a++)
+            QuranSource.page(e.key, a)
+      };
 
   Future<void> _saveKhatma() => _prefs.setString(_kKhatma,
       jsonEncode({'d': khatmaDays, 's': khatmaStartDay, 'r': khatmaRead.toList()}));
@@ -499,7 +528,8 @@ class AppState extends ChangeNotifier {
 
   /// Daily revision reminder. Returns false if permission was refused.
   Future<bool> setReminder({required bool on, int? hour, int? minute}) async {
-    if (on && !settings.reminderOn && !settings.fridayReminder) {
+    // Always asked: permission may have been taken back since.
+    if (on) {
       final ok = await ReminderService.requestPermission();
       if (!ok) return false;
     }
@@ -513,7 +543,8 @@ class AppState extends ChangeNotifier {
 
   /// Friday Al-Kahf reminder. Returns false if permission was refused.
   Future<bool> setFridayReminder(bool on) async {
-    if (on && !settings.reminderOn && !settings.fridayReminder) {
+    // Always asked: permission may have been taken back since.
+    if (on) {
       final ok = await ReminderService.requestPermission();
       if (!ok) return false;
     }
@@ -552,21 +583,40 @@ class AppState extends ChangeNotifier {
     return ReminderService.replaceOnce(ReminderService.dailyIds, list);
   }
 
+  /// When the next daily reminder is due, or null.
+  DateTime? get nextDailyReminder {
+    if (!settings.reminderOn) return null;
+    final now = DateTime.now();
+    for (var i = 0; i < ReminderService.dailyDays; i++) {
+      if (i == 0 && doneToday) continue;
+      final at = DateTime(now.year, now.month, now.day + i,
+          settings.reminderHour, settings.reminderMinute);
+      if (at.isAfter(now)) return at;
+    }
+    return null;
+  }
+
+  /// Sets every reminder again (after a permission changed).
+  Future<void> rescheduleReminders() async {
+    await _rescheduleAll();
+    await _schedulePrayer();
+  }
+
   /// Called when the app opens and after every session: reminders and the
   /// home-screen widget follow today's state.
   Future<void> refreshToday() async {
     try {
-      await _scheduleDaily();
+      await _rescheduleAll();
       await _schedulePrayer();
     } catch (e) {
       debugPrint('Reminders not updated: $e');
     }
-    // Up to 26 page bars, spread over the portion, for the widget.
+    // Up to 23 pages for the widget's grid, spread over the portion.
     final byPage = portionByPage;
     var pages = byPage.keys.toList();
-    if (pages.length > 26) {
-      final step = pages.length / 26;
-      pages = [for (var i = 0; i < 26; i++) pages[(i * step).floor()]];
+    if (pages.length > 23) {
+      final step = pages.length / 23;
+      pages = [for (var i = 0; i < 23; i++) pages[(i * step).floor()]];
     }
     final strip = onboarded
         ? pages
@@ -590,17 +640,7 @@ class AppState extends ChangeNotifier {
     }
     final weakList = weakBySurah.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
-    // A verse that is due and short enough to be read whole on a widget.
     final now = todayNumber();
-    VerseRef? shown = firstDueVerse;
-    for (final v in _portionVerses) {
-      final c = cards[v.key];
-      if (c == null || !Fsrs.isDue(c, now)) continue;
-      if (QuranSource.verse(v.surah, v.ayah).length <= 110) {
-        shown = v;
-        break;
-      }
-    }
     await HomeWidget.update(_prefs, {
       'widget_day': '$now',
       'widget_share': todayShare.toStringAsFixed(3),
@@ -613,11 +653,8 @@ class AppState extends ChangeNotifier {
           .join(','),
       'widget_chain_title': t.weekChain,
       'widget_streak': t.daysLinked(streak),
-      'widget_verse': shown == null
-          ? ''
-          : '${QuranSource.verse(shown.surah, shown.ayah)}${QuranSource.verseEndSymbol(shown.ayah)}',
-      'widget_verse_title': t.widgetVerseTitle,
-      'widget_verse_ref': shown == null ? '' : t.verseRef(shown),
+      'widget_met': t.dotsMet,
+      'widget_day_names': t.weekDays.join(','),
       'widget_title': t.todaysRevision,
       'widget_line': !onboarded
           ? t.tagline
@@ -629,8 +666,7 @@ class AppState extends ChangeNotifier {
       'widget_ret': r == null ? '—' : t.percent(r),
       'widget_ret_label': t.widgetRetention,
       'widget_strip': strip,
-      'widget_weak_title': t.widgetWeakTitle,
-      'widget_weak_count': t.number(weakList.length),
+      'widget_weak_title': t.weakSurahs(weakList.length),
       'widget_weak_empty': t.widgetWeakEmpty,
       'widget_weak': weakList
           .take(5)

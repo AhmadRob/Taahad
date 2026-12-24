@@ -11,6 +11,7 @@ import '../models/question.dart';
 import '../services/reminder_service.dart';
 import '../data/reciters.dart';
 import '../state/app_state.dart';
+import '../widgets/brand.dart';
 import '../widgets/common.dart';
 import 'portion_page.dart';
 import '../services/sharing.dart';
@@ -243,8 +244,7 @@ class SettingsPage extends StatelessWidget {
                 : (on) async {
                     final ok = await state.setReminder(on: on);
                     if (!ok && context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text(t.reminderDenied)));
+                      _denied(context, t);
                     }
                   },
           ),
@@ -277,12 +277,15 @@ class SettingsPage extends StatelessWidget {
                 : (on) async {
                     final ok = await state.setFridayReminder(on);
                     if (!ok && context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text(t.reminderDenied)));
+                      _denied(context, t);
                     }
                   },
           ),
         ]),
+
+        if (ReminderService.isSupported &&
+            (s.reminderOn || s.fridayReminder || state.prayerReminder))
+          const ReminderHealth(),
 
         // Data and about
         SectionLabel(t.prayerTitle),
@@ -300,7 +303,10 @@ class SettingsPage extends StatelessWidget {
               title: t.beforePrayerReminder(state.prayerLead),
               subtitle: t.beforePrayerReminderHint,
               value: state.prayerReminder,
-              onChanged: (on) => state.setPrayer(reminder: on),
+              onChanged: (on) async {
+                final ok = await state.setPrayer(reminder: on);
+                if (!ok && context.mounted) _denied(context, t);
+              },
             ),
         ]),
         SectionLabel(t.data),
@@ -357,12 +363,123 @@ class SettingsPage extends StatelessWidget {
             children: [
               Text(t.aboutText, style: theme.textTheme.bodySmall),
               const SizedBox(height: Gap.s),
-              Text('${t.appName} · ${t.version} 1.1.0',
+              const SizedBox(height: Gap.s),
+              Wordmark(width: t.isAr ? 92 : 112, latin: !t.isAr),
+              const SizedBox(height: Gap.xs),
+              Text('${t.version} 1.3',
                   style: theme.textTheme.labelMedium),
             ],
           ),
         ),
       ],
+    );
+  }
+}
+
+void _denied(BuildContext context, Strings t) =>
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(t.reminderDenied),
+      action: SnackBarAction(
+          label: t.openSettings, onPressed: ReminderService.openSettings),
+    ));
+
+/// Whether reminders will really arrive: allowed, on time, and when the
+/// next one is. Looks again whenever the user comes back from the phone's
+/// settings.
+class ReminderHealth extends StatefulWidget {
+  const ReminderHealth({super.key});
+
+  @override
+  State<ReminderHealth> createState() => _ReminderHealthState();
+}
+
+class _ReminderHealthState extends State<ReminderHealth>
+    with WidgetsBindingObserver {
+  bool? _allowed, _exact;
+  int _pending = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _look();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState s) {
+    if (s == AppLifecycleState.resumed) _look(changed: true);
+  }
+
+  Future<void> _look({bool changed = false}) async {
+    final allowed = await ReminderService.allowed();
+    final exact = await ReminderService.exact();
+    if (!mounted) return;
+    if (changed && (allowed != _allowed || exact != _exact)) {
+      await context.read<AppState>().rescheduleReminders();
+    }
+    final pending = await ReminderService.pending();
+    if (!mounted) return;
+    setState(() {
+      _allowed = allowed;
+      _exact = exact;
+      _pending = pending;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final state = context.watch<AppState>();
+    final t = state.t;
+    final next = state.nextDailyReminder;
+    if (_allowed == null) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: Gap.m),
+      child: ListGroup(children: [
+        if (_allowed == false)
+          ListRow(
+            icon: Icons.notifications_off_outlined,
+            titleColor: Palette.of(context).bad,
+            title: t.remindersBlocked,
+            subtitle: t.remindersBlockedHint,
+            onTap: ReminderService.openSettings,
+          )
+        else ...[
+          if (state.settings.reminderOn)
+            ListRow(
+              icon: Icons.notifications_active_outlined,
+              title: next == null || _pending == 0
+                  ? t.noneScheduled
+                  : t.nextReminder(
+                      next,
+                      MaterialLocalizations.of(context)
+                          .formatTimeOfDay(TimeOfDay.fromDateTime(next))),
+              subtitle: state.doneToday ? t.skipDoneToday : null,
+            ),
+          if (_exact == false)
+            ListRow(
+              icon: Icons.schedule_rounded,
+              title: t.exactTitle,
+              subtitle: t.exactHint,
+              onTap: ReminderService.askExact,
+            ),
+          ListRow(
+            icon: Icons.send_outlined,
+            title: t.testReminder,
+            subtitle: t.testReminderHint,
+            onTap: () async {
+              final ok =
+                  await ReminderService.test(t.reminderTitle, t.testReminderBody);
+              if (!ok && context.mounted) _denied(context, t);
+            },
+          ),
+        ],
+      ]),
     );
   }
 }

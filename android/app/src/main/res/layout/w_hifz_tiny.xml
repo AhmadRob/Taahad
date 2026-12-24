@@ -3,30 +3,11 @@
     android:id="@+id/w_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/widget_bg"
+    android:background="@drawable/widget_mist"
     android:layoutDirection="rtl"
     android:orientation="horizontal"
     android:gravity="center"
     android:padding="10dp">
-    <TextView
-        android:id="@+id/w_ret"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:textSize="26sp"
-        android:textColor="@color/w_accent"
-        android:maxLines="1"
-        android:ellipsize="end"
-        android:includeFontPadding="false"
-        android:textStyle="bold" />
-    <TextView
-        android:id="@+id/w_ret_label"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:textSize="12sp"
-        android:textColor="@color/w_muted"
-        android:maxLines="2"
-        android:ellipsize="end"
-        android:includeFontPadding="false"
-        android:layout_marginStart="10dp" />
-
+    <TextView android:id="@+id/h_ret" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="٩٠٪" android:textSize="24sp" android:textColor="@color/w_headline" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:textStyle="bold"  />
+    <TextView android:id="@+id/h_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="ثبات الحفظ" android:textSize="12sp" android:textColor="@color/w_muted" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:layout_marginStart="8dp" />
 </LinearLayout>

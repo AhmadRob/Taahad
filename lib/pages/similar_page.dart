@@ -6,6 +6,7 @@ import '../data/quran_source.dart';
 import '../models/verse_ref.dart';
 import '../services/similar_verses.dart';
 import '../state/app_state.dart';
+import '../widgets/brand.dart';
 import '../widgets/common.dart';
 import 'quiz_page.dart';
 
@@ -37,7 +38,7 @@ class _SimilarPageState extends State<SimilarPage> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const CircularProgressIndicator(strokeWidth: 3),
+                  const BrandLoader(),
                   const SizedBox(height: Gap.l),
                   Text(t.findingSimilar, style: theme.textTheme.bodySmall),
                 ],

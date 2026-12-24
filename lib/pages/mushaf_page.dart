@@ -15,6 +15,7 @@ import '../services/reader_player.dart';
 import '../services/similar_verses.dart';
 import '../state/app_state.dart';
 import '../widgets/brand.dart';
+import '../widgets/tafsir_section.dart';
 import '../widgets/aura.dart';
 import '../widgets/icons.dart';
 import '../widgets/mark.dart';
@@ -151,7 +152,7 @@ class _MushafPageState extends State<MushafPage> with WidgetsBindingObserver {
   /// Turn the page when the recitation moves past it.
   void _followPlayer() {
     final v = _player.current;
-    if (v != null) {
+    if (v != null && _player.playing) {
       final pg = QuranSource.page(v.surah, v.ayah);
       if (pg != _page && _controller.hasClients) {
         _controller.animateToPage(pg - 1,
@@ -196,9 +197,16 @@ class _MushafPageState extends State<MushafPage> with WidgetsBindingObserver {
 
   void _recitePage() {
     if (_player.active) {
-      _player.stop();
+      _player.toggle();
       return;
     }
+    final kept = _player.current;
+    if (kept != null && QuranSource.page(kept.surah, kept.ayah) == _page) {
+      _player.resume(); // put away on this page: go on from there
+      return;
+    }
+    // A new page: a kept stretch belongs to the old one.
+    _player.rangeStart = _player.rangeEnd = null;
     final first = QuranSource.versesOnPage(_page).first;
     _player.start(VerseRef(first[0], first[1]));
   }
@@ -250,7 +258,7 @@ class _MushafPageState extends State<MushafPage> with WidgetsBindingObserver {
     if (!MushafData.isLoaded) {
       return Scaffold(
           backgroundColor: p.surface,
-          body: const Center(child: CircularProgressIndicator()));
+          body: const Center(child: BrandLoader()));
     }
 
     final pinching = _pinchScale != null;
@@ -267,6 +275,10 @@ class _MushafPageState extends State<MushafPage> with WidgetsBindingObserver {
                 onPointerMove: _move,
                 onPointerUp: (e) => _up(e, state),
                 onPointerCancel: (e) => _up(e, state),
+                // A tap on the page puts the recitation bar away.
+                child: GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                onTap: _player.active ? _player.putAway : null,
                 child: PageView.builder(
                   controller: _controller,
                   // Keeps the pages on either side built and ready, so a
@@ -285,14 +297,14 @@ class _MushafPageState extends State<MushafPage> with WidgetsBindingObserver {
                   itemBuilder: (context, i) => MushafPageView(
                     page: i + 1,
                     colours: state.mushafColours,
-                    playing: _player.current,
+                    playing: _player.active ? _player.current : null,
                     highlight: _highlight,
                     textScale: scale,
                     onSurah: _openGoTo,
                     onJuz: _openIndex,
                     center: _HeaderTools(
                       lensOn: state.mushafColours,
-                      playing: _player.active,
+                      playing: _player.playing,
                       onLens: () {
                         HapticFeedback.selectionClick();
                         state.setMushafColours(!state.mushafColours);
@@ -304,6 +316,7 @@ class _MushafPageState extends State<MushafPage> with WidgetsBindingObserver {
                       verseSheet(context, v);
                     },
                   ),
+                ),
                 ),
               ),
             ),
@@ -330,13 +343,32 @@ class _MushafPageState extends State<MushafPage> with WidgetsBindingObserver {
             ),
 
           // Recitation: one quiet pill at the bottom.
-          if (_player.active)
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: MediaQuery.paddingOf(context).bottom + Gap.m,
-              child: Center(child: _PlayerPill(player: _player)),
+          Positioned(
+            left: Gap.m,
+            right: Gap.m,
+            bottom: MediaQuery.paddingOf(context).bottom + Gap.m,
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 220),
+              transitionBuilder: (child, a) => FadeTransition(
+                opacity: a,
+                child: SlideTransition(
+                  position: Tween(begin: const Offset(0, 0.5), end: Offset.zero)
+                      .animate(CurvedAnimation(
+                          parent: a, curve: Curves.easeOutCubic)),
+                  child: child,
+                ),
+              ),
+              child: _player.active
+                  ? Center(
+                      key: const ValueKey('bar'),
+                      heightFactor: 1,
+                      child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: _PlayerPill(player: _player)),
+                    )
+                  : const SizedBox.shrink(),
             ),
+          ),
         ],
       ),
     );
@@ -412,8 +444,9 @@ class _HeaderTools extends StatelessWidget {
   }
 }
 
-/// Recitation in progress: the verse, then repeat and speed, each one tap
-/// that cycles, and stop.
+/// The recitation bar: pause and go on, the verse, then repeat and speed,
+/// each one tap that cycles. Swiping it down puts it away, like a tap on
+/// the page. A soft green light keeps it visible over the text.
 class _PlayerPill extends StatelessWidget {
   const _PlayerPill({required this.player});
   final ReaderPlayer player;
@@ -441,9 +474,26 @@ class _PlayerPill extends StatelessWidget {
                 style: theme.textTheme.labelMedium?.copyWith(color: p.accent)),
           ),
         );
-    return Glass(
-      radius: BorderRadius.circular(40),
+    final dark = theme.brightness == Brightness.dark;
+    return GestureDetector(
+      onVerticalDragEnd: (d) {
+        if ((d.primaryVelocity ?? 0) > 150) player.putAway();
+      },
+      child: AnimatedContainer(
+      duration: const Duration(milliseconds: 300),
       padding: const EdgeInsetsDirectional.fromSTEB(6, 6, 14, 6),
+      decoration: BoxDecoration(
+        color: dark ? p.deep : p.surface,
+        borderRadius: BorderRadius.circular(40),
+        border: Border.all(color: p.linkA.withAlpha(dark ? 120 : 150)),
+        boxShadow: [
+          BoxShadow(
+            color: p.linkA.withAlpha(player.paused ? 60 : (dark ? 110 : 130)),
+            blurRadius: 26,
+            spreadRadius: 1,
+          ),
+        ],
+      ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -452,13 +502,18 @@ class _PlayerPill extends StatelessWidget {
             shape: const CircleBorder(),
             child: InkWell(
               customBorder: const CircleBorder(),
-              onTap: player.stop,
+              onTap: () {
+                HapticFeedback.selectionClick();
+                player.toggle();
+              },
               child: SizedBox(
                 width: 40,
                 height: 40,
                 child: Center(
                     child: SoundIcon(
-                        playing: true, color: p.onAccent, size: 18)),
+                        playing: player.playing,
+                        color: p.onAccent,
+                        size: 18)),
               ),
             ),
           ),
@@ -477,7 +532,10 @@ class _PlayerPill extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(t.nowReciting(v), style: theme.textTheme.labelLarge),
-                      Text(t.isAr ? reciter.ar : reciter.en,
+                      Text(
+                          player.paused
+                              ? t.pausedHint
+                              : (t.isAr ? reciter.ar : reciter.en),
                           style: theme.textTheme.bodySmall),
                     ],
                   ),
@@ -497,6 +555,7 @@ class _PlayerPill extends StatelessWidget {
             player.setSpeed(speeds[(i + 1) % speeds.length]);
           }),
         ],
+      ),
       ),
     );
   }
@@ -1106,6 +1165,10 @@ void verseSheet(BuildContext context, VerseRef v) {
                 style: AppTheme.quran(ctx,
                     size: 22, scale: state.settings.quranFontScale),
               ),
+              if (!t.isAr) ...[
+                const SizedBox(height: Gap.s),
+                Text(QuranSource.translation(v), style: theme.textTheme.bodyLarge),
+              ],
               const SizedBox(height: Gap.s),
               Row(
                 children: [
@@ -1174,15 +1237,7 @@ void verseSheet(BuildContext context, VerseRef v) {
               ),
               _LookAlikes(verse: v),
               const SizedBox(height: Gap.xl),
-              Text(t.tafsirTitle, style: theme.textTheme.titleMedium),
-              const SizedBox(height: Gap.s),
-              FutureBuilder<String>(
-                future: MushafData.tafsir(v),
-                builder: (ctx, snap) => Text(
-                  snap.data ?? t.tafsirLoading,
-                  style: theme.textTheme.bodyMedium?.copyWith(height: 1.8),
-                ),
-              ),
+              TafsirSection(verse: v),
             ],
           );
         },

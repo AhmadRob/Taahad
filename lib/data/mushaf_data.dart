@@ -34,7 +34,6 @@ class MushafData {
   static List<String>? _names;
   static double _maxUnits = 1;
   static int _upem = 1000;
-  static List<String>? _tafsir;
   static Future<void>? _loading;
 
   static bool get isLoaded => _pages != null;
@@ -105,20 +104,5 @@ class MushafData {
     final r = QuranSource.juzRanges(j);
     final s = r.keys.reduce((a, b) => a < b ? a : b);
     return QuranSource.page(s, r[s]![0]);
-  }
-
-  // ---- tafsir --------------------------------------------------------------
-
-  static Future<List<String>>? _tafsirLoading;
-
-  static Future<String> tafsir(VerseRef v) async {
-    _tafsir ??= await (_tafsirLoading ??= () async {
-      final raw = await rootBundle.loadString('assets/quran/tafsir.json');
-      return compute((String r) {
-        return ((jsonDecode(r) as Map<String, dynamic>)['text'] as List)
-            .cast<String>();
-      }, raw);
-    }());
-    return _tafsir![QuranSource.indexOf(v.surah, v.ayah)];
   }
 }

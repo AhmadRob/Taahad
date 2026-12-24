@@ -156,11 +156,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                                 ],
                               ),
                             ),
-                            Icon(
-                                _length == n
-                                    ? Icons.radio_button_checked_rounded
-                                    : Icons.radio_button_off_rounded,
-                                color: _length == n ? p.accent : p.muted),
+                            DiamondCheck(on: _length == n),
                           ],
                         ),
                       ),

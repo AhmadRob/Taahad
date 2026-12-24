@@ -1,4 +1,7 @@
+import 'dart:ui' show Color;
+
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
@@ -93,13 +96,85 @@ class ReminderService {
 
   static const _details = NotificationDetails(
     android: AndroidNotificationDetails(
-      'revision',
-      'Revision reminders',
-      channelDescription: 'Daily revision and Friday Al-Kahf reminders',
+      // A new channel: Android never raises the importance of an old one.
+      'reminders',
+      'التذكيرات',
+      channelDescription: 'المراجعة اليومية وسورة الكهف وقبل الصلاة',
+      importance: Importance.high,
+      priority: Priority.high,
+      color: Color(0xFF004D40),
       styleInformation: BigTextStyleInformation(''),
     ),
     iOS: DarwinNotificationDetails(),
   );
+
+  static AndroidFlutterLocalNotificationsPlugin? get _android =>
+      defaultTargetPlatform == TargetPlatform.android
+          ? _plugin.resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin>()
+          : null;
+
+  /// Whether the phone lets the app show notifications at all.
+  static Future<bool> allowed() async {
+    if (!_ready) return false;
+    try {
+      return await _android?.areNotificationsEnabled() ?? true;
+    } catch (_) {
+      return true;
+    }
+  }
+
+  /// Whether reminders can come on the minute (Android 12 and later ask).
+  static Future<bool> exact() async {
+    try {
+      return await _android?.canScheduleExactNotifications() ?? true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<void> askExact() async {
+    try {
+      await _android?.requestExactAlarmsPermission();
+    } catch (e) {
+      debugPrint('Exact alarms: $e');
+    }
+  }
+
+  static Future<AndroidScheduleMode> _mode() async => await exact()
+      ? AndroidScheduleMode.exactAllowWhileIdle
+      : AndroidScheduleMode.inexactAllowWhileIdle;
+
+  /// The app's page in the phone's own notification settings.
+  static Future<void> openSettings() async {
+    try {
+      await const MethodChannel('taahad/widget')
+          .invokeMethod('notificationSettings');
+    } catch (e) {
+      debugPrint('Notification settings: $e');
+    }
+  }
+
+  /// One notification straight away, so the user can see that they work.
+  static Future<bool> test(String title, String body) async {
+    if (!await requestPermission()) return false;
+    try {
+      await _plugin.show(999, title, body, _details);
+      return true;
+    } catch (e) {
+      lastError = e;
+      return false;
+    }
+  }
+
+  /// How many reminders the phone is holding.
+  static Future<int> pending() async {
+    try {
+      return (await _plugin.pendingNotificationRequests()).length;
+    } catch (_) {
+      return 0;
+    }
+  }
 
   /// Replaces every reminder whose id is in [ids] with [reminders].
   static Future<void> replace(
@@ -110,6 +185,7 @@ class ReminderService {
         await _plugin.cancel(id);
       } catch (_) {}
     }
+    final mode = await _mode();
     for (final r in reminders) {
       try {
       await _plugin.zonedSchedule(
@@ -118,7 +194,7 @@ class ReminderService {
         r.body,
         _nextWeekly(r.weekday, r.hour, r.minute),
         _details,
-        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        androidScheduleMode: mode,
         uiLocalNotificationDateInterpretation:
             UILocalNotificationDateInterpretation.absoluteTime,
         matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
@@ -154,6 +230,7 @@ class ReminderService {
       } catch (_) {}
     }
     final now = DateTime.now();
+    final mode = await _mode();
     for (final r in reminders) {
       if (!r.at.isAfter(now)) continue;
       try {
@@ -163,7 +240,7 @@ class ReminderService {
         r.body,
         tz.TZDateTime.from(r.at.toUtc(), tz.UTC),
         _details,
-        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        androidScheduleMode: mode,
         uiLocalNotificationDateInterpretation:
             UILocalNotificationDateInterpretation.absoluteTime,
       );
