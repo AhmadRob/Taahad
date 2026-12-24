@@ -69,6 +69,8 @@ jobs:
       - run: flutter pub get
       - name: Build APK
         run: flutter build apk --release
+      - name: Who signed it
+        run: $(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)/apksigner verify --print-certs build/app/outputs/flutter-apk/app-release.apk | grep SHA-256
       - uses: actions/upload-artifact@v4
         with:
           name: taahad-apk
