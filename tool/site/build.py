@@ -49,6 +49,5 @@ cut(root / 'assets/fonts/UthmanicHafs.ttf', 'hafs.woff2', uni='U+0020,U+0600-06F
 # ---- pictures of the app
 for lang in ('ar', 'en'):
     for n in ('today-part', 'quiz-wrong', 'hifz', 'parcel', 'parcel-good'):
-        src = 'prepare-2' if (lang, n) == ('en', 'parcel') else n
-        im = Image.open(shots / f'{lang}-teal-light-{src}.png').convert('RGB')
+        im = Image.open(shots / f'{lang}-teal-light-{n}.png').convert('RGB')
         im.resize((600, round(im.height * 600 / im.width)), Image.LANCZOS).save(out / f'img/{lang}-{n}.webp', quality=86, method=6)
