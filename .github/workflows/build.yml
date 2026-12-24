@@ -84,3 +84,14 @@ jobs:
           cp build/app/outputs/flutter-apk/app-release.apk Taahad-preview.apk
           gh release view v1.3-preview >/dev/null 2>&1 || gh release create v1.3-preview --target next --prerelease --title "v1.3 preview" --notes "Preview build from the next branch. Not on the Play Store yet."
           gh release upload v1.3-preview Taahad-preview.apk --clobber
+      # The live version: the website's download button points here.
+      - name: Publish the APK of the live version
+        if: github.ref == 'refs/heads/master'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          V=v$(grep '^version:' pubspec.yaml | sed 's/version: *//; s/+.*//')
+          cp build/app/outputs/flutter-apk/app-release.apk Taahad.apk
+          gh release view $V >/dev/null 2>&1 || gh release create $V --target master --latest --title "Taahad $V" --notes "Trial version for Android. Not on Google Play yet."
+          gh release upload $V Taahad.apk --clobber

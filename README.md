@@ -9,9 +9,10 @@
 
 A few minutes a day, only from what you know.
 
+[Website](https://ahmadrob.github.io/Taahad/site/) ·
 [Open the web app](https://ahmadrob.github.io/Taahad/) ·
 [See it with sample progress](https://ahmadrob.github.io/Taahad/?demo=1&lang=en) ·
-[Android preview (APK)](https://github.com/AhmadRob/Taahad/releases/tag/v1.3-preview) ·
+[Android (APK)](https://github.com/AhmadRob/Taahad/releases/latest/download/Taahad.apk) ·
 [Privacy](https://ahmadrob.github.io/Taahad/privacy.html)
 
 </div>
