@@ -35,7 +35,7 @@ class PageFonts {
 
   /// Loads [page] and the pages around it, so swiping is instant.
   static void prefetch(int page) {
-    for (final p in [page, page + 1, page - 1, page + 2, page - 2]) {
+    for (final p in [page, page + 1, page - 1, page + 2, page - 2, page + 3, page + 4, page - 3]) {
       if (p >= 1 && p <= 604) ensure(p);
     }
   }

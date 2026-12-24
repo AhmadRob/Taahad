@@ -71,6 +71,7 @@ class _MushafPageState extends State<MushafPage> with WidgetsBindingObserver {
     PageFonts.prefetch(_page);
     WidgetsBinding.instance.addObserver(this);
     _dwell.start();
+    _offerOffline();
     if (!_hintShown) {
       _hintShown = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -81,6 +82,30 @@ class _MushafPageState extends State<MushafPage> with WidgetsBindingObserver {
       });
     }
     _clearHighlightLater();
+  }
+
+  /// Once: offer to save every page on the phone, so pages turn
+  /// instantly (otherwise each page's font downloads the first time).
+  Future<void> _offerOffline() async {
+    final state = context.read<AppState>();
+    if (!PageFonts.canSaveOffline || state.askedOffline) return;
+    if (await PageFonts.savedCount() >= 600 || !mounted) return;
+    await state.setAskedOffline();
+    await Future.delayed(const Duration(seconds: 7));
+    if (!mounted) return;
+    final t = state.t;
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.showSnackBar(SnackBar(
+      duration: const Duration(seconds: 10),
+      content: Text(t.offlineOffer),
+      action: SnackBarAction(
+        label: t.download,
+        onPressed: () async {
+          await PageFonts.downloadAll((_) {});
+          messenger.showSnackBar(SnackBar(content: Text(t.offlineDone)));
+        },
+      ),
+    ));
   }
 
   void _clearHighlightLater() {
@@ -242,6 +267,9 @@ class _MushafPageState extends State<MushafPage> with WidgetsBindingObserver {
                 onPointerCancel: (e) => _up(e, state),
                 child: PageView.builder(
                   controller: _controller,
+                  // Keeps the pages on either side built and ready, so a
+                  // swipe never waits for a page to be laid out.
+                  allowImplicitScrolling: true,
                   physics: pinching
                       ? const NeverScrollableScrollPhysics()
                       : const PageScrollPhysics(),
@@ -430,15 +458,29 @@ class _PlayerPill extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: Gap.m),
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(t.nowReciting(v), style: theme.textTheme.labelLarge),
-              Text(t.isAr ? reciter.ar : reciter.en,
-                  style: theme.textTheme.bodySmall),
-            ],
+          const SizedBox(width: Gap.s),
+          // Tap the verse and reciter for all the options.
+          InkWell(
+            borderRadius: BorderRadius.circular(12),
+            onTap: () => recitationOptions(context),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(t.nowReciting(v), style: theme.textTheme.labelLarge),
+                      Text(t.isAr ? reciter.ar : reciter.en,
+                          style: theme.textTheme.bodySmall),
+                    ],
+                  ),
+                  Icon(Icons.expand_more_rounded, size: 18, color: p.muted),
+                ],
+              ),
+            ),
           ),
           const SizedBox(width: Gap.m),
           chip('×${t.number(player.repeat)}', () {
@@ -613,7 +655,7 @@ class _MushafPageViewState extends State<MushafPageView> {
         );
       }
       return Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 6),
         child: Column(
           children: [
             header,
@@ -686,8 +728,10 @@ class _ExactPage extends StatelessWidget {
         if (w > widest) widest = w;
       }
       final target = opening ? width * 0.78 : width;
+      // As large as the width allows, so lines fill the phone with normal
+      // gaps between words; only shrink if lines would collide.
       var size = widest == 0 ? 20.0 : 100 * target / widest;
-      if (size > lineH / 1.45) size = lineH / 1.45;
+      if (size > lineH / 1.12) size = lineH / 1.12;
 
       Widget line(QpcLine l) {
         if (l.surah > 0) return _SurahHeader(surah: l.surah, height: lineH, fontSize: size);
@@ -1200,6 +1244,11 @@ class _OfflineRowState extends State<OfflineMushafRow> {
               ),
               if (!all && _progress == null)
                 FilledButton.tonal(
+                  // The app's buttons are full width; in a row that breaks
+                  // the layout (it showed as an empty card).
+                  style: FilledButton.styleFrom(
+                      minimumSize: const Size(0, 40),
+                      padding: const EdgeInsets.symmetric(horizontal: Gap.l)),
                   onPressed: () async {
                     setState(() => _progress = 0);
                     await PageFonts.downloadAll(
@@ -1223,60 +1272,183 @@ class _OfflineRowState extends State<OfflineMushafRow> {
 }
 
 
-/// Repeat a stretch from [from] to a chosen verse, a chosen number of times.
-void _rangeSheet(BuildContext context, VerseRef from) {
-  final t = context.read<AppState>().t;
-  final last = QuranSource.verseCount(from.surah);
-  var end = (from.ayah + 4).clamp(from.ayah, last).toInt();
-  var loops = 3;
+/// Small labelled group of choice chips, used by the recitation sheets.
+Widget _choices<T>(BuildContext ctx, String label, List<T> values, T selected,
+    String Function(T) name, void Function(T) onPick) {
+  final p = Palette.of(ctx);
+  return Padding(
+    padding: const EdgeInsets.only(top: Gap.l),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: Theme.of(ctx).textTheme.labelLarge),
+        const SizedBox(height: Gap.s),
+        Wrap(
+          spacing: Gap.s,
+          runSpacing: Gap.s,
+          children: [
+            for (final v in values)
+              ChoiceChip(
+                showCheckmark: false,
+                selected: v == selected,
+                selectedColor: p.accentSoft,
+                label: Text(name(v)),
+                onSelected: (_) => onPick(v),
+              ),
+          ],
+        ),
+      ],
+    ),
+  );
+}
+
+/// Recitation options, opened from the player: reciter, repeat each
+/// verse, speed, and repeating a stretch.
+void recitationOptions(BuildContext context) {
+  final state = context.read<AppState>();
+  final player = ReaderPlayer.instance;
   showModalBottomSheet(
     context: context,
     showDragHandle: true,
+    isScrollControlled: true,
+    builder: (ctx) => DraggableScrollableSheet(
+      expand: false,
+      initialChildSize: 0.6,
+      maxChildSize: 0.9,
+      builder: (ctx, controller) => ListenableBuilder(
+        listenable: Listenable.merge([state, player]),
+        builder: (ctx, _) {
+          final t = state.t;
+          final theme = Theme.of(ctx);
+          return ListView(
+            controller: controller,
+            padding: const EdgeInsets.fromLTRB(Gap.page, 0, Gap.page, Gap.xl),
+            children: [
+              Text(t.recitationOptions, style: theme.textTheme.titleLarge),
+              _choices<String>(ctx, t.reciterTitle,
+                  [for (final r in reciters) r.folder], state.reciter,
+                  (f) => t.isAr ? reciterOf(f).ar : reciterOf(f).en, (f) {
+                state.setReciter(f);
+                // Carry on from the same verse in the new voice.
+                final c = player.current;
+                if (c != null) player.start(c);
+              }),
+              _choices<int>(ctx, t.repeatLabel, const [1, 2, 3, 5, 7, 10, 20],
+                  player.repeat, t.repeatTimes, player.setRepeat),
+              _choices<double>(ctx, t.speedLabel,
+                  const [0.5, 0.75, 1.0, 1.25, 1.5, 2.0], player.speed,
+                  (v) => '${v}x', player.setSpeed),
+              const SizedBox(height: Gap.l),
+              if (player.current != null)
+                OutlinedButton.icon(
+                  onPressed: () {
+                    Navigator.pop(ctx);
+                    _rangeSheet(context, player.current!);
+                  },
+                  icon: const Icon(Icons.repeat_rounded),
+                  label: Text(t.repeatRange),
+                ),
+              if (player.current != null) ...[
+                const SizedBox(height: Gap.s),
+                TextButton(
+                  onPressed: () {
+                    player.stop();
+                    Navigator.pop(ctx);
+                  },
+                  child: Text(t.stop),
+                ),
+              ],
+            ],
+          );
+        },
+      ),
+    ),
+  );
+}
+
+/// Repeat a stretch: choose where it starts and ends (across surahs too
+/// is not needed: within the surah), how many rounds, each verse's
+/// repeats, and the speed.
+void _rangeSheet(BuildContext context, VerseRef from) {
+  final state = context.read<AppState>();
+  final t = state.t;
+  final player = ReaderPlayer.instance;
+  final last = QuranSource.verseCount(from.surah);
+  var start = from.ayah;
+  var end = (from.ayah + 4).clamp(from.ayah, last).toInt();
+  var loops = 3;
+  var each = player.repeat;
+  var speed = player.speed;
+  showModalBottomSheet(
+    context: context,
+    showDragHandle: true,
+    isScrollControlled: true,
     builder: (ctx) => StatefulBuilder(
       builder: (ctx, setS) {
         final theme = Theme.of(ctx);
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(Gap.page, 0, Gap.page, Gap.l),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(t.repeatRange, style: theme.textTheme.titleMedium),
-                Text(t.rangeLine(from, end), style: theme.textTheme.bodySmall),
-                if (last > from.ayah)
-                  Slider(
-                    min: from.ayah.toDouble(),
-                    max: last.toDouble(),
-                    divisions: last - from.ayah,
-                    value: end.toDouble(),
-                    label: t.number(end),
-                    onChanged: (v) => setS(() => end = v.round()),
-                  ),
-                Wrap(
-                  spacing: Gap.s,
-                  children: [
-                    for (final n in const [1, 3, 5, 10, 0])
-                      ChoiceChip(
-                        showCheckmark: false,
-                        selected: loops == n,
-                        label: Text(n == 0 ? t.untilStopped : t.repeatTimes(n)),
-                        onSelected: (_) => setS(() => loops = n),
-                      ),
-                  ],
+        return DraggableScrollableSheet(
+          expand: false,
+          initialChildSize: 0.7,
+          maxChildSize: 0.92,
+          builder: (ctx, controller) => ListView(
+            controller: controller,
+            padding: const EdgeInsets.fromLTRB(Gap.page, 0, Gap.page, Gap.xl),
+            children: [
+              Text(t.repeatRange, style: theme.textTheme.titleLarge),
+              const SizedBox(height: Gap.xs),
+              Text(t.rangeFromTo(from.surah, start, end),
+                  style: theme.textTheme.titleMedium),
+              if (last > 1)
+                RangeSlider(
+                  min: 1,
+                  max: last.toDouble(),
+                  divisions: last - 1,
+                  values: RangeValues(start.toDouble(), end.toDouble()),
+                  labels: RangeLabels(t.number(start), t.number(end)),
+                  onChanged: (v) => setS(() {
+                    start = v.start.round();
+                    end = v.end.round();
+                  }),
                 ),
-                const SizedBox(height: Gap.l),
-                FilledButton.icon(
-                  onPressed: () {
-                    Navigator.pop(ctx);
-                    ReaderPlayer.instance
-                        .playRange(from, VerseRef(from.surah, end), loops);
-                  },
-                  icon: const SoundIcon(playing: false, size: 18),
-                  label: Text(t.recite),
-                ),
-              ],
-            ),
+              Wrap(
+                spacing: Gap.s,
+                children: [
+                  for (final (label, s0, e0) in [
+                    (t.rangeThisVerse, from.ayah, from.ayah),
+                    (t.rangeFive, from.ayah, (from.ayah + 4).clamp(1, last).toInt()),
+                    (t.rangeTen, from.ayah, (from.ayah + 9).clamp(1, last).toInt()),
+                    (t.rangeSurah, 1, last),
+                  ])
+                    ActionChip(
+                      label: Text(label),
+                      onPressed: () => setS(() {
+                        start = s0;
+                        end = e0;
+                      }),
+                    ),
+                ],
+              ),
+              _choices<int>(ctx, t.rangeRounds, const [1, 2, 3, 5, 7, 10, 20, 0],
+                  loops, (n) => n == 0 ? t.untilStopped : t.repeatTimes(n),
+                  (n) => setS(() => loops = n)),
+              _choices<int>(ctx, t.repeatLabel, const [1, 2, 3, 5, 10], each,
+                  t.repeatTimes, (n) => setS(() => each = n)),
+              _choices<double>(ctx, t.speedLabel,
+                  const [0.5, 0.75, 1.0, 1.25, 1.5], speed, (v) => '${v}x',
+                  (v) => setS(() => speed = v)),
+              const SizedBox(height: Gap.xl),
+              FilledButton.icon(
+                onPressed: () {
+                  Navigator.pop(ctx);
+                  player.setRepeat(each);
+                  player.setSpeed(speed);
+                  player.playRange(VerseRef(from.surah, start),
+                      VerseRef(from.surah, end), loops);
+                },
+                icon: const SoundIcon(playing: false, size: 18),
+                label: Text(t.recite),
+              ),
+            ],
           ),
         );
       },

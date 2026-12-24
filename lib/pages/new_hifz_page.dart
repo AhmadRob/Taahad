@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../widgets/icons.dart';
+import '../widgets/mushaf_marks.dart';
 
 import '../core/theme.dart';
 import '../data/quran_source.dart';
@@ -65,16 +66,35 @@ class _NewHifzPageState extends State<NewHifzPage> {
       builder: (ctx) => DraggableScrollableSheet(
         expand: false,
         initialChildSize: 0.7,
-        builder: (ctx, c) => ListView(
+        // Padded like every other list (the rows used to touch the edge).
+        builder: (ctx, c) => ListView.separated(
           controller: c,
-          children: [
-            for (var i = 1; i <= 114; i++)
-              ListTile(
-                title: Text(t.surahName(i)),
-                subtitle: Text(t.verseCount(QuranSource.verseCount(i))),
-                onTap: () => Navigator.pop(ctx, i),
+          padding: const EdgeInsets.fromLTRB(Gap.page, 0, Gap.page, Gap.xl),
+          itemCount: 114,
+          separatorBuilder: (_, __) =>
+              Divider(height: 1, color: Palette.of(ctx).line),
+          itemBuilder: (ctx, k) {
+            final i = k + 1;
+            return InkWell(
+              onTap: () => Navigator.pop(ctx, i),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: Gap.m),
+                child: Row(
+                  children: [
+                    SizedBox(
+                        width: 36,
+                        child: Center(child: VerseNumber(i, size: 22))),
+                    const SizedBox(width: Gap.m),
+                    Expanded(
+                        child: Text(t.surahName(i),
+                            style: Theme.of(ctx).textTheme.titleMedium)),
+                    Text(t.verseCount(QuranSource.verseCount(i)),
+                        style: Theme.of(ctx).textTheme.bodySmall),
+                  ],
+                ),
               ),
-          ],
+            );
+          },
         ),
       ),
     );

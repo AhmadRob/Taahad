@@ -64,6 +64,7 @@ class AppState extends ChangeNotifier {
   static const _kLastPage = 'lastPage';
   static const _kMushafColours = 'mushafColours';
   static const _kReading = 'reading';
+  static const _kAskedOffline = 'askedOffline';
   static const _kBookmarks = 'bookmarks';
   static const _kReaderScale = 'readerScale';
   static const _kWordMisses = 'wordMisses';
@@ -423,6 +424,10 @@ class AppState extends ChangeNotifier {
   int get readingSecondsTotal =>
       reading.values.fold(0, (a, d) => a + d.seconds);
   ReadingDay get readingToday => reading[todayNumber()] ?? ReadingDay();
+
+  /// Whether the reader has offered to save the whole Mushaf once.
+  bool get askedOffline => _prefs.getBool(_kAskedOffline) ?? false;
+  Future<void> setAskedOffline() => _prefs.setBool(_kAskedOffline, true);
 
   Future<void> markPageRead(int page) async {
     if (!khatmaActive || !khatmaRead.add(page)) return;

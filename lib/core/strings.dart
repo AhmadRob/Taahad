@@ -958,6 +958,18 @@ class Strings {
   }
 
   String get pagesChanged => _p('صفحات تغيّر لونها', 'Pages that changed colour');
+  String get offlineOffer => _p(
+      'لتقليب أسرع: احفظ صفحات المصحف كلها على هاتفك (قرابة ١٥٠ م.ب، مرة واحدة).',
+      'For instant page turns, save the whole Mushaf on your phone (about 150 MB, once).');
+  String get recitationOptions => _p('خيارات التلاوة', 'Recitation options');
+  String rangeFromTo(int surah, int a, int b) => isAr
+      ? '${surahName(surah)}: من الآية ${number(a)} إلى ${number(b)}'
+      : '${surahName(surah)}: verses $a to $b';
+  String get rangeThisVerse => _p('هذه الآية', 'This verse');
+  String get rangeFive => _p('خمس آيات', 'Five verses');
+  String get rangeTen => _p('عشر آيات', 'Ten verses');
+  String get rangeSurah => _p('السورة كلها', 'Whole surah');
+  String get rangeRounds => _p('كرّر المقطع', 'Repeat the stretch');
   String get widgetRetention => _p('ثبات الحفظ', 'Hifz holding');
   String get widgetWeakTitle => _p('سور تحتاج مراجعة', 'Surahs to revise');
   String get widgetWeakEmpty => _p('حفظك ثابت، ما شاء الله', 'Your hifz is holding');
