@@ -1384,7 +1384,6 @@ class _OfflineRowState extends State<OfflineMushafRow> {
 /// Small labelled group of choice chips, used by the recitation sheets.
 Widget _choices<T>(BuildContext ctx, String label, List<T> values, T selected,
     String Function(T) name, void Function(T) onPick) {
-  final p = Palette.of(ctx);
   return Padding(
     padding: const EdgeInsets.only(top: Gap.l),
     child: Column(
