@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -53,6 +54,14 @@ class _MushafPageState extends State<MushafPage> {
   bool get _hide => _hideLevel > 0;
   final Set<VerseRef> _missed = {}; // verses counted wrong this session
   int? _scrubPage;
+  int? _scrubStart;
+  bool _dialOpen = false;
+  bool _peek = false; // memory lens held open
+
+  MemoryLevel? _pageLevel(AppState state, int page) {
+    final verses = state.portionByPage[page];
+    return verses == null ? null : state.levelOfVerses(verses);
+  }
   Timer? _readTimer;
   final Set<VerseRef> _shown = {};
   final Set<String> _shownWords = {};
@@ -74,15 +83,12 @@ class _MushafPageState extends State<MushafPage> {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            duration: const Duration(seconds: 4),
+            duration: const Duration(seconds: 7),
             content: Text(context.read<AppState>().t.readerHowTo)));
       });
     }
     _clearHighlightLater();
     // Show the controls on open, then get out of the way of the page.
-    Future.delayed(const Duration(seconds: 3), () {
-      if (mounted && !_touched) setState(() => _chrome = false);
-    });
   }
 
   bool _touched = false;
@@ -245,7 +251,8 @@ class _MushafPageState extends State<MushafPage> {
           body: const Center(child: CircularProgressIndicator()));
     }
 
-    final showPage = _dragPage?.round() ?? _page;
+    final showPage = _scrubPage ?? _dragPage?.round() ?? _page;
+    final colours = state.mushafColours || _peek;
     final first = QuranSource.versesOnPage(showPage).first;
     final juz = QuranSource.juzOf(first[0], first[1]);
     final surahs = {for (final v in QuranSource.versesOnPage(showPage)) v[0]};
@@ -273,7 +280,7 @@ class _MushafPageState extends State<MushafPage> {
                   },
                   itemBuilder: (context, i) => MushafPageView(
                     page: i + 1,
-                    colours: state.mushafColours && !_hide,
+                    colours: colours && !_hide,
                     hide: _hide,
                     hideLevel: _hideLevel,
                     shown: _shown,
@@ -312,52 +319,35 @@ class _MushafPageState extends State<MushafPage> {
             const Positioned(
                 left: 0, right: 0, bottom: 0, height: 260, child: _BreathingGlow()),
 
-          // Edge scrubber: slide along the left edge to fly through pages.
-          Positioned(
+          // The memory lens chip: the app's main feature, always explained.
+          AnimatedPositioned(
+            duration: const Duration(milliseconds: 240),
+            curve: Curves.easeOutCubic,
+            top: colours && !_hide ? MediaQuery.paddingOf(context).top + 30 : -90,
             left: 0,
-            top: 90,
-            bottom: 150,
-            width: 26,
-            child: LayoutBuilder(builder: (context, c) {
-              int pageAt(double dy) =>
-                  (1 + (dy / c.maxHeight).clamp(0.0, 1.0) * 603).round();
-              return GestureDetector(
-                behavior: HitTestBehavior.translucent,
-                onVerticalDragStart: (d) => setState(() {
-                  _touched = true;
-                  _scrubPage = pageAt(d.localPosition.dy);
-                }),
-                onVerticalDragUpdate: (d) {
-                  final pg = pageAt(d.localPosition.dy);
-                  if (pg == _scrubPage) return;
-                  final before = QuranSource.versesOnPage(_scrubPage ?? pg).first[0];
-                  final now = QuranSource.versesOnPage(pg).first[0];
-                  if (before != now) HapticFeedback.selectionClick();
-                  setState(() => _scrubPage = pg);
-                },
-                onVerticalDragEnd: (_) {
-                  final pg = _scrubPage;
-                  setState(() => _scrubPage = null);
-                  if (pg != null) _jump(pg);
-                },
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: AnimatedOpacity(
-                    duration: const Duration(milliseconds: 200),
-                    opacity: _chrome || _scrubPage != null ? 1 : 0,
-                    child: Container(
-                      width: 3,
-                      margin: const EdgeInsets.only(left: 4),
-                      decoration: BoxDecoration(
-                        color: p.accent.withValues(alpha: 0.35),
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    ),
-                  ),
-                ),
-              );
-            }),
+            right: 0,
+            child: Center(
+              child: _LensChip(
+                peeking: _peek && !state.mushafColours,
+                onOff: () => state.setMushafColours(false),
+              ),
+            ),
           ),
+
+          // Back to the exact page after changing the text size.
+          if (state.readerScale != 1.0)
+            Positioned(
+              top: MediaQuery.paddingOf(context).top + 30,
+              left: Gap.l,
+              child: ActionChip(
+                visualDensity: VisualDensity.compact,
+                avatar: const Icon(Icons.restart_alt_rounded, size: 18),
+                label: Text(t.exactPage),
+                onPressed: () => state.setReaderScale(1.0),
+              ),
+            ),
+
+          // Page bubble while sliding the circle.
           if (_scrubPage != null)
             Positioned.fill(
               child: IgnorePointer(
@@ -379,11 +369,15 @@ class _MushafPageState extends State<MushafPage> {
                               height: 1.2,
                               color: p.accent),
                         ),
-                        Text(t.juzAndPage(
-                            QuranSource.juzOf(
-                                QuranSource.versesOnPage(_scrubPage!).first[0],
-                                QuranSource.versesOnPage(_scrubPage!).first[1]),
-                            _scrubPage!),
+                        Text(
+                            t.juzHizbPage(
+                                QuranSource.juzOf(
+                                    QuranSource.versesOnPage(_scrubPage!).first[0],
+                                    QuranSource.versesOnPage(_scrubPage!).first[1]),
+                                quarterOf(VerseRef(
+                                    QuranSource.versesOnPage(_scrubPage!).first[0],
+                                    QuranSource.versesOnPage(_scrubPage!).first[1])),
+                                _scrubPage!),
                             style: theme.textTheme.bodyMedium),
                       ],
                     ),
@@ -392,170 +386,100 @@ class _MushafPageState extends State<MushafPage> {
               ),
             ),
 
-          // Top bar
-          AnimatedPositioned(
-            duration: const Duration(milliseconds: 220),
-            curve: Curves.easeOut,
-            top: _chrome ? 0 : -140,
-            left: 0,
-            right: 0,
-            child: Material(
-              color: p.surface,
-              child: SafeArea(
-                bottom: false,
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.fromSTEB(
-                      Gap.xs, Gap.xs, Gap.xs, Gap.xs),
-                  child: Row(
-                    children: [
-                      IconButton(
-                        onPressed: () => Navigator.of(context).maybePop(),
-                        icon: const Icon(Icons.arrow_back_rounded),
-                      ),
-                      Expanded(
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(Gap.radiusSmall),
-                          onTap: _openIndex,
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                                vertical: 4, horizontal: 4),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(children: [
-                                  Flexible(
-                                    child: Text(
-                                        surahs.map(t.surahName).join(' · '),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: theme.textTheme.titleMedium),
-                                  ),
-                                  Icon(Icons.expand_more_rounded,
-                                      size: 20, color: p.muted),
-                                ]),
-                                Text(
-                                    t.juzHizbPage(juz,
-                                        quarterOf(VerseRef(first[0], first[1])),
-                                        showPage),
-                                    style: theme.textTheme.bodySmall),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                      if (state.readerScale != 1.0)
-                        Padding(
-                          padding: const EdgeInsetsDirectional.only(end: 4),
-                          child: ActionChip(
-                            visualDensity: VisualDensity.compact,
-                            avatar: const Icon(Icons.restart_alt_rounded, size: 18),
-                            label: Text(t.exactPage),
-                            onPressed: () => state.setReaderScale(1.0),
-                          ),
-                        ),
-                      IconButton(
-                        tooltip: t.search,
-                        onPressed: _openSearch,
-                        icon: const Icon(Icons.search_rounded),
-                      ),
-                      IconButton(
-                        tooltip: t.textSize,
-                        onPressed: () => readerOptions(context),
-                        icon: const Icon(Icons.text_fields_rounded),
-                      ),
-
-                    ],
-                  ),
-                ),
+          // Dial open: dim the page; a tap anywhere closes it.
+          if (_dialOpen)
+            Positioned.fill(
+              child: GestureDetector(
+                onTap: () => setState(() => _dialOpen = false),
+                child: ColoredBox(color: Colors.black.withValues(alpha: 0.28)),
               ),
             ),
-          ),
 
-          // Legend, so the colours always explain themselves.
-          AnimatedPositioned(
-            duration: const Duration(milliseconds: 220),
-            curve: Curves.easeOut,
-            top: _chrome && state.mushafColours && !_hide
-                ? MediaQuery.paddingOf(context).top + 62
-                : -60,
+          // Recitation: a small floating player above the circle.
+          if (_player.active)
+            Positioned(
+              left: Gap.l,
+              right: Gap.l,
+              bottom: MediaQuery.paddingOf(context).bottom + 96,
+              child: Glass(
+                radius: BorderRadius.circular(Gap.radius + 4),
+                padding: const EdgeInsets.fromLTRB(Gap.l, Gap.s, Gap.s, Gap.s),
+                child: _PlayerBar(player: _player),
+              ),
+            ),
+
+          // The circle and its dial.
+          Positioned(
             left: 0,
             right: 0,
-            child: const Center(child: _Legend()),
-          ),
-
-          // Bottom: player, or page slider and tools
-          AnimatedPositioned(
-            duration: const Duration(milliseconds: 220),
-            curve: Curves.easeOut,
-            bottom: _chrome || _player.active ? 0 : -240,
-            left: 0,
-            right: 0,
-            child: Material(
-              color: p.surface,
-              child: SafeArea(
-                top: false,
-                child: Padding(
-                  padding:
-                      const EdgeInsets.fromLTRB(Gap.l, Gap.xs, Gap.l, Gap.s),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (_player.active) _PlayerBar(player: _player),
-                      if (_chrome && !_player.active) ...[
-                        _PageTrack(
-                          page: _dragPage?.round() ?? _page,
-                          onDrag: (pg) {
-                            if (pg != _dragPage?.round()) {
-                              HapticFeedback.selectionClick();
-                            }
-                            setState(() {
-                              _touched = true;
-                              _dragPage = pg.toDouble();
-                            });
-                          },
-                          onEnd: (pg) {
-                            setState(() => _dragPage = null);
-                            _jump(pg);
-                          },
-                        ),
-                        const SizedBox(height: Gap.xs),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceAround,
-                          children: [
-                            _Tool(
-                                icon: Icons.format_list_bulleted_rounded,
-                                label: t.index,
-                                onTap: () => _openIndex()),
-                            _Tool(
-                                icon: Icons.play_circle_outline_rounded,
-                                label: t.recite,
-                                onTap: _reciteFromPageTop),
-                            _Tool(
-                                icon: _hide
-                                    ? Icons.visibility_off_rounded
-                                    : Icons.visibility_outlined,
-                                label: t.hideMode,
-                                active: _hide,
-                                onTap: () => _toggleHide(state)),
-                            _ColoursTool(
-                              on: state.mushafColours,
-                              onTap: () {
-                                final on = !state.mushafColours;
-                                state.setMushafColours(on);
-                                HapticFeedback.selectionClick();
-                              },
-                            ),
-                            _Tool(
-                                icon: pageMarked
-                                    ? Icons.bookmark_rounded
-                                    : Icons.bookmark_outline_rounded,
-                                label: t.bookmarksTab,
-                                active: pageMarked,
-                                onTap: () => _openIndex(3)),
-                          ],
-                        ),
-                      ],
+            bottom: MediaQuery.paddingOf(context).bottom + 18,
+            child: AnimatedOpacity(
+              duration: const Duration(milliseconds: 220),
+              opacity: _chrome || _dialOpen ? 1 : 0,
+              child: IgnorePointer(
+                ignoring: !(_chrome || _dialOpen),
+                child: Center(
+                  child: _ReaderDial(
+                    open: _dialOpen,
+                    page: showPage,
+                    level: _pageLevel(state, showPage),
+                    lensOn: state.mushafColours,
+                    peeking: _peek,
+                    actions: [
+                      _DialAction(Icons.format_list_bulleted_rounded, t.index,
+                          () => _openIndex()),
+                      _DialAction(Icons.search_rounded, t.search, _openSearch),
+                      _DialAction(Icons.play_arrow_rounded, t.recite,
+                          _reciteFromPageTop),
+                      _DialAction(Icons.blur_on_rounded, t.lensName, () {
+                        state.setMushafColours(!state.mushafColours);
+                      }, highlight: true, active: state.mushafColours),
+                      _DialAction(
+                          _hide
+                              ? Icons.visibility_off_rounded
+                              : Icons.visibility_outlined,
+                          t.hideMode,
+                          () => _toggleHide(state),
+                          active: _hide),
+                      _DialAction(Icons.text_fields_rounded, t.textSize,
+                          () => readerOptions(context)),
+                      _DialAction(
+                          pageMarked
+                              ? Icons.bookmark_rounded
+                              : Icons.bookmark_outline_rounded,
+                          t.bookmarksTab,
+                          () => _openIndex(3),
+                          active: pageMarked),
+                      _DialAction(Icons.close_rounded, t.closeReader,
+                          () => Navigator.of(context).maybePop()),
                     ],
+                    onToggle: () {
+                      HapticFeedback.selectionClick();
+                      setState(() => _dialOpen = !_dialOpen);
+                    },
+                    onAction: () => setState(() => _dialOpen = false),
+                    onPeek: (on) {
+                      if (on) HapticFeedback.mediumImpact();
+                      setState(() => _peek = on);
+                    },
+                    onScrub: (delta) {
+                      final base = _scrubStart ?? _page;
+                      _scrubStart ??= _page;
+                      final pg = (base + delta).clamp(1, MushafPage.pageCount).toInt();
+                      if (pg != _scrubPage) HapticFeedback.selectionClick();
+                      setState(() {
+                        _touched = true;
+                        _scrubPage = pg;
+                      });
+                    },
+                    onScrubEnd: () {
+                      final pg = _scrubPage;
+                      setState(() {
+                        _scrubPage = null;
+                        _scrubStart = null;
+                      });
+                      if (pg != null) _jump(pg);
+                    },
                   ),
                 ),
               ),
@@ -1865,5 +1789,284 @@ class _PageTrack extends StatelessWidget {
         ),
       );
     });
+  }
+}
+
+
+class _DialAction {
+  const _DialAction(this.icon, this.label, this.onTap,
+      {this.highlight = false, this.active = false});
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  final bool highlight; // the memory lens: the app's main feature
+  final bool active;
+}
+
+/// The reader's one control: a small glowing circle at the bottom.
+/// Tap: the services fan out above it. Slide sideways: move through pages.
+/// Hold: the memory lens, verses coloured by memory while you hold.
+/// Its ring shows this page's memory level.
+class _ReaderDial extends StatefulWidget {
+  const _ReaderDial({
+    required this.open,
+    required this.page,
+    required this.level,
+    required this.lensOn,
+    required this.peeking,
+    required this.actions,
+    required this.onToggle,
+    required this.onAction,
+    required this.onPeek,
+    required this.onScrub,
+    required this.onScrubEnd,
+  });
+  final bool open;
+  final int page;
+  final MemoryLevel? level;
+  final bool lensOn;
+  final bool peeking;
+  final List<_DialAction> actions;
+  final VoidCallback onToggle;
+  final VoidCallback onAction;
+  final ValueChanged<bool> onPeek;
+  final ValueChanged<int> onScrub; // pages moved, + forward
+  final VoidCallback onScrubEnd;
+
+  @override
+  State<_ReaderDial> createState() => _ReaderDialState();
+}
+
+class _ReaderDialState extends State<_ReaderDial>
+    with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 320));
+  double _dx = 0;
+
+  @override
+  void didUpdateWidget(covariant _ReaderDial old) {
+    super.didUpdateWidget(old);
+    if (widget.open != old.open) {
+      widget.open ? _c.forward() : _c.reverse();
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.watch<AppState>().t;
+    final p = Palette.of(context);
+    final theme = Theme.of(context);
+    const orb = 64.0, radius = 128.0, w = 340.0, h = 200.0;
+    final n = widget.actions.length;
+    final ringColor = widget.level == null
+        ? p.line
+        : strengthColor(widget.level!, p);
+    final lit = widget.lensOn || widget.peeking;
+
+    return SizedBox(
+      width: w,
+      height: h,
+      child: Stack(
+        clipBehavior: Clip.none,
+        alignment: Alignment.bottomCenter,
+        children: [
+          // Services on an arc above the circle.
+          for (var i = 0; i < n; i++)
+            AnimatedBuilder(
+              animation: _c,
+              builder: (context, _) {
+                // Stagger: each item follows the one before it.
+                final start = i / n * 0.45;
+                final v = Curves.easeOutBack.transform(
+                    ((_c.value - start) / (1 - start)).clamp(0.0, 1.0));
+                final angle = math.pi - (i / (n - 1)) * math.pi; // left to right
+                final r = radius * v;
+                final x = r * math.cos(angle);
+                final y = r * math.sin(angle) * 0.92;
+                final a = widget.actions[i];
+                return Positioned(
+                  bottom: orb / 2 - 26 + y,
+                  left: w / 2 - 34 + x,
+                  child: IgnorePointer(
+                    ignoring: _c.value < 0.9,
+                    child: Opacity(
+                      opacity: v.clamp(0.0, 1.0),
+                      child: SizedBox(
+                        width: 68,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            GestureDetector(
+                              onTap: () {
+                                HapticFeedback.selectionClick();
+                                widget.onAction();
+                                a.onTap();
+                              },
+                              child: Container(
+                                width: 52,
+                                height: 52,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: a.highlight
+                                      ? p.accent
+                                      : a.active
+                                          ? p.accentSoft
+                                          : p.surface,
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: (a.highlight ? p.accent : Colors.black)
+                                          .withValues(alpha: a.highlight ? 0.45 : 0.15),
+                                      blurRadius: a.highlight ? 22 : 12,
+                                      offset: const Offset(0, 4),
+                                    ),
+                                  ],
+                                ),
+                                child: Icon(a.icon,
+                                    color: a.highlight ? p.onAccent : p.accent),
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(a.label,
+                                maxLines: 1,
+                                overflow: TextOverflow.visible,
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                    color: Colors.white,
+                                    shadows: const [
+                                      Shadow(blurRadius: 6, color: Colors.black54)
+                                    ])),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+
+          // The circle.
+          Positioned(
+            bottom: 0,
+            child: GestureDetector(
+              onTap: widget.onToggle,
+              onLongPressStart: (_) => widget.onPeek(true),
+              onLongPressEnd: (_) => widget.onPeek(false),
+              onHorizontalDragStart: (_) => _dx = 0,
+              onHorizontalDragUpdate: (d) {
+                _dx += d.delta.dx;
+                // Right to left, like the book: sliding left goes forward.
+                widget.onScrub((-_dx / 14).round());
+              },
+              onHorizontalDragEnd: (_) => widget.onScrubEnd(),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 260),
+                width: orb,
+                height: orb,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: (lit ? ringColor : p.accent)
+                          .withValues(alpha: lit ? 0.6 : 0.25),
+                      blurRadius: lit ? 34 : 20,
+                      spreadRadius: lit ? 2 : 0,
+                    ),
+                  ],
+                ),
+                child: Glass(
+                  radius: BorderRadius.circular(orb),
+                  child: CustomPaint(
+                    painter: _RingPainter(ringColor, lit ? 5 : 3.5),
+                    child: Center(
+                      child: widget.open
+                          ? Icon(Icons.close_rounded, color: p.ink)
+                          : Text(t.number(widget.page),
+                              style: theme.textTheme.labelLarge
+                                  ?.copyWith(fontWeight: FontWeight.w700)),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RingPainter extends CustomPainter {
+  _RingPainter(this.color, this.width);
+  final Color color;
+  final double width;
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = size.shortestSide / 2 - width / 2 - 2;
+    canvas.drawCircle(
+        size.center(Offset.zero),
+        r,
+        Paint()
+          ..color = color
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = width);
+  }
+
+  @override
+  bool shouldRepaint(_RingPainter old) =>
+      old.color != color || old.width != width;
+}
+
+/// Shown at the top while the memory lens is on: what it is and what the
+/// colours mean. Tap to turn it off.
+class _LensChip extends StatelessWidget {
+  const _LensChip({required this.peeking, required this.onOff});
+  final bool peeking;
+  final VoidCallback onOff;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.watch<AppState>().t;
+    final p = Palette.of(context);
+    final theme = Theme.of(context);
+    Widget item(Color c, String label) => Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 5),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Container(
+                width: 10,
+                height: 10,
+                decoration: BoxDecoration(
+                    color: c, borderRadius: BorderRadius.circular(3))),
+            const SizedBox(width: 4),
+            Text(label, style: theme.textTheme.labelSmall),
+          ]),
+        );
+    return GestureDetector(
+      onTap: peeking ? null : onOff,
+      child: Glass(
+        radius: BorderRadius.circular(22),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(Icons.blur_on_rounded, size: 18, color: p.accent),
+          const SizedBox(width: 4),
+          Text(t.lensName,
+              style: theme.textTheme.labelMedium
+                  ?.copyWith(color: p.accent, fontWeight: FontWeight.w700)),
+          const SizedBox(width: 6),
+          item(p.accent.withAlpha(90), t.legendStrong),
+          item(p.accent.withAlpha(45), t.legendSteady),
+          item(p.bad.withAlpha(120), t.legendWeak),
+          if (!peeking) ...[
+            const SizedBox(width: 2),
+            Icon(Icons.close_rounded, size: 16, color: p.muted),
+          ],
+        ]),
+      ),
+    );
   }
 }

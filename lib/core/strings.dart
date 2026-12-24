@@ -868,8 +868,11 @@ class Strings {
       ? 'الجزء ${number(juz)} · ${hizbLine(quarter)} · الصفحة ${number(page)}'
       : 'Juz $juz · ${hizbLine(quarter)} · page $page';
 
-  String get readerHowTo => _p('المس الصفحة لتظهر الأدوات أو تختفي، واضغط مطولًا على آية لخدماتها.',
-      'Tap the page to show or hide the tools. Press and hold a verse for its options.');
+  String get readerHowTo => _p(
+      'الدائرة أسفل الصفحة: المسها للخدمات، واسحبها يمينًا ويسارًا لتقليب الصفحات، واضغط عليها مطولًا لترى عدسة الحفظ. واضغط مطولًا على آية لخدماتها.',
+      'The circle below the page: tap it for services, slide it to turn pages, hold it for the memory lens. Hold a verse for its options.');
+  String get lensName => _p('عدسة الحفظ', 'Memory lens');
+  String get closeReader => _p('خروج', 'Close');
   String get coloursShort => _p('ألوان الحفظ', 'Memory colours');
 }
 
