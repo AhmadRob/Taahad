@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../widgets/ask.dart';
 import '../widgets/icons.dart';
 
 import '../core/day.dart';
@@ -83,8 +84,8 @@ class _ListeningPageState extends State<ListeningPage> {
       if (!mounted) return;
       final t = state.t;
       Navigator.of(context).pop();
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text('${t.sessionDone}. ${t.correctOf(_right, _items.length)}')));
+      notify(ScaffoldMessenger.of(context),
+          '${t.sessionDone}. ${t.correctOf(_right, _items.length)}');
       return;
     }
     setState(() {

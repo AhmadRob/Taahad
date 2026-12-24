@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../widgets/ask.dart';
 import '../widgets/icons.dart';
 
 import '../core/theme.dart';
@@ -119,21 +120,16 @@ class _QuizPageState extends State<QuizPage> {
       return;
     }
     final t = context.read<AppState>().t;
-    final leave = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(t.leaveSessionTitle),
-        content: Text(t.leaveSessionBody),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: Text(t.keepGoing)),
-          TextButton(
-              onPressed: () => Navigator.pop(ctx, true), child: Text(t.leave)),
-        ],
-      ),
+    final leave = await ask(
+      context,
+      title: t.leaveSessionTitle,
+      body: t.leaveSessionBody,
+      yes: t.leave,
+      no: t.keepGoing,
+      stay: true,
+      closeness: _answers.length / widget.questions.length,
     );
-    if (leave == true && mounted) {
+    if (leave && mounted) {
       context.read<AppState>().refreshToday();
       Navigator.of(context).pop();
     }

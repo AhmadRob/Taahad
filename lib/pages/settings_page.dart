@@ -12,6 +12,7 @@ import '../models/question.dart';
 import '../services/reminder_service.dart';
 import '../data/reciters.dart';
 import '../state/app_state.dart';
+import '../widgets/ask.dart';
 import '../widgets/brand.dart';
 import '../widgets/common.dart';
 import 'portion_page.dart';
@@ -214,8 +215,7 @@ class SettingsPage extends StatelessWidget {
                   types.remove(type);
                 }
                 if (types.isEmpty) {
-                  ScaffoldMessenger.of(context)
-                      .showSnackBar(SnackBar(content: Text(t.keepOneType)));
+                  notify(ScaffoldMessenger.of(context), t.keepOneType);
                   return;
                 }
                 state.updateSettings(s.copyWith(questionTypes: types));
@@ -337,23 +337,17 @@ class SettingsPage extends StatelessWidget {
             titleColor: p.bad,
             trailing: const SizedBox.shrink(),
             onTap: () async {
-              final yes = await showDialog<bool>(
-                context: context,
-                builder: (ctx) => AlertDialog(
-                  title: Text(t.resetTitle),
-                  content: Text(t.resetBody),
-                  actions: [
-                    TextButton(
-                        onPressed: () => Navigator.pop(ctx, false),
-                        child: Text(t.cancel)),
-                    TextButton(
-                        onPressed: () => Navigator.pop(ctx, true),
-                        style: TextButton.styleFrom(foregroundColor: p.bad),
-                        child: Text(t.reset)),
-                  ],
-                ),
-              );
-              if (yes == true) await state.resetProgress();
+              final yes = await ask(context,
+                  title: t.resetTitle,
+                  body: t.resetBody,
+                  yes: t.reset,
+                  no: t.cancel,
+                  danger: true);
+              if (!yes) return;
+              await state.resetProgress();
+              if (context.mounted) {
+                notify(ScaffoldMessenger.of(context), t.resetDone);
+              }
             },
           ),
         ]),
@@ -378,12 +372,10 @@ class SettingsPage extends StatelessWidget {
 }
 
 void _denied(BuildContext context, Strings t) =>
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      persist: false,
-      content: Text(t.reminderDenied),
-      action: SnackBarAction(
-          label: t.openSettings, onPressed: ReminderService.openSettings),
-    ));
+    notify(ScaffoldMessenger.of(context), t.reminderDenied,
+        action: t.openSettings,
+        onAction: ReminderService.openSettings,
+        seconds: 8);
 
 /// Whether reminders will really arrive: allowed, on time, and when the
 /// next one is. Looks again whenever the user comes back from the phone's
@@ -610,13 +602,11 @@ void _pickReciter(BuildContext context) {
           Text(t.reciterHint, style: Theme.of(ctx).textTheme.bodySmall),
           const SizedBox(height: Gap.s),
           for (final r in reciters)
-            RadioListTile<String>(
-              contentPadding: EdgeInsets.zero,
-              value: r.folder,
-              groupValue: state.reciter,
-              title: Text(t.isAr ? r.ar : r.en),
-              onChanged: (v) {
-                if (v != null) state.setReciter(v);
+            ChoiceRow(
+              selected: state.reciter == r.folder,
+              title: t.isAr ? r.ar : r.en,
+              onTap: () {
+                state.setReciter(r.folder);
                 Navigator.pop(ctx);
               },
             ),
@@ -644,13 +634,11 @@ void _pickCity(BuildContext context) {
           Text(t.prayerCity, style: Theme.of(ctx).textTheme.titleMedium),
           Text(t.prayerMethodNote, style: Theme.of(ctx).textTheme.bodySmall),
           for (var i = 0; i < prayerCities.length; i++)
-            RadioListTile<int>(
-              contentPadding: EdgeInsets.zero,
-              value: i,
-              groupValue: state.prayerCity,
-              title: Text(t.isAr ? prayerCities[i].ar : prayerCities[i].en),
-              onChanged: (v) {
-                if (v != null) state.setPrayer(city: v);
+            ChoiceRow(
+              selected: state.prayerCity == i,
+              title: t.isAr ? prayerCities[i].ar : prayerCities[i].en,
+              onTap: () {
+                state.setPrayer(city: i);
                 Navigator.pop(ctx);
               },
             ),
@@ -666,18 +654,19 @@ Future<void> _sendToTeacher(BuildContext context) async {
   final ctrl = TextEditingController();
   final name = await showDialog<String>(
     context: context,
-    builder: (ctx) => AlertDialog(
-      title: Text(t.teacherFile),
-      content: TextField(
+    builder: (ctx) => BrandDialog(
+      title: t.teacherFile,
+      child: TextField(
         controller: ctrl,
         autofocus: true,
+        textAlign: TextAlign.center,
         decoration: InputDecoration(hintText: t.yourName),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx), child: Text(t.cancel)),
-        TextButton(
+        FilledButton(
             onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
             child: Text(t.send)),
+        TextButton(onPressed: () => Navigator.pop(ctx), child: Text(t.cancel)),
       ],
     ),
   );
@@ -691,10 +680,10 @@ Future<void> _sendToTeacher(BuildContext context) async {
 Future<void> openTaahadFile(BuildContext context) async {
   final t = context.read<AppState>().t;
   final messenger = ScaffoldMessenger.of(context);
-  final f = await Sharing.pick();
-  if (!context.mounted) return;
+  final (chosen, f) = await Sharing.pick();
+  if (!context.mounted || !chosen) return; // closed without choosing
   if (f == null) {
-    messenger.showSnackBar(SnackBar(content: Text(t.notTaahadFile)));
+    notify(messenger, t.notTaahadFile);
     return;
   }
   if (f['kind'] == 'student') {
@@ -702,17 +691,12 @@ Future<void> openTaahadFile(BuildContext context) async {
         MaterialPageRoute(builder: (_) => StudentReportPage(data: f)));
     return;
   }
-  final yes = await showDialog<bool>(
-    context: context,
-    builder: (ctx) => AlertDialog(
-      title: Text(t.restoreTitle),
-      content: Text(t.restoreConfirm),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(t.cancel)),
-        TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(t.restoreTitle)),
-      ],
-    ),
-  );
-  if (yes != true) return;
+  final yes = await ask(context,
+      title: t.restoreTitle,
+      body: t.restoreConfirm,
+      yes: t.restoreTitle,
+      no: t.cancel,
+      danger: true);
+  if (!yes) return;
   if (await Sharing.restore(f)) await restartApp();
 }

@@ -496,8 +496,8 @@ class GuideBubble extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = Palette.of(context);
     final theme = Theme.of(context);
-    final bg = p.ink;
-    final fg = p.bg;
+    final bg = p.deep;
+    final fg = p.onDeep;
     return Container(
       padding: const EdgeInsets.fromLTRB(Gap.l, Gap.m, Gap.l, Gap.s),
       decoration: BoxDecoration(

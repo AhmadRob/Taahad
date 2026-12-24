@@ -5,6 +5,7 @@ import '../core/theme.dart';
 import '../data/quran_source.dart';
 import '../models/verse_ref.dart';
 import '../state/app_state.dart';
+import '../widgets/ask.dart';
 import '../widgets/brand.dart';
 import '../widgets/common.dart';
 import 'how_it_works_page.dart';
@@ -230,13 +231,11 @@ void _pickMemorizing(BuildContext context) {
           Text(t.memorizingHint, style: Theme.of(ctx).textTheme.bodySmall),
           const SizedBox(height: Gap.m),
           for (var s = 0; s <= 114; s++)
-            RadioListTile<int>(
-              value: s,
-              groupValue: state.settings.memorizing,
-              contentPadding: EdgeInsets.zero,
-              title: Text(s == 0 ? t.memorizingNone : t.surahName(s)),
-              onChanged: (v) {
-                state.setMemorizing(v ?? 0);
+            ChoiceRow(
+              selected: state.settings.memorizing == s,
+              title: s == 0 ? t.memorizingNone : t.surahName(s),
+              onTap: () {
+                state.setMemorizing(s);
                 Navigator.pop(ctx);
               },
             ),

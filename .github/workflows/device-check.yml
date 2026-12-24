@@ -17,6 +17,7 @@ concurrency:
 jobs:
   emulator:
     runs-on: ubuntu-latest
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-java@v5
@@ -46,9 +47,13 @@ jobs:
           profile: pixel_6
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
-          script: bash tool/device/check.sh
+          script: |
+            bash tool/device/check.sh
+            bash tool/device/journey.sh
       - name: Save the pictures
         run: |
           cd device-out && git init -q && git add -A
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Device check ${{ github.sha }}"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/device-check
+      - name: Result
+        run: test "$(cat device-out/journey-exit.txt)" = 0

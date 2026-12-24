@@ -15,6 +15,7 @@ import '../services/page_fonts.dart';
 import '../services/reader_player.dart';
 import '../services/similar_verses.dart';
 import '../state/app_state.dart';
+import '../widgets/ask.dart';
 import '../widgets/brand.dart';
 import '../widgets/tafsir_section.dart';
 import '../widgets/aura.dart';
@@ -80,9 +81,9 @@ class _MushafPageState extends State<MushafPage> with WidgetsBindingObserver {
       _hintShown = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            duration: const Duration(seconds: 6),
-            content: Text(context.read<AppState>().t.readerHowTo)));
+        notify(ScaffoldMessenger.of(context),
+            context.read<AppState>().t.readerHowTo,
+            seconds: 6);
       });
     }
     _clearHighlightLater();
@@ -101,18 +102,11 @@ class _MushafPageState extends State<MushafPage> with WidgetsBindingObserver {
     if (!mounted) return;
     final t = state.t;
     final messenger = ScaffoldMessenger.of(context);
-    messenger.showSnackBar(SnackBar(
-      duration: const Duration(seconds: 10),
-      persist: false, // one with a button would otherwise stay for ever
-      content: Text(t.offlineOffer),
-      action: SnackBarAction(
-        label: t.download,
-        onPressed: () async {
-          await PageFonts.downloadAll((_) {});
-          messenger.showSnackBar(SnackBar(content: Text(t.offlineDone)));
-        },
-      ),
-    ));
+    notify(messenger, t.offlineOffer, action: t.download, seconds: 10,
+        onAction: () async {
+      await PageFonts.downloadAll((_) {});
+      notify(messenger, t.offlineDone);
+    });
   }
 
   void _clearHighlightLater() {
@@ -1239,8 +1233,7 @@ void verseSheet(BuildContext context, VerseRef v) {
                       Clipboard.setData(ClipboardData(
                           text:
                               '${QuranSource.verse(v.surah, v.ayah)} ﴿${t.surahName(v.surah)}: ${v.ayah}﴾'));
-                      ScaffoldMessenger.of(context)
-                          .showSnackBar(SnackBar(content: Text(t.copied)));
+                      notify(ScaffoldMessenger.of(context), t.copied);
                     },
                   ),
                 ],
@@ -1407,7 +1400,6 @@ Widget _choices<T>(BuildContext ctx, String label, List<T> values, T selected,
               ChoiceChip(
                 showCheckmark: false,
                 selected: v == selected,
-                selectedColor: p.accentSoft,
                 label: Text(name(v)),
                 onSelected: (_) => onPick(v),
               ),

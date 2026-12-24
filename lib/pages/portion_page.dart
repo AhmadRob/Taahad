@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../core/theme.dart';
 import '../models/portion.dart';
 import '../state/app_state.dart';
+import '../widgets/ask.dart';
 import '../widgets/portion_picker.dart';
 
 /// Edit the memorized portion (from Home or Settings).
@@ -31,8 +32,7 @@ class _PortionPageState extends State<PortionPage> {
           child: FilledButton(
               onPressed: () async {
                 if (_portion.isEmpty) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(t.pickSomething)));
+                  notify(ScaffoldMessenger.of(context), t.pickSomething);
                   return;
                 }
                 await state.setPortion(_portion);

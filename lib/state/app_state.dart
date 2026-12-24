@@ -1199,6 +1199,7 @@ class AppState extends ChangeNotifier {
     history = {};
     await Future.wait([_prefs.remove(_kCards), _prefs.remove(_kHistory)]);
     notifyListeners();
+    await refreshToday(); // widgets and reminders start over too
   }
 }
 

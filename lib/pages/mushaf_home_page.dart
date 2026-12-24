@@ -8,6 +8,7 @@ import '../data/qpc_data.dart';
 import '../data/quran_source.dart';
 import '../models/verse_ref.dart';
 import '../state/app_state.dart';
+import '../widgets/ask.dart';
 import '../widgets/brand.dart';
 import '../widgets/common.dart';
 import '../widgets/mark.dart';
@@ -433,10 +434,10 @@ class _KhatmaCard extends StatelessWidget {
               Text(t.khatmaHint, style: Theme.of(ctx).textTheme.bodySmall),
               const SizedBox(height: Gap.m),
               for (final d in const [7, 15, 30, 60])
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(t.khatmaIn(d)),
-                  subtitle: Text(t.pagesADay((604 / d).ceil())),
+                ChoiceRow(
+                  selected: false,
+                  title: t.khatmaIn(d),
+                  subtitle: t.pagesADay((604 / d).ceil()),
                   onTap: () => Navigator.pop(ctx, d),
                 ),
             ],
@@ -500,7 +501,17 @@ class _KhatmaCard extends StatelessWidget {
               ),
               PopupMenuButton<int>(
                 icon: Icon(Icons.more_horiz_rounded, color: p.muted),
-                onSelected: (_) => state.stopKhatma(),
+                tooltip: t.khatmaStop,
+                onSelected: (_) async {
+                  if (await ask(context,
+                      title: t.khatmaStopTitle,
+                      body: t.khatmaStopBody,
+                      yes: t.khatmaStop,
+                      no: t.cancel,
+                      danger: true)) {
+                    state.stopKhatma();
+                  }
+                },
                 itemBuilder: (_) => [
                   PopupMenuItem(value: 0, child: Text(t.khatmaStop)),
                 ],

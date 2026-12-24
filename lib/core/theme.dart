@@ -465,6 +465,9 @@ class AppTheme {
         inactiveTrackColor: p.line,
         thumbColor: p.accent,
         overlayColor: p.accent.withAlpha(30),
+        valueIndicatorColor: p.deep,
+        valueIndicatorTextStyle: TextStyle(
+            fontFamily: uiFont, color: p.onDeep, fontSize: 13),
         trackHeight: 3,
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(
@@ -502,11 +505,90 @@ class AppTheme {
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: p.ink,
-        contentTextStyle:
-            TextStyle(fontFamily: uiFont, color: p.bg, fontSize: 14),
-        shape: shapeSmall,
+        backgroundColor: p.deep,
+        actionTextColor: Color.lerp(p.linkA, p.onDeep, 0.45),
+        elevation: b == Brightness.dark ? 0 : 6,
+        insetPadding: const EdgeInsets.fromLTRB(Gap.l, 0, Gap.l, Gap.l),
+        contentTextStyle: TextStyle(
+            fontFamily: uiFont,
+            letterSpacing: 0,
+            color: p.onDeep,
+            fontSize: 14,
+            height: 1.5),
+        shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(Gap.radiusButton),
+            side: b == Brightness.dark
+                ? BorderSide(color: p.line)
+                : BorderSide.none),
       ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: p.surface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        barrierColor: Color.alphaBlend(
+                p.headline.withAlpha(b == Brightness.dark ? 0 : 60), Colors.black)
+            .withAlpha(b == Brightness.dark ? 165 : 120),
+        insetPadding:
+            const EdgeInsets.symmetric(horizontal: Gap.xxl, vertical: Gap.xl),
+        titleTextStyle: text.titleLarge?.copyWith(fontFamily: uiFont),
+        contentTextStyle:
+            text.bodyMedium?.copyWith(fontFamily: uiFont, color: p.muted),
+        shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(28),
+            side: b == Brightness.dark
+                ? BorderSide(color: p.line)
+                : BorderSide.none),
+      ),
+      popupMenuTheme: PopupMenuThemeData(
+        color: p.surface,
+        surfaceTintColor: Colors.transparent,
+        elevation: b == Brightness.dark ? 0 : 8,
+        shadowColor: p.headline.withAlpha(60),
+        shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(Gap.radiusButton),
+            side: BorderSide(color: p.line)),
+        textStyle: text.titleMedium?.copyWith(fontFamily: uiFont),
+        labelTextStyle: WidgetStatePropertyAll(
+            text.titleMedium?.copyWith(fontFamily: uiFont)),
+      ),
+      tooltipTheme: TooltipThemeData(
+        margin: const EdgeInsets.symmetric(horizontal: Gap.xl),
+        padding: const EdgeInsets.symmetric(horizontal: Gap.l, vertical: Gap.m),
+        showDuration: const Duration(seconds: 4),
+        decoration: BoxDecoration(
+            color: p.deep, borderRadius: BorderRadius.circular(Gap.radiusSmall)),
+        textStyle: TextStyle(
+            fontFamily: uiFont, color: p.onDeep, fontSize: 13, height: 1.6),
+      ),
+      timePickerTheme: TimePickerThemeData(
+        backgroundColor: p.surface,
+        elevation: 0,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+        helpTextStyle: text.titleMedium?.copyWith(fontFamily: uiFont),
+        hourMinuteShape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(Gap.radiusButton)),
+        hourMinuteColor: WidgetStateColor.resolveWith((s) =>
+            s.contains(WidgetState.selected) ? p.accentSoft : p.sunken),
+        hourMinuteTextColor: WidgetStateColor.resolveWith(
+            (s) => s.contains(WidgetState.selected) ? p.headline : p.muted),
+        dayPeriodShape: shapeSmall,
+        dayPeriodBorderSide: BorderSide(color: p.line),
+        dayPeriodColor: WidgetStateColor.resolveWith((s) =>
+            s.contains(WidgetState.selected) ? p.action : Colors.transparent),
+        dayPeriodTextColor: WidgetStateColor.resolveWith(
+            (s) => s.contains(WidgetState.selected) ? p.onAction : p.muted),
+        dialBackgroundColor: p.sunken,
+        dialHandColor: p.action,
+        dialTextColor: WidgetStateColor.resolveWith(
+            (s) => s.contains(WidgetState.selected) ? p.onAction : p.ink),
+        entryModeIconColor: p.muted,
+      ),
+      textSelectionTheme: TextSelectionThemeData(
+        cursorColor: p.accent,
+        selectionColor: p.linkA.withAlpha(90),
+        selectionHandleColor: p.accent,
+      ),
+      iconTheme: IconThemeData(color: p.ink),
       listTileTheme: ListTileThemeData(
         contentPadding: EdgeInsets.zero,
         titleTextStyle: text.bodyLarge,

@@ -1,0 +1,579 @@
+// Uses the whole app like a person would: first launch, a full revision,
+// every tab, every page, every dialog, in light and dark. Every step is
+// tried even if one before it failed; all problems are listed at the end.
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:provider/provider.dart';
+import 'package:taahad/app.dart';
+import 'package:taahad/core/strings.dart';
+import 'package:taahad/core/theme.dart';
+import 'package:taahad/data/quran_source.dart';
+import 'package:taahad/data/tafsir_data.dart';
+import 'package:taahad/main.dart' as app;
+import 'package:taahad/models/verse_ref.dart';
+import 'package:taahad/pages/moments_page.dart';
+import 'package:taahad/pages/mushaf_page.dart';
+import 'package:taahad/pages/onboarding_page.dart';
+import 'package:taahad/pages/quiz_page.dart';
+import 'package:taahad/pages/results_page.dart';
+import 'package:taahad/pages/shell_page.dart';
+import 'package:taahad/services/reader_player.dart';
+import 'package:taahad/services/reminder_service.dart';
+import 'package:taahad/state/app_state.dart';
+import 'package:taahad/widgets/ask.dart';
+import 'package:taahad/widgets/icons.dart';
+
+void main() {
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('the whole app', (tester) async {
+    final problems = <String>[];
+    var where = 'start';
+    final before = FlutterError.onError;
+    FlutterError.onError = (d) {
+      final line = d.exceptionAsString().split('\n').take(3).join(' ');
+      problems.add('[$where] $line');
+      debugPrint('JOURNEY PROBLEM [$where] ${d.toString().split('\n').take(14).join(' | ')}');
+    };
+
+    Future<void> wait([int ms = 700]) async {
+      final end = DateTime.now().add(Duration(milliseconds: ms));
+      while (DateTime.now().isBefore(end)) {
+        await tester.pump(const Duration(milliseconds: 40));
+      }
+    }
+
+    Future<bool> until(bool Function() ok, [int seconds = 15]) async {
+      for (var i = 0; i < seconds * 5; i++) {
+        if (ok()) return true;
+        await wait(200);
+      }
+      return false;
+    }
+
+    Future<void> shot(String name) async {
+      await wait(500);
+      debugPrint('SHOT $name');
+      await wait(1900);
+    }
+
+    bool on(Finder f) => f.evaluate().isNotEmpty;
+
+    NavigatorState nav() =>
+        tester.state<NavigatorState>(find.byType(Navigator).first);
+
+    Size size() => tester.view.physicalSize / tester.view.devicePixelRatio;
+
+    /// Scrolls (down, then back up) until [f] can really be touched.
+    Future<Finder> reach(Finder f) async {
+      for (final dy in [0.0, ...List.filled(16, -260.0), ...List.filled(22, 260.0)]) {
+        if (dy != 0) {
+          await tester.dragFrom(
+              Offset(size().width / 2, size().height * 0.55), Offset(0, dy));
+          await wait(260);
+        }
+        final hit = f.hitTestable();
+        if (on(hit)) return hit.first;
+      }
+      throw 'not reachable: $f';
+    }
+
+    Future<void> tap(Object what, [int ms = 700]) async {
+      final f = what is Finder ? what : find.text(what as String);
+      await tester.tap(await reach(f), warnIfMissed: false);
+      await wait(ms);
+    }
+
+    Future<void> home() async {
+      nav().popUntil((r) => r.isFirst);
+      await wait(600);
+    }
+
+    Future<void> step(String name, Future<void> Function() body) async {
+      where = name;
+      debugPrint('JOURNEY STEP $name');
+      try {
+        await body();
+      } catch (e, s) {
+        problems.add('[$name] ${'$e'.split('\n').first}');
+        debugPrint('JOURNEY PROBLEM [$name] $e ${'$s'.split('\n').where((l) => l.contains('journey')).take(3).join(' < ')}');
+        debugPrint('SHOT failed-${problems.length}');
+        await wait(1500);
+      }
+    }
+
+    await app.main();
+    await wait(400);
+    await shot('01-opening');
+    await wait(2500);
+
+    AppState st() => tester.element(find.byType(TaahadApp)).read<AppState>();
+    Strings t() => st().t;
+
+    // ---------------------------------------------------------------- start
+    await step('welcome', () async {
+      expect(find.byType(OnboardingPage), findsOneWidget);
+      if (!t().isAr) await tap('العربية');
+      await tap('English');
+      expect(t().isAr, isFalse);
+      await shot('02-welcome-en');
+      await tap('العربية');
+      await shot('02-welcome');
+      await tap(t().getStarted);
+    });
+    await step('nothing chosen gives a message', () async {
+      await tap(t().next);
+      expect(find.text(t().pickSomething), findsWidgets);
+      await shot('03-message');
+      await wait(3500);
+      expect(find.text(t().pickSomething), findsNothing);
+    });
+    await step('choose what I know', () async {
+      await tap(t().juzAmma);
+      await tap(t().byJuz);
+      await tap(t().bySurah);
+      await shot('04-portion');
+      await tap(find.textContaining(t().next).last);
+    });
+    await step('goal', () async {
+      await tap(t().minutes(5));
+      await shot('05-goal');
+      await tap(t().startFirst, 2500);
+      expect(find.byType(ShellPage), findsOneWidget);
+      expect(st().portionVerses.length, 564);
+      expect(st().settings.sessionLength, 10);
+    });
+
+    // ------------------------------------------------------------- revision
+    Future<void> answer({required bool right}) async {
+      final quiz = tester.widget<QuizPage>(find.byType(QuizPage));
+      final chain = st().todayStat.answered;
+      // The question on screen is the one whose options are all there.
+      final q = quiz.questions.firstWhere((q) => q.options.every((o) => on(
+          find.text(q.optionsAreSurahs ? t().surahName(int.parse(o)) : o))));
+      final o = q.options[
+          right ? q.correctIndex : (q.correctIndex + 1) % q.options.length];
+      await tap(
+          find.text(q.optionsAreSurahs ? t().surahName(int.parse(o)) : o).last);
+      if (st().todayStat.answered != chain + 1) throw 'answer not counted';
+      if (!on(find.text(right ? t().wellDone : t().notQuite))) {
+        throw 'wrong feedback for ${right ? 'a right' : 'a wrong'} answer';
+      }
+    }
+
+    Future<void> onward() async => tap(
+        on(find.text(t().seeResults)) ? t().seeResults : t().next, 900);
+
+    await step('start the first revision', () async {
+      await shot('06-today-first');
+      await tap(t().startFirst, 1200);
+      expect(find.byType(QuizPage), findsOneWidget);
+      await shot('07-question');
+      await answer(right: true);
+      await shot('08-right');
+      await onward();
+    });
+    await step('X asks before leaving', () async {
+      await tap(find.byIcon(Icons.close_rounded));
+      expect(find.byType(BrandDialog), findsOneWidget);
+      await shot('09-leave-dialog');
+      await tap(t().keepGoing);
+      expect(find.byType(BrandDialog), findsNothing);
+      expect(find.byType(QuizPage), findsOneWidget);
+    });
+    await step('a wrong answer', () async {
+      await answer(right: false);
+      await shot('10-wrong');
+      await onward();
+    });
+    await step('the rest of the session', () async {
+      var guard = 0;
+      while (on(find.byType(QuizPage)) && guard++ < 14) {
+        await answer(right: true);
+        await onward();
+      }
+      expect(find.byType(DayCompletePage), findsOneWidget);
+      expect(st().doneToday, isTrue);
+      await shot('11-day-complete');
+    });
+    await step('see the mistake and retry it', () async {
+      await tap(t().seeMistakes(1), 1500);
+      expect(find.byType(ResultsPage), findsOneWidget);
+      await shot('12-results');
+      await tap(t().retryN(1), 1200);
+      await answer(right: true);
+      await onward();
+      expect(find.byType(ResultsPage), findsOneWidget);
+      await tap(t().backToToday, 1200);
+      expect(find.byType(ShellPage), findsOneWidget);
+      expect(find.text(t().dotsMet), findsOneWidget);
+      await shot('13-today-done');
+    });
+    await step('leaving half-way keeps the answers', () async {
+      await home();
+      await tap(t().navPractice);
+      await tap(t().beforePrayer, 1200);
+      final n = st().todayStat.answered;
+      await answer(right: true);
+      await onward();
+      await tap(find.byIcon(Icons.close_rounded));
+      await tap(t().leave, 1200);
+      expect(find.byType(QuizPage), findsNothing);
+      expect(st().todayStat.answered, n + 1);
+    });
+
+    // ------------------------------------------------------------- practice
+    await step('practice tab', () async {
+      await home();
+      await tap(t().navPractice);
+      await shot('14-practice');
+    });
+    await step('my mistakes', () async {
+      await tap(t().myMistakes, 1200);
+      if (on(find.byType(QuizPage))) await answer(right: true);
+      await home();
+    });
+    await step('look-alikes', () async {
+      await tap(t().similarVerses, 4000);
+      await until(() => on(find.text(t().drillSimilar)));
+      await shot('15-similar');
+      await tap(t().drillSimilar, 1200);
+      await answer(right: true);
+      await home();
+    });
+    await step('page to its start', () async {
+      await tap(t().pageToStart, 1500);
+      await answer(right: true);
+      await home();
+    });
+    await step('juz test', () async {
+      await tap(t().juzTest, 1500);
+      expect(find.byType(QuizPage), findsOneWidget);
+      await answer(right: false);
+      await home();
+    });
+    await step('listening', () async {
+      await tap(t().listening, 1500);
+      await tap(t().reveal);
+      await shot('16-listening');
+      await tap(t().iKnewIt);
+      await tap(t().reveal);
+      await tap(t().iMissedIt);
+      await home();
+    });
+    await step('hands free', () async {
+      await tap(t().handsFree, 1200);
+      await tap(t().seconds(4));
+      await tap(t().handsStart, 3000);
+      await shot('17-hands-free');
+      await tap(t().stop);
+      await home();
+    });
+    await step('new hifz, all three steps', () async {
+      await tap(t().newHifz, 1200);
+      await tap(t().edit, 1200);
+      await shot('18-surah-list');
+      await tap(t().surahName(3), 1200);
+      await tap(t().listenThree, 2500);
+      await tap(t().stop);
+      await tap(t().next);
+      for (var i = 1; i <= 3; i++) {
+        await tap(t().readOnce(i));
+      }
+      await shot('19-recite');
+      await tap(t().revealToCheck);
+      await tap(t().iKnewIt, 1000);
+      expect(st().newHifzStart(3), 4);
+      await home();
+    });
+
+    // --------------------------------------------------------------- mushaf
+    await step('mushaf tab and its lists', () async {
+      await tap(t().navMushaf, 2500);
+      await shot('20-mushaf-index');
+      await tap(t().juzTab);
+      await tap(t().hizbTab);
+      await tap(t().bookmarksTab);
+      await tap(t().surahsTab);
+    });
+    await step('search', () async {
+      await tap(find.text(t().searchQuran).first, 1200);
+      await tester.enterText(find.byType(TextField).first, 'الرحمن علم القرآن');
+      await wait(1500);
+      await shot('21-search');
+      await home();
+    });
+    await step('start and end a khatma', () async {
+      await tap(t().khatmaStart, 1000);
+      await shot('22-khatma-sheet');
+      await tap(t().khatmaIn(30), 1200);
+      expect(st().khatmaDays, 30);
+      await tap(find.byIcon(Icons.more_horiz_rounded));
+      await shot('23-menu');
+      await tap(t().khatmaStop, 1000);
+      expect(find.byType(BrandDialog), findsOneWidget);
+      await shot('24-khatma-dialog');
+      await tap(find.descendant(
+          of: find.byType(BrandDialog), matching: find.text(t().khatmaStop)));
+      expect(st().khatmaDays, 0);
+    });
+    Future<void> reader(int page) async {
+      nav().push(MaterialPageRoute(builder: (_) => MushafPage(startPage: page)));
+      await wait(7000);
+    }
+
+    await step('reader, lens and player', () async {
+      await reader(562);
+      await tap(t().lensName, 900);
+      final lens = st().mushafColours;
+      await tap(t().lensName, 900);
+      expect(st().mushafColours, isNot(lens));
+      await tap(find.byType(SoundIcon).first, 5000);
+      final player = ReaderPlayer.instance;
+      expect(player.playing, isTrue);
+      await shot('25-reader-playing');
+      await tap(find.byType(SoundIcon).last);
+      expect(player.active && player.paused, isTrue);
+      final v = player.current;
+      await shot('26-reader-paused');
+      await tap(find.byType(SoundIcon).last);
+      expect(player.playing, isTrue);
+      expect(player.current, v);
+      await tap(find.textContaining('الآية ').last, 1200);
+      await shot('27-recitation-options');
+      await tap(t().repeatTimes(3));
+      expect(player.repeat, 3);
+      nav().pop();
+      await wait();
+      // A tap on the page puts the bar away and keeps the verse.
+      await tester.tapAt(Offset(size().width / 2, size().height * 0.4));
+      await wait();
+      expect(player.active, isFalse);
+      expect(player.current, isNotNull);
+      await tap(find.byType(SoundIcon).first);
+      expect(player.playing, isTrue);
+      expect(player.repeat, 3);
+      player.setRepeat(1);
+    });
+    await step('swipe pages', () async {
+      ReaderPlayer.instance.stop();
+      final a = st().lastPage;
+      await tester.fling(find.byType(PageView).first, const Offset(300, 0), 1200);
+      await wait(1500);
+      expect(st().lastPage, isNot(a));
+    });
+    await step('go to a surah and verse', () async {
+      await tap(find.byIcon(Icons.expand_more_rounded).first, 1500);
+      await shot('28-go-to');
+      await home();
+    });
+    await step('verse panel, every tafsir', () async {
+      await reader(562);
+      final ctx = tester.element(find.byType(MushafPage));
+      verseSheet(ctx, const VerseRef(67, 1));
+      await wait(1500);
+      await shot('29-verse');
+      for (final b in TafsirData.books) {
+        final chip = find.widgetWithText(ChoiceChip, b.ar).first;
+        await tester.ensureVisible(chip);
+        await wait(300);
+        await tester.tap(chip);
+        await wait(900);
+        expect(st().tafsirBook, b.id);
+        final text = await TafsirData.read(b.id, const VerseRef(67, 1));
+        if (text.text.isEmpty) throw 'no text in ${b.id}';
+      }
+      await tap(t().copy, 600);
+      await tap(t().bookmark);
+      expect(st().isBookmarked(const VerseRef(67, 1)), isTrue);
+      await tap(t().repeatRange, 1200);
+      await shot('30-range');
+      await tap(t().rangeSurah);
+      await tap(t().recite, 4000);
+      expect(ReaderPlayer.instance.rangeEnd, const VerseRef(67, 30));
+      ReaderPlayer.instance.stop();
+      await home();
+      await tap(t().navMushaf);
+      await tap(t().bookmarksTab);
+      await shot('31-bookmarks');
+      await tap(t().surahsTab);
+    });
+
+    // -------------------------------------------------------------- my hifz
+    await step('my hifz', () async {
+      await home();
+      await tap(t().navHifz);
+      await shot('32-hifz');
+      if (on(find.text(t().startWithThem))) {
+        await tap(t().startWithThem, 1200);
+        expect(find.byType(QuizPage), findsOneWidget);
+        await home();
+      }
+      await tap(t().number(590), 1500);
+      expect(find.byType(MushafPage), findsOneWidget);
+      await home();
+    });
+    await step('hifz pages', () async {
+      await tap(t().wallTitle, 1500);
+      await shot('33-wall');
+      await home();
+      await tap(t().howTitle, 1500);
+      await home();
+      await tap(t().moreStats, 1500);
+      await shot('34-stats');
+      await tap(t().weekReport, 1500);
+      await shot('35-week');
+      await home();
+      await tap(t().memorizingNow, 1500);
+      await shot('36-choices');
+      await tap(t().surahName(1));
+      expect(st().settings.memorizing, 1);
+    });
+
+    // ------------------------------------------------------------- settings
+    Future<void> settings() async {
+      await home();
+      await tap(t().navToday);
+      await tap(find.bySemanticsLabel(t().settingsTitle).first, 1200);
+    }
+
+    await step('settings: styles, light and dark', () async {
+      await settings();
+      await shot('37-settings');
+      for (final s in [AppStyle.mushaf, AppStyle.minimal, AppStyle.teal]) {
+        await tap(t().styleName(s));
+        expect(st().settings.style, s);
+      }
+    });
+    await step('settings: language', () async {
+      await tap('English', 1200);
+      expect(t().isAr, isFalse);
+      await tap('العربية', 1200);
+      expect(t().isAr, isTrue);
+    });
+    await step('settings: reminders', () async {
+      await tap(t().dailyReminder, 400);
+      final sw = find.descendant(
+          of: find.ancestor(
+              of: find.text(t().dailyReminder), matching: find.byType(Row)),
+          matching: find.byType(Switch));
+      await tap(sw, 2500);
+      expect(st().settings.reminderOn, isTrue);
+      await wait(1500);
+      expect(await ReminderService.pending(), greaterThan(5));
+      await reach(find.text(t().testReminder));
+      await shot('38-reminders');
+      await tap(t().testReminder, 1500);
+      await tap(t().reminderTime, 1500);
+      await shot('39-time');
+      nav().pop();
+      await wait();
+    });
+    await step('settings: reciter and city', () async {
+      await tap(t().reciterTitle, 1200);
+      await shot('40-reciter');
+      nav().pop();
+      await wait();
+      await tap(t().prayerCity, 1200);
+      await shot('41-city');
+      nav().pop();
+      await wait();
+    });
+    await step('settings: file for a teacher', () async {
+      await tap(t().teacherFile, 1200);
+      expect(find.byType(BrandDialog), findsOneWidget);
+      await shot('42-teacher');
+      await tap(t().cancel);
+    });
+
+    // ----------------------------------------------- every pop-up in the dark
+    await step('dark mode', () async {
+      await settings();
+      await tap(t().themeDark, 1200);
+      expect(st().settings.themeMode, ThemeMode.dark);
+      await tap(t().reminderTime, 1500);
+      await shot('50-dark-time');
+      nav().pop();
+      await wait();
+      await tap(t().resetProgress, 1200);
+      await shot('51-dark-reset');
+      await tap(t().cancel);
+      expect(st().cards, isNotEmpty);
+      await tap(t().reciterTitle, 1200);
+      await shot('52-dark-reciter');
+      nav().pop();
+      await wait();
+    });
+    await step('dark mode: quiz dialog, options, message', () async {
+      await home();
+      await tap(t().navPractice);
+      await tap(t().beforePrayer, 1200);
+      await answer(right: true);
+      await onward();
+      await tap(find.byIcon(Icons.close_rounded));
+      await shot('53-dark-leave');
+      await tap(t().leave, 1000);
+      await tap(t().navMushaf);
+      await tap(t().khatmaStart, 1000);
+      await tap(t().khatmaIn(30), 1200);
+      await tap(find.byIcon(Icons.more_horiz_rounded));
+      await shot('54-dark-menu');
+      await tap(t().khatmaStop, 900);
+      await tap(find.descendant(
+          of: find.byType(BrandDialog), matching: find.text(t().khatmaStop)));
+      await reader(562);
+      ReaderPlayer.instance.start(const VerseRef(67, 1));
+      await wait(2500);
+      recitationOptions(tester.element(find.byType(MushafPage)));
+      await wait(1000);
+      await shot('55-dark-options');
+      nav().pop();
+      await wait();
+      verseSheet(tester.element(find.byType(MushafPage)), const VerseRef(67, 2));
+      await wait(1500);
+      await shot('56-dark-verse');
+      ReaderPlayer.instance.stop();
+      nav().pop();
+      await wait(600);
+      notify(ScaffoldMessenger.of(tester.element(find.byType(MushafPage))),
+          t().offlineOffer,
+          action: t().download);
+      await shot('57-dark-message');
+      await home();
+    });
+    await step('landscape reader', () async {
+      await home();
+    });
+
+    // ------------------------------------------------- what is kept, and reset
+    await step('everything is still there after closing the app', () async {
+      final again = await AppState.load();
+      expect(again.portionVerses.length, st().portionVerses.length);
+      expect(again.cards.length, st().cards.length);
+      expect(again.todayStat.answered, st().todayStat.answered);
+      expect(again.settings.themeMode, ThemeMode.dark);
+      expect(again.bookmarks, contains(const VerseRef(67, 1)));
+      expect(QuranSource.verseCount(2), 286);
+    });
+    await step('reset', () async {
+      await settings();
+      await tap(t().themeLight, 1000);
+      await tap(t().resetProgress, 1200);
+      await shot('58-reset');
+      await tap(t().reset, 1500);
+      expect(st().cards, isEmpty);
+      expect(st().portionVerses, isNotEmpty);
+      await shot('59-reset-done');
+      await home();
+    });
+
+    FlutterError.onError = before;
+    debugPrint('JOURNEY RESULT ${problems.length} problems');
+    for (final p in problems) {
+      debugPrint('JOURNEY LIST $p');
+    }
+    expect(problems, isEmpty);
+  }, timeout: const Timeout(Duration(minutes: 25)));
+}

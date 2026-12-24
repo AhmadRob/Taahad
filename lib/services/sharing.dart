@@ -71,17 +71,25 @@ class Sharing {
   }
 
   /// Picks a Taahad file. Null if cancelled or not readable.
-  static Future<Map<String, dynamic>?> pick() async {
+  /// The file the user picks: whether one was chosen, and what it holds
+  /// (null when it is not a Taahad file).
+  static Future<(bool, Map<String, dynamic>?)> pick() async {
+    var chosen = false;
     try {
       final r = await FilePicker.platform.pickFiles(
           type: FileType.any, withData: true, allowMultiple: false);
-      final bytes = r?.files.single.bytes;
-      if (bytes == null) return null;
+      if (r == null) return (false, null);
+      chosen = true;
+      final bytes = r.files.single.bytes;
+      if (bytes == null) return (true, null);
       final j = jsonDecode(utf8.decode(bytes));
-      return j is Map<String, dynamic> && j['app'] == 'taahad' ? j : null;
+      return (
+        true,
+        j is Map<String, dynamic> && j['app'] == 'taahad' ? j : null
+      );
     } catch (e) {
       debugPrint('Pick failed: $e');
-      return null;
+      return (chosen, null);
     }
   }
 }

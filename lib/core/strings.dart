@@ -332,6 +332,10 @@ class Strings {
       'ستُحذف نتائجك وجدول المراجعة. يبقى محفوظك والإعدادات كما هي.',
       'Your results and revision schedule will be deleted. Your portion and settings stay.');
   String get reset => _p('مسح', 'Reset');
+  String get resetDone => _p('مُسح التقدّم', 'Progress was reset');
+  String get khatmaStopTitle => _p('إنهاء هذه الختمة؟', 'End this khatma?');
+  String get khatmaStopBody => _p('ستُحذف متابعة ما قرأته فيها.',
+      'What you have read in it will no longer be tracked.');
 
   // ---- v1.2: design, Friday, hadith ------------------------------------------
 

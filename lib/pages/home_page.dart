@@ -7,6 +7,7 @@ import '../data/hadiths.dart';
 import '../models/question.dart';
 import '../models/verse_ref.dart';
 import '../state/app_state.dart';
+import '../widgets/ask.dart';
 import '../widgets/brand.dart';
 import '../widgets/common.dart';
 import '../widgets/mark.dart';
@@ -28,8 +29,7 @@ class HomePage extends StatelessWidget {
     final questions =
         state.buildSession(only: only, length: length, types: types);
     if (questions.isEmpty) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(state.t.nothingToQuiz)));
+      notify(ScaffoldMessenger.of(context), state.t.nothingToQuiz);
       return;
     }
     Navigator.of(context).push(

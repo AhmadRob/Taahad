@@ -5,6 +5,7 @@ import '../core/theme.dart';
 import '../models/portion.dart';
 import '../services/reminder_service.dart';
 import '../state/app_state.dart';
+import '../widgets/ask.dart';
 import '../widgets/brand.dart';
 import '../widgets/common.dart';
 import '../widgets/mark.dart';
@@ -47,10 +48,10 @@ class _OnboardingPageState extends State<OnboardingPage> {
       try {
         final ok = await state.setReminder(on: true, hour: 20, minute: 30);
         if (!ok) {
-          messenger.showSnackBar(SnackBar(content: Text(t.reminderDenied)));
+          notify(messenger, t.reminderDenied);
         }
       } catch (e) {
-        messenger.showSnackBar(SnackBar(content: Text(t.reminderFailed)));
+        notify(messenger, t.reminderFailed);
       }
     }
     try {
@@ -60,8 +61,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
 
   void _next(AppState state) {
     if (_step == 1 && _portion.isEmpty) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(state.t.pickSomething)));
+      notify(ScaffoldMessenger.of(context), state.t.pickSomething);
       return;
     }
     if (_step < 2) {
