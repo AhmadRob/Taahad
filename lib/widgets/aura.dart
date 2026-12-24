@@ -63,8 +63,11 @@ class _AuraState extends State<Aura> with SingleTickerProviderStateMixin {
             child: RepaintBoundary(
               child: AnimatedBuilder(
                 animation: CurvedAnimation(parent: _c, curve: Curves.easeOutCubic),
+                // Dark mode is flat: only a faint wash of colour, so text
+                // and surfaces keep their contrast.
                 builder: (context, _) => CustomPaint(
-                  painter: _AuraPainter(glows, _c.value * widget.strength),
+                  painter: _AuraPainter(
+                      glows, _c.value * widget.strength * (dark ? 0.35 : 1)),
                 ),
               ),
             ),
@@ -161,6 +164,18 @@ class Glass extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = Palette.of(context);
     final dark = Theme.of(context).brightness == Brightness.dark;
+    if (dark) {
+      // Dark mode: a solid raised surface instead of frosted glass.
+      return Container(
+        padding: padding,
+        decoration: BoxDecoration(
+          color: Color.lerp(p.surface, Colors.white, 0.04),
+          borderRadius: radius,
+          border: Border.all(color: p.line),
+        ),
+        child: child,
+      );
+    }
     return ClipRRect(
       borderRadius: radius,
       child: BackdropFilter(

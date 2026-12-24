@@ -1,4 +1,3 @@
-import 'dart:async';
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -44,12 +43,14 @@ class MushafPage extends StatefulWidget {
   State<MushafPage> createState() => _MushafPageState();
 }
 
-class _MushafPageState extends State<MushafPage> {
+class _MushafPageState extends State<MushafPage> with WidgetsBindingObserver {
   late final _controller = PageController(initialPage: widget.startPage - 1);
   late int _page = widget.startPage;
   late VerseRef? _highlight = widget.highlight;
-  Timer? _readTimer;
   final _player = ReaderPlayer.instance;
+  // How long the current page has been on screen (reading stats).
+  final _dwell = Stopwatch();
+  late AppState _state;
   static bool _hintShown = false;
 
   // Pinch to zoom: raw pointers, so the page swipe is never blocked.
@@ -65,9 +66,11 @@ class _MushafPageState extends State<MushafPage> {
     MushafData.load().then((_) {
       if (mounted) setState(() {});
     });
-    context.read<AppState>().setLastPage(_page);
+    _state = context.read<AppState>();
+    _state.setLastPage(_page);
     PageFonts.prefetch(_page);
-    _startReadTimer(context.read<AppState>(), _page);
+    WidgetsBinding.instance.addObserver(this);
+    _dwell.start();
     if (!_hintShown) {
       _hintShown = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -87,9 +90,31 @@ class _MushafPageState extends State<MushafPage> {
     });
   }
 
+  /// Hands the time spent on [page] to the reading stats.
+  void _logPage(int page) {
+    final secs = _dwell.elapsed.inSeconds;
+    _dwell
+      ..reset()
+      ..start();
+    _state.addReading(page, secs);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState s) {
+    if (s == AppLifecycleState.resumed) {
+      _dwell
+        ..reset()
+        ..start();
+    } else if (_dwell.isRunning) {
+      _logPage(_page);
+      _dwell.stop();
+    }
+  }
+
   @override
   void dispose() {
-    _readTimer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    _logPage(_page);
     _player.removeListener(_followPlayer);
     _player.stop();
     _controller.dispose();
@@ -149,15 +174,6 @@ class _MushafPageState extends State<MushafPage> {
     }
     final first = QuranSource.versesOnPage(_page).first;
     _player.start(VerseRef(first[0], first[1]));
-  }
-
-  /// A page you stay on for 8 seconds counts as read (khatma).
-  void _startReadTimer(AppState state, int page) {
-    _readTimer?.cancel();
-    if (!state.khatmaActive) return;
-    _readTimer = Timer(const Duration(seconds: 8), () {
-      if (mounted && _page == page) state.markPageRead(page);
-    });
   }
 
   // ---- pinch ----
@@ -231,10 +247,10 @@ class _MushafPageState extends State<MushafPage> {
                       : const PageScrollPhysics(),
                   itemCount: MushafPage.pageCount,
                   onPageChanged: (i) {
+                    _logPage(_page);
                     setState(() => _page = i + 1);
                     state.setLastPage(i + 1);
                     PageFonts.prefetch(i + 1);
-                    _startReadTimer(state, i + 1);
                   },
                   itemBuilder: (context, i) => MushafPageView(
                     page: i + 1,

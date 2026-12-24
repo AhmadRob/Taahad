@@ -63,6 +63,7 @@ class AppState extends ChangeNotifier {
   static const _kGuide = 'guide';
   static const _kLastPage = 'lastPage';
   static const _kMushafColours = 'mushafColours';
+  static const _kReading = 'reading';
   static const _kBookmarks = 'bookmarks';
   static const _kReaderScale = 'readerScale';
   static const _kWordMisses = 'wordMisses';
@@ -108,6 +109,10 @@ class AppState extends ChangeNotifier {
   int khatmaStartDay = 0;
   Set<int> khatmaRead = {};
 
+  /// Reading in the Mushaf, per day: pages read (stayed long enough to
+  /// read them), letters of those pages, and seconds spent reading.
+  Map<int, ReadingDay> reading = {};
+
   /// New memorization: next verse to learn in each surah.
   Map<int, int> newHifzNext = {};
 
@@ -138,6 +143,12 @@ class AppState extends ChangeNotifier {
       try {
         s.wordMisses = Map<String, int>.from(
             jsonDecode(prefs.getString(_kWordMisses) ?? '{}') as Map);
+        final rd = jsonDecode(prefs.getString(_kReading) ?? '{}') as Map;
+        s.reading = {
+          for (final e in rd.entries)
+            int.parse(e.key as String):
+                ReadingDay.fromJson(e.value as Map<String, dynamic>)
+        };
         final k = jsonDecode(prefs.getString(_kKhatma) ?? '{}') as Map;
         s.khatmaDays = (k['d'] as int?) ?? 0;
         s.khatmaStartDay = (k['s'] as int?) ?? 0;
@@ -387,6 +398,31 @@ class AppState extends ChangeNotifier {
     await _saveKhatma();
     notifyListeners();
   }
+
+  /// Time spent on a Mushaf page. Counts as reading only if it was long
+  /// enough to read the page; a quick swipe past is only "seen".
+  Future<void> addReading(int page, int seconds) async {
+    if (seconds < 3) return;
+    final today = todayNumber();
+    final d = reading[today] ?? ReadingDay();
+    d.seconds += seconds.clamp(0, 600).toInt();
+    final read = seconds >= QuranSource.readSecondsFor(page);
+    if (read && d.pages.add(page)) {
+      d.letters += QuranSource.lettersOnPage(page);
+    }
+    reading[today] = d;
+    if (read) await markPageRead(page);
+    await _prefs.setString(_kReading,
+        jsonEncode({for (final e in reading.entries) '${e.key}': e.value.toJson()}));
+    notifyListeners();
+  }
+
+  int get pagesReadTotal =>
+      reading.values.fold(0, (a, d) => a + d.pages.length);
+  int get lettersReadTotal => reading.values.fold(0, (a, d) => a + d.letters);
+  int get readingSecondsTotal =>
+      reading.values.fold(0, (a, d) => a + d.seconds);
+  ReadingDay get readingToday => reading[todayNumber()] ?? ReadingDay();
 
   Future<void> markPageRead(int page) async {
     if (!khatmaActive || !khatmaRead.add(page)) return;
@@ -738,9 +774,18 @@ class AppState extends ChangeNotifier {
 
   /// Today's revision is done once the daily amount is answered, or nothing
   /// is left due after some practice.
+  /// Different portion verses answered today. Answering the same verses
+  /// again (a drill) doesn't add to it.
+  int get versesToday {
+    final today = todayNumber();
+    return _portionVerses.where((v) => cards[v.key]?.lastDay == today).length;
+  }
+
+  /// Today's revision is done when nothing is due any more, or enough
+  /// different verses were revised. Repeating one surah can't fake it.
   bool get doneToday {
-    final a = todayStat.answered;
-    return a >= dailyTarget || (a > 0 && dueCount == 0);
+    if (todayStat.answered == 0) return false;
+    return dueCount == 0 || versesToday >= dailyTarget;
   }
 
   /// Verses due tomorrow (as of now), capped at the daily amount.
@@ -986,7 +1031,36 @@ class AppState extends ChangeNotifier {
           return DayStat(n, (n * (0.7 + rng.nextDouble() * 0.25)).round());
         }()
     };
-    if (doneToday) history[today] = const DayStat(20, 17);
+    if (doneToday) {
+      history[today] = const DayStat(20, 17);
+      // The verses of today's revision were all answered today.
+      for (final v in _portionVerses.take(dailyTarget * 2 + 10)) {
+        final c = cards[v.key];
+        if (c == null) continue;
+        cards[v.key] = CardState(
+          stability: c.stability,
+          difficulty: c.difficulty,
+          dueDay: today + Fsrs.intervalDays(c.stability),
+          correct: c.correct + 1,
+          wrong: c.wrong,
+          lastDay: today,
+          lastCorrect: true,
+        );
+      }
+      for (final v in _portionVerses) {
+        final c = cards[v.key];
+        if (c != null && c.dueDay <= today && c.lastCorrect) {
+          cards[v.key] = CardState(
+            stability: c.stability,
+            difficulty: c.difficulty,
+            dueDay: today + 1,
+            correct: c.correct,
+            wrong: c.wrong,
+            lastDay: c.lastDay,
+          );
+        }
+      }
+    }
     notifyListeners();
   }
 
@@ -996,4 +1070,22 @@ class AppState extends ChangeNotifier {
     await Future.wait([_prefs.remove(_kCards), _prefs.remove(_kHistory)]);
     notifyListeners();
   }
+}
+
+/// One day of Mushaf reading.
+class ReadingDay {
+  ReadingDay({Set<int>? pages, this.letters = 0, this.seconds = 0})
+      : pages = pages ?? {};
+  final Set<int> pages;
+  int letters;
+  int seconds;
+
+  Map<String, dynamic> toJson() =>
+      {'p': pages.toList(), 'l': letters, 's': seconds};
+
+  factory ReadingDay.fromJson(Map<String, dynamic> j) => ReadingDay(
+        pages: {...((j['p'] as List?) ?? const []).cast<int>()},
+        letters: (j['l'] as int?) ?? 0,
+        seconds: (j['s'] as int?) ?? 0,
+      );
 }

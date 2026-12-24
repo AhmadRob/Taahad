@@ -67,22 +67,35 @@ class Fsrs {
       final r = retrievability(elapsed, card.stability);
       d = _nextD(card.difficulty, g);
       if (elapsed < 1) {
-        // Same-day review: small change only, so one session can't inflate memory.
+        // Again on the same day: a right answer adds nothing (cramming can't
+        // build memory); a wrong one still counts.
         s = correct
-            ? card.stability * 1.1
+            ? card.stability
             : min(card.stability, _forgetS(d, card.stability, r));
+      } else if (correct) {
+        // Reviewed before it was due (a drill, a surah test): it counts only
+        // for the part of the gap you actually waited. On or after the due
+        // day it counts in full. So daily drilling can't fake "mastered";
+        // mastered means you still knew it after a real gap.
+        final full = _recallS(card.difficulty, card.stability, r, g);
+        final scheduled = card.dueDay - card.lastDay;
+        final part =
+            scheduled <= 0 ? 1.0 : min(1.0, elapsed / scheduled);
+        s = card.stability + (full - card.stability) * part;
       } else {
-        s = correct
-            ? _recallS(card.difficulty, card.stability, r, g)
-            : _forgetS(d, card.stability, r);
+        s = _forgetS(d, card.stability, r);
       }
     }
     s = s.clamp(0.1, 36500.0).toDouble();
     return CardState(
       stability: s,
       difficulty: d,
-      // A wrong answer comes back in the next session today.
-      dueDay: correct ? today + intervalDays(s) : today,
+      // A wrong answer comes back in the next session today. A right one
+      // never pulls the next revision earlier than it already was.
+      dueDay: correct
+          ? max(today + intervalDays(s),
+              card != null && card.lastCorrect ? card.dueDay : 0)
+          : today,
       correct: (card?.correct ?? 0) + (correct ? 1 : 0),
       wrong: (card?.wrong ?? 0) + (correct ? 0 : 1),
       lastDay: today,

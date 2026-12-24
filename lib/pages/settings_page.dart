@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../data/quran_source.dart';
 import '../services/page_fonts.dart';
 import 'mushaf_page.dart';
+import 'how_it_works_page.dart';
 
 import '../core/theme.dart';
 import '../models/question.dart';
@@ -33,6 +34,14 @@ class SettingsPage extends StatelessWidget {
     return PushedPage(
       title: t.settingsTitle,
       children: [
+        ListGroup(children: [
+          ListRow(
+            icon: Icons.info_outline_rounded,
+            title: t.howTitle,
+            subtitle: t.howShort,
+            onTap: () => HowItWorksPage.open(context),
+          ),
+        ]),
 
         // Appearance
         SectionLabel(t.styleLabel),

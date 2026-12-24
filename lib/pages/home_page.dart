@@ -10,11 +10,8 @@ import '../models/verse_ref.dart';
 import '../state/app_state.dart';
 import '../widgets/common.dart';
 import 'kahf_page.dart';
-import 'map_page.dart';
 import 'quiz_page.dart';
 import 'settings_page.dart';
-import 'shell_page.dart';
-import '../services/prayer.dart';
 import 'report_pages.dart';
 import 'taraweeh_page.dart';
 
@@ -42,7 +39,6 @@ class HomePage extends StatelessWidget {
     final state = context.watch<AppState>();
     final t = state.t;
     final theme = Theme.of(context);
-    final weak = state.weakVerses();
     final firstEver = state.history.isEmpty;
     final streak = state.streak;
 
@@ -69,20 +65,16 @@ class HomePage extends StatelessWidget {
           ),
         ),
 
+        // The one thing to do today.
+        if (state.doneToday) const _DoneCard() else const _RevisionCard(),
         if (ramadanNight() != null) ...[
-          TaraweehCard(night: ramadanNight()!),
           const SizedBox(height: Gap.m),
+          TaraweehCard(night: ramadanNight()!),
         ],
         if (state.isFriday) ...[
+          const SizedBox(height: Gap.m),
           const _FridayCard(),
-          const SizedBox(height: Gap.m),
         ],
-        if (state.city != null && !state.doneToday) ...[
-          const _PrayerChip(),
-          const SizedBox(height: Gap.m),
-        ],
-
-        if (state.doneToday) const _DoneCard() else const _RevisionCard(),
 
         if (state.guideActive && state.guideStep == 0) ...[
           const SizedBox(height: Gap.s),
@@ -97,31 +89,7 @@ class HomePage extends StatelessWidget {
           ),
         ],
 
-        const SizedBox(height: Gap.m),
-        _HifzStrip(firstEver: firstEver),
-
-        if (!state.doneToday && weak.isNotEmpty) ...[
-          const SizedBox(height: Gap.m),
-          ListGroup(children: [
-            ListRow(
-              icon: Icons.refresh_rounded,
-              title: t.mistakesWaiting(weak.length),
-              subtitle: t.mistakesHint,
-              onTap: () => startSession(context, only: weak),
-            ),
-          ]),
-        ],
-
         if (state.doneToday) ...[
-          SectionLabel(t.moreToday),
-          ListGroup(children: [
-            ListRow(
-              icon: Icons.track_changes_rounded,
-              title: t.navPractice,
-              subtitle: t.practiceHint,
-              onTap: () => ShellScope.goTo(context, ShellPage.practice),
-            ),
-          ]),
           if (state.isFriday)
             Padding(
               padding: const EdgeInsets.only(top: Gap.s),
@@ -255,69 +223,6 @@ class _DoneCard extends StatelessWidget {
   }
 }
 
-/// A row of page bars, coloured by memory. Tap to open My hifz.
-class _HifzStrip extends StatelessWidget {
-  const _HifzStrip({required this.firstEver});
-  final bool firstEver;
-
-  @override
-  Widget build(BuildContext context) {
-    final state = context.watch<AppState>();
-    final t = state.t;
-    final p = Palette.of(context);
-    final theme = Theme.of(context);
-    final byPage = state.portionByPage;
-    var pages = byPage.keys.toList();
-    const maxBars = 26;
-    if (pages.length > maxBars) {
-      final step = pages.length / maxBars;
-      pages = [for (var i = 0; i < maxBars; i++) pages[(i * step).floor()]];
-    }
-    final r = state.retention;
-    return Panel(
-      onTap: () => ShellScope.goTo(context, ShellPage.hifz),
-      padding: const EdgeInsets.all(Gap.l),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(child: Text(t.hifzState, style: theme.textTheme.titleMedium)),
-              if (r != null)
-                Text('${t.retentionShort} ${t.percent(r)}',
-                    style: theme.textTheme.bodySmall),
-            ],
-          ),
-          const SizedBox(height: Gap.m),
-          LayoutBuilder(builder: (context, c) {
-            const cols = 13, gap = 4.0;
-            final w = (c.maxWidth - gap * (cols - 1)) / cols;
-            return Wrap(
-              spacing: gap,
-              runSpacing: gap,
-              children: [
-                for (final pg in pages)
-                  Container(
-                    width: w,
-                    height: 22,
-                    decoration: BoxDecoration(
-                      color: strengthColor(state.levelOfVerses(byPage[pg]!), p),
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                  ),
-              ],
-            );
-          }),
-          if (firstEver) ...[
-            const SizedBox(height: Gap.m),
-            Text(t.stripHintFirst, style: theme.textTheme.bodySmall),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
 /// Only on Friday: a reminder to read Al-Kahf.
 class _FridayCard extends StatelessWidget {
   const _FridayCard();
@@ -403,37 +308,3 @@ class _HadithBlock extends StatelessWidget {
 }
 
 
-/// The next prayer, with a two-minute revision before it.
-class _PrayerChip extends StatelessWidget {
-  const _PrayerChip();
-
-  @override
-  Widget build(BuildContext context) {
-    final state = context.watch<AppState>();
-    final t = state.t;
-    final p = Palette.of(context);
-    final theme = Theme.of(context);
-    final (prayer, at) = nextPrayer(state.city!, DateTime.now());
-    final mins = at.difference(DateTime.now()).inMinutes;
-    return Panel(
-      onTap: () => HomePage.startSession(context, length: 3),
-      padding: const EdgeInsets.symmetric(horizontal: Gap.l, vertical: Gap.m),
-      child: Row(
-        children: [
-          Icon(Icons.mosque_outlined, color: p.accent),
-          const SizedBox(width: Gap.m),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(t.nextPrayerLine(prayer, mins), style: theme.textTheme.titleMedium),
-                Text(t.beforePrayerHint, style: theme.textTheme.bodySmall),
-              ],
-            ),
-          ),
-          Icon(Icons.chevron_right_rounded, color: p.muted),
-        ],
-      ),
-    );
-  }
-}

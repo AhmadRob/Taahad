@@ -92,6 +92,33 @@ class QuranSource {
   static List<List<List<int>>>? _pages;
 
   /// Verses on a page, in order. Each entry is [surah, ayah].
+  static final Map<int, int> _pageLetters = {};
+
+  /// Arabic letters on a Mushaf page (harakat and marks not counted).
+  static int lettersOnPage(int page) => _pageLetters[page] ??= () {
+        var n = 0;
+        for (final v in versesOnPage(page)) {
+          n += countLetters(verse(v[0], v[1]));
+        }
+        return n;
+      }();
+
+  /// Letters of [text]: ء to ي, and alef wasla.
+  static int countLetters(String text) {
+    var n = 0;
+    for (final c in text.runes) {
+      if ((c >= 0x0621 && c <= 0x064A) || c == 0x0671) n++;
+    }
+    return n;
+  }
+
+  /// Seconds a page needs to count as read (not just seen): about 15
+  /// letters a second, which is a quick reader; never under 20 seconds.
+  static int readSecondsFor(int page) {
+    final s = (lettersOnPage(page) / 15).round();
+    return s < 20 ? 20 : s;
+  }
+
   static List<List<int>> versesOnPage(int page) {
     _pages ??= _buildPages();
     return _pages![page - 1];

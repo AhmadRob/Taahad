@@ -9,6 +9,8 @@ import '../widgets/common.dart';
 import 'quiz_page.dart';
 import 'shell_page.dart';
 import '../widgets/aura.dart';
+import '../widgets/mushaf_marks.dart';
+import 'map_page.dart';
 
 class ResultsPage extends StatelessWidget {
   const ResultsPage({
@@ -42,6 +44,12 @@ class ResultsPage extends StatelessWidget {
             state.levelOfVerses(byPage[e.key]!) == MemoryLevel.mastered)
           e.key
     ]..sort();
+    final changed = [
+      for (final e in levelsBefore.entries)
+        if (byPage[e.key] != null &&
+            state.levelOfVerses(byPage[e.key]!) != e.value)
+          (e.key, e.value, state.levelOfVerses(byPage[e.key]!))
+    ]..sort((a, b) => a.$1 - b.$1);
     final finishedToday = !doneBefore && state.doneToday;
     final celebrate = newlyMastered.isNotEmpty || finishedToday;
 
@@ -112,6 +120,26 @@ class ResultsPage extends StatelessWidget {
                 ],
               );
             }),
+            // Pages whose colour changed in this session: each one turns
+            // from its old colour to the new one, one after another.
+            if (changed.isNotEmpty) ...[
+              const SizedBox(height: Gap.xl),
+              Text(t.pagesChanged, style: theme.textTheme.titleMedium),
+              const SizedBox(height: Gap.m),
+              Wrap(
+                spacing: Gap.s,
+                runSpacing: Gap.s,
+                children: [
+                  for (var i = 0; i < changed.length && i < 14; i++)
+                    _ChangingPage(
+                      page: changed[i].$1,
+                      from: changed[i].$2,
+                      to: changed[i].$3,
+                      delay: 300 + i * 160,
+                    ),
+                ],
+              ),
+            ],
             const SizedBox(height: Gap.xl),
             Panel(
               padding: const EdgeInsets.all(Gap.xl),
@@ -227,6 +255,62 @@ class _MistakeCard extends StatelessWidget {
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _ChangingPage extends StatefulWidget {
+  const _ChangingPage(
+      {required this.page,
+      required this.from,
+      required this.to,
+      required this.delay});
+  final int page;
+  final MemoryLevel from, to;
+  final int delay;
+
+  @override
+  State<_ChangingPage> createState() => _ChangingPageState();
+}
+
+class _ChangingPageState extends State<_ChangingPage> {
+  bool _turned = false;
+
+  @override
+  void initState() {
+    super.initState();
+    Future.delayed(Duration(milliseconds: widget.delay), () {
+      if (mounted) setState(() => _turned = true);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(context);
+    final t = context.watch<AppState>().t;
+    final c = strengthColor(_turned ? widget.to : widget.from, p);
+    final better = widget.to.index > widget.from.index &&
+        widget.from != MemoryLevel.fresh;
+    return AnimatedScale(
+      scale: _turned && better ? 1.0 : 0.94,
+      duration: const Duration(milliseconds: 420),
+      curve: Curves.easeOutBack,
+      child: TweenAnimationBuilder<Color?>(
+        tween: ColorTween(end: c),
+        duration: const Duration(milliseconds: 520),
+        curve: Curves.easeOutCubic,
+        builder: (context, color, _) => SizedBox(
+          width: 40,
+          height: 54,
+          child: MiniPage(
+            color: color ?? c,
+            frame: Colors.white.withAlpha(110),
+            child: Text(t.number(widget.page),
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    color: widget.to == MemoryLevel.fresh ? p.ink : Colors.white)),
+          ),
+        ),
       ),
     );
   }

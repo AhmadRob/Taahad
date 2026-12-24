@@ -313,6 +313,48 @@ void main() {
       expect(lv(c, 10), MemoryLevel.weak); // recall chance below 80%
     });
 
+    test('repeating a verse the same day adds nothing', () {
+      final once = Fsrs.review(null, true, 0);
+      var c = once;
+      for (var i = 0; i < 20; i++) {
+        c = Fsrs.review(c, true, 0);
+      }
+      expect(c.stability, closeTo(once.stability, 1e-9));
+      expect(c.dueDay, once.dueDay);
+    });
+
+    test('drilling a verse every day for two weeks is not mastered', () {
+      var c = Fsrs.review(null, true, 0);
+      for (var d = 1; d <= 14; d++) {
+        c = Fsrs.review(c, true, d);
+      }
+      expect(lv(c, 14), isNot(MemoryLevel.mastered));
+      // ...but its next revision is not pulled earlier by the drills.
+      expect(c.dueDay, greaterThan(14));
+    });
+
+    test('a drill never brings the due day earlier', () {
+      var c = Fsrs.review(null, true, 0);
+      c = Fsrs.review(c, true, 4); // due on day 19
+      final due = c.dueDay;
+      c = Fsrs.review(c, true, 5); // a drill the next day
+      expect(c.dueDay, greaterThanOrEqualTo(due));
+    });
+
+    test('a mistake in a drill still counts at once', () {
+      var c = Fsrs.review(null, true, 0);
+      c = Fsrs.review(c, true, 4);
+      c = Fsrs.review(c, false, 5);
+      expect(lv(c, 5), MemoryLevel.weak);
+      expect(c.dueDay, 5);
+    });
+
+    test('wrong then right on the same day stays red', () {
+      var c = Fsrs.review(null, false, 0);
+      c = Fsrs.review(c, true, 0);
+      expect(lv(c, 0), MemoryLevel.weak);
+    });
+
     test('a page is red if any verse on it is red', () {
       expect(
           AppState.combineLevels(
@@ -358,5 +400,18 @@ void main() {
       expect(quarterOf(const VerseRef(15, 48)) + 1, quarterOf(const VerseRef(15, 49)));
     });
   });
-}
 
+  group('Reading stats', () {
+    test('letters are counted without harakat', () {
+      expect(QuranSource.countLetters('بِسْمِ'), 3);
+    });
+    test('a page has a realistic letter count and read time', () {
+      final f = QuranSource.lettersOnPage(1);
+      expect(f, inInclusiveRange(100, 200));
+      final p = QuranSource.lettersOnPage(50);
+      expect(p, inInclusiveRange(400, 1200));
+      expect(QuranSource.readSecondsFor(1), greaterThanOrEqualTo(20));
+      expect(QuranSource.readSecondsFor(50), inInclusiveRange(25, 80));
+    });
+  });
+}

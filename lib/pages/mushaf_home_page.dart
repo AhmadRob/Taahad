@@ -9,6 +9,7 @@ import '../data/quran_source.dart';
 import '../models/verse_ref.dart';
 import '../state/app_state.dart';
 import '../widgets/common.dart';
+import '../widgets/mushaf_marks.dart';
 import 'mushaf_page.dart';
 import 'quran_search_page.dart';
 import 'settings_page.dart';
@@ -250,6 +251,7 @@ class _MushafIndexState extends State<MushafIndex>
                 for (final s in surahs)
                   _IndexRow(
                     number: s,
+                    glyph: s,
                     title: t.surahName(s),
                     subtitle:
                         '${MushafData.isMakki(s) ? t.makki : t.madani} · ${t.verseCount(QuranSource.verseCount(s))}',
@@ -317,7 +319,9 @@ class _IndexRow extends StatelessWidget {
     required this.subtitle,
     required this.trailing,
     required this.onTap,
+    this.glyph,
   });
+  final int? glyph; // a surah: its name in the Mushaf calligraphy
   final int number;
   final String title;
   final String subtitle;
@@ -336,26 +340,8 @@ class _IndexRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: Gap.m, horizontal: 4),
         child: Row(
           children: [
-            // Number in a small octagon-like tile, as in printed indexes.
-            Transform.rotate(
-              angle: 0.785,
-              child: Container(
-                width: 30,
-                height: 30,
-                decoration: BoxDecoration(
-                  color: p.accentSoft,
-                  borderRadius: BorderRadius.circular(7),
-                ),
-                child: Transform.rotate(
-                  angle: -0.785,
-                  child: Center(
-                    child: Text(t.number(number),
-                        style: theme.textTheme.labelMedium
-                            ?.copyWith(color: p.accent)),
-                  ),
-                ),
-              ),
-            ),
+            // The number in the verse-end circle, as the Mushaf numbers.
+            SizedBox(width: 36, child: Center(child: VerseNumber(number, size: 24))),
             const SizedBox(width: Gap.l),
             Expanded(
               child: Column(
@@ -366,7 +352,16 @@ class _IndexRow extends StatelessWidget {
                 ],
               ),
             ),
-            Text(trailing, style: theme.textTheme.bodySmall),
+            if (glyph != null)
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  SurahGlyph(glyph!, size: 28, color: p.accent),
+                  Text(trailing, style: theme.textTheme.bodySmall),
+                ],
+              )
+            else
+              Text(trailing, style: theme.textTheme.bodySmall),
           ],
         ),
       ),

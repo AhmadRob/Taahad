@@ -6,6 +6,8 @@ import '../data/quran_source.dart';
 import '../models/verse_ref.dart';
 import '../state/app_state.dart';
 import '../widgets/common.dart';
+import '../widgets/mushaf_marks.dart';
+import 'how_it_works_page.dart';
 import 'hifz_wall_page.dart';
 import 'home_page.dart';
 import 'mushaf_page.dart';
@@ -171,6 +173,14 @@ class _HifzPageState extends State<HifzPage> {
                 ),
             ]),
         ],
+        SectionLabel(t.readingTitle,
+            trailing: Text(t.readingToday(state.readingToday.pages.length),
+                style: theme.textTheme.bodySmall)),
+        StatStrip(items: [
+          (t.compact(state.pagesReadTotal), t.pagesReadStat),
+          (t.compact(state.lettersReadTotal * 10), t.hasanatStat),
+          (t.compact((state.readingSecondsTotal / 60).round()), t.minutesStat),
+        ]),
         SectionLabel(t.yourPortion),
         ListGroup(children: [
           ListRow(
@@ -198,6 +208,12 @@ class _HifzPageState extends State<HifzPage> {
             title: t.wallTitle,
             subtitle: t.wallHint,
             onTap: () => openHifzWall(context),
+          ),
+          ListRow(
+            icon: Icons.info_outline_rounded,
+            title: t.howTitle,
+            subtitle: t.howShort,
+            onTap: () => HowItWorksPage.open(context),
           ),
           ListRow(
             icon: Icons.insights_rounded,
@@ -259,23 +275,23 @@ class _PageTile extends StatelessWidget {
     final state = context.watch<AppState>();
     final p = Palette.of(context);
     final r = state.levelOfVerses(verses);
-    return Material(
-      color: strengthColor(r, p),
-      borderRadius: BorderRadius.circular(10),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(10),
-        onTap: () => Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => MushafPage(startPage: page))),
-        child: SizedBox(
-          width: width,
-          height: 56,
-          child: Center(
-            child: Text(state.t.number(page),
-                style: Theme.of(context)
-                    .textTheme
-                    .labelMedium
-                    ?.copyWith(color: _onStrength(r, p))),
-          ),
+    final on = _onStrength(r, p);
+    // A tiny printed page: framed, with its number at the foot.
+    return InkWell(
+      borderRadius: BorderRadius.circular(6),
+      onTap: () => Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => MushafPage(startPage: page))),
+      child: SizedBox(
+        width: width,
+        height: width * 1.35,
+        child: MiniPage(
+          color: strengthColor(r, p),
+          frame: on.withAlpha(70),
+          child: Text(state.t.number(page),
+              style: Theme.of(context)
+                  .textTheme
+                  .labelSmall
+                  ?.copyWith(color: on)),
         ),
       ),
     );

@@ -11,7 +11,6 @@ import 'listening_page.dart';
 import 'new_hifz_page.dart';
 import 'settings_page.dart';
 import 'similar_page.dart';
-import 'taraweeh_page.dart';
 
 /// Optional drills. Today's revision is enough; these are extra.
 class PracticePage extends StatelessWidget {
@@ -91,13 +90,6 @@ class PracticePage extends StatelessWidget {
             subtitle: t.handsFreeHint,
             onTap: () => Navigator.of(context)
                 .push(MaterialPageRoute(builder: (_) => const HandsFreePage())),
-          ),
-          ListRow(
-            icon: Icons.nights_stay_outlined,
-            title: t.taraweeh,
-            subtitle: t.taraweehHint,
-            onTap: () => Navigator.of(context)
-                .push(MaterialPageRoute(builder: (_) => const TaraweehPage())),
           ),
         ]),
       ],

@@ -26,15 +26,14 @@ class Panel extends StatelessWidget {
     final dark = Theme.of(context).brightness == Brightness.dark;
     final radius = BorderRadius.circular(Gap.radius);
     return Material(
-      // Light, slightly translucent panels let the aura show through.
-      color: color ?? p.surface.withValues(alpha: dark ? 0.78 : 0.82),
+      // Light mode: slightly translucent so the soft light shows through.
+      // Dark mode: solid, with a hairline, for clear contrast.
+      color: color ?? (dark ? p.surface : p.surface.withValues(alpha: 0.82)),
       shape: RoundedRectangleBorder(
         borderRadius: radius,
         side: BorderSide(
             color: borderColor ??
-                (dark
-                    ? Colors.white.withValues(alpha: 0.07)
-                    : Colors.white.withValues(alpha: 0.85))),
+                (dark ? p.line : Colors.white.withValues(alpha: 0.85))),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(

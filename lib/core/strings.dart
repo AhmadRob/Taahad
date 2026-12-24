@@ -876,6 +876,88 @@ class Strings {
   String get readerHowTo => _p(
       'المس اسم السورة للتنقل، واضغط مطولًا على آية لخدماتها، وباعد بإصبعين لتكبير الخط.',
       'Tap the surah name to go anywhere, hold a verse for its options, pinch to enlarge.');
+  // ---- How it works ----
+  String get howTitle => _p('كيف يعمل تعاهد', 'How Taahad works');
+  String get howShort => _p('الألوان، والإتقان، والمراجعة اليومية', 'Colours, mastery and the daily revision');
+  String get howIntro => _p(
+      'يتابع تعاهد كل آية في محفوظك: متى راجعتها، وهل أصبت فيها، وكم يُرجَّح أن تتذكرها اليوم. ومن ذلك يختار لك مراجعة اليوم، ويلوّن المصحف.',
+      'Taahad follows every verse you have memorized: when you last revised it, whether you got it right, and how likely you are to remember it today. From that it picks today\'s revision and colours the Mushaf.');
+  String get howColoursTitle => _p('ماذا تعني الألوان', 'What the colours mean');
+  String get howWeakRule => _p(
+      'أخطأت فيها، أو مضى عليها وقت حتى قلّ احتمال تذكّرها عن ٨٠٪. خطأ واحد يجعلها حمراء فورًا، حتى لو كانت متقنة.',
+      'You got it wrong, or so much time passed that your chance of remembering it fell below 80%. One mistake turns it red at once, even if it was mastered.');
+  String get howSteadyRule => _p(
+      'أصبت فيها، وما زال تذكّرها مرجّحًا، لكنها لم تصمد بعد مدة طويلة.',
+      'You got it right and probably still remember it, but it hasn\'t yet held over a long gap.');
+  String get howMasteredRule => _p(
+      'صمدت معك ثلاثة أسابيع أو أكثر بين المراجعات، واحتمال تذكّرها اليوم ٩٠٪ فأكثر.',
+      'It has held for three weeks or more between revisions, and your chance of remembering it today is 90% or more.');
+  String get howFreshRule => _p('في محفوظك، ولم تُسأل عنها بعد.', 'In your hifz, but not asked yet.');
+  String get howPageRule => _p(
+      'الصفحة تأخذ لون أضعف آية فيها: آية حمراء واحدة تجعل الصفحة حمراء، ولا تصير متقنة إلا إذا أُتقنت آياتها كلها.',
+      'A page takes the colour of its weakest verse: one red verse makes the page red, and it is mastered only when all its verses are.');
+  String get howPathTitle => _p('كيف تصير الآية متقنة', 'How a verse becomes mastered');
+  String get howPathIntro => _p(
+      'كل إجابة صحيحة تُبعد المراجعة التالية، لأن الحفظ يثبت بالمراجعة بعد فترة، لا بالتكرار المتتابع:',
+      'Each right answer pushes the next revision further away, because memory is built by recalling after a gap, not by repeating in a row:');
+  String get howStep1 => _p('أول إجابة صحيحة: ثابتة', 'First right answer: holding');
+  String get howStep2 => _p('تعود بعد ٤ أيام', 'Back after 4 days');
+  String get howStep3 => _p('تعود بعد ١٥ يومًا، فإن أصبت: متقنة', 'Back after 15 days; right again: mastered');
+  String dayN(int d) => isAr ? 'اليوم ${number(d)}' : 'Day $d';
+  String get howMistake => _p(
+      'إن أخطأت تعود الآية في المراجعة نفسها، وتبدأ من جديد بفترات أقصر، فتحتاج مراجعة صحيحة إضافية حتى تُتقن.',
+      'If you get it wrong, it comes back in the same session and starts again with shorter gaps, so it needs one more right review to be mastered.');
+  String get howFairTitle => _p('ما يُحسب وما لا يُحسب', 'What counts and what doesn\'t');
+  List<String> get howFairRules => isAr
+      ? const [
+          'كل تمرين يغذّي الذاكرة نفسها: مراجعة اليوم، والأخطاء، والمتشابهات، واختبار الجزء، والاستماع.',
+          'تكرار الآية نفسها في اليوم نفسه لا يزيد حفظها شيئًا، لكن الخطأ فيها يُحسب دائمًا.',
+          'مراجعة الآية قبل موعدها تُحسب بقدر ما انتظرت من الفترة فقط، فلا يصير التدريب اليومي إتقانًا مزيّفًا.',
+          'التمرين لا يقرّب موعد المراجعة التالية أبدًا.',
+          'تكتمل مراجعة اليوم حين لا يبقى ما هو مستحق، أو حين تراجع عددًا كافيًا من الآيات المختلفة؛ تكرار سورة واحدة لا يكملها.',
+        ]
+      : const [
+          'Every exercise feeds the same memory: today\'s revision, mistakes, look-alikes, the juz test and listening.',
+          'Repeating a verse on the same day adds nothing; getting it wrong always counts.',
+          'Revising a verse before it is due counts only for the part of the gap you waited, so daily drilling can\'t fake mastery.',
+          'A drill never brings the next revision earlier.',
+          'Today\'s revision is done when nothing is due, or when you have revised enough different verses; repeating one surah doesn\'t complete it.',
+        ];
+  String get howDailyTitle => _p('مراجعة اليوم', 'Today\'s revision');
+  String howDaily(int n) => isAr
+      ? 'تبدأ بالآيات المستحقة، الأضعف أولًا، ثم آيات لم تُسأل عنها بعد، حتى نحو ${_verses(n)} بحسب هدفك اليومي (قرابة سؤالين في الدقيقة). تغيّر الهدف من الإعدادات.'
+      : 'It starts with the verses that are due, weakest first, then verses not asked yet, up to about $n verses for your daily goal (roughly two questions a minute). Change the goal in Settings.';
+  String get howRetentionTitle => _p('نسبة الثبات', 'The holding percentage');
+  String get howRetention => _p(
+      'متوسط احتمال تذكّرك لآيات محفوظك اليوم، من كل ما أجبت عنه. يرتفع كلما أصبت بعد فترة، وينخفض قليلًا كل يوم يمرّ بلا مراجعة، وينخفض فورًا مع الخطأ.',
+      'The average chance that you remember the verses of your hifz today, from everything you have answered. It rises when you get verses right after a gap, drops a little each day without revision, and drops at once with a mistake.');
+  String get howReadingTitle => _p('القراءة في المصحف', 'Reading in the Mushaf');
+  String get howReading => _p(
+      'تُحسب الصفحة مقروءة إذا بقيت عليها وقتًا يكفي لقراءتها (قرابة ١٥ حرفًا في الثانية). المرور السريع لا يُحسب. ونعدّ حروف ما قرأت، ونقدّر الحسنات بحسب الحديث:',
+      'A page counts as read if you stay on it long enough to read it (about 15 letters a second). Swiping past doesn\'t count. We count the letters you read and estimate the reward from the hadith:');
+  String get hasanatHadith =>
+      '«مَنْ قَرَأَ حَرْفًا مِنْ كِتَابِ اللَّهِ فَلَهُ بِهِ حَسَنَةٌ، وَالْحَسَنَةُ بِعَشْرِ أَمْثَالِهَا»';
+  String get hasanatSource => _p('رواه الترمذي (٢٩١٠) وقال: حسن صحيح', 'At-Tirmidhi (2910), graded hasan sahih');
+  String get hasanatNote => _p(
+      'العدد تقريبي للتشجيع فقط، والأجر عند الله وحده.',
+      'The number is an estimate for encouragement only; the reward is with Allah alone.');
+
+  // ---- Reading stats ----
+  String get readingTitle => _p('القراءة', 'Reading');
+  String get pagesReadStat => _p('صفحة مقروءة', 'pages read');
+  String get lettersStat => _p('حرف', 'letters');
+  String get hasanatStat => _p('حسنة تقريبًا', 'hasanat, est.');
+  String get minutesStat => _p('دقيقة في المصحف', 'minutes in the Mushaf');
+  String readingToday(int pages) => isAr
+      ? 'اليوم: ${number(pages)} ${pages == 1 ? 'صفحة' : 'صفحات'}'
+      : 'Today: $pages ${pages == 1 ? 'page' : 'pages'}';
+  String compact(int n) {
+    if (n >= 1000000) return isAr ? '${number((n / 1000000).round())} مليون' : '${(n / 1000000).toStringAsFixed(1)}M';
+    if (n >= 10000) return isAr ? '${number((n / 1000).round())} ألف' : '${(n / 1000).round()}k';
+    return number(n);
+  }
+
+  String get pagesChanged => _p('صفحات تغيّر لونها', 'Pages that changed colour');
   String get widgetRetention => _p('ثبات الحفظ', 'Hifz holding');
   String get widgetWeakTitle => _p('سور تحتاج مراجعة', 'Surahs to revise');
   String get widgetWeakEmpty => _p('حفظك ثابت، ما شاء الله', 'Your hifz is holding');
