@@ -45,10 +45,15 @@ adb push /tmp/taahad-test.json $D/share_plus/t.json; adb shell chmod -R 777 $D
 adb shell restorecon -R $D
 U=content://$P.flutter.share_provider/cache/share_plus/t.json
 adb shell cmd package query-activities -a android.intent.action.VIEW -d $U -t application/json | grep -E "name=.*taahad" > $O/open-file.txt
-open_file() { adb shell am start -a android.intent.action.VIEW -d $U -t application/json -n $P/.MainActivity >> $O/open-file.txt 2>&1; }
-open_file; sleep 14; shot open-file-cold
+open_file() { adb shell am start -a android.intent.action.VIEW -d $1 -t application/json -n $P/.MainActivity >> $O/open-file.txt 2>&1; }
+# First only a result (a plain page), then a test (the green cover).
+printf '%s' '{"app":"taahad","kind":"test","version":1,"id":"dev2","from":"Omar","at":"2026-12-24T10:00:00","intro":"Opened from a file","reply":{"test":"x","by":"Omar","marks":[[78,1,1],[78,2,0],[78,3,1]]}}' > /tmp/r.json
+adb push /tmp/r.json $D/r.json; adb push /tmp/r.json $D/share_plus/r.json; adb shell chmod -R 777 $D
+( adb logcat > $O/full.txt 2>&1 ) &
+open_file ${U%t.json}r.json; sleep 14; shot open-file-cold
 adb shell input keyevent BACK; sleep 1; adb shell input keyevent HOME; sleep 2
-open_file; sleep 5; shot open-file-warm
+open_file $U; sleep 1; shot open-file-warm-1; sleep 5; shot open-file-warm
 adb shell dumpsys activity activities | grep -E "Hist.*taahad" >> $O/open-file.txt
 adb logcat -d | grep -E "CHECK|FATAL|AndroidRuntime|flutter :|E/flutter|Could not schedule|taahad" | tail -900 > $O/log.txt
+tail -c 400000 $O/full.txt > $O/end.txt; rm -f $O/full.txt
 exit 0
