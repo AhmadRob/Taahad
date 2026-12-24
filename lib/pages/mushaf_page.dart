@@ -720,13 +720,17 @@ class _ExactPage extends StatelessWidget {
       TextStyle style(double s) => TextStyle(
           fontFamily: family, fontSize: s, height: 1.0, color: Palette.of(context).quran);
 
-      // Size the font so the widest line of the page fits.
-      var widest = 0.0;
-      for (final l in lines) {
-        if (!l.isText) continue;
-        final w = _textWidth(l.words.map((e) => e.glyphs).join(' '), style(100));
-        if (w > widest) widest = w;
-      }
+      // Size the font by a typical full line of the page (not the very
+      // widest), so most lines fill the width with ordinary gaps; the few
+      // longer lines shrink a touch to fit, as the printed page does.
+      final widths = <double>[
+        for (final l in lines)
+          if (l.isText && l.words.length > 3)
+            _textWidth(l.words.map((e) => e.glyphs).join(' '), style(100))
+      ]..sort();
+      final widest = widths.isEmpty
+          ? 0.0
+          : widths[((widths.length - 1) * 0.75).round()];
       final target = opening ? width * 0.78 : width;
       // As large as the width allows, so lines fill the phone with normal
       // gaps between words; only shrink if lines would collide.
