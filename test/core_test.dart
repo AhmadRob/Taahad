@@ -446,4 +446,35 @@ void main() {
       expect(pages.length, lessThanOrEqualTo(23), reason: 'juz $j');
     }
   });
+
+  group('Which surah?', () {
+    final all = QuestionType.values.toSet();
+    test('is never asked inside one or two surahs', () {
+      for (final surahs in [{2}, {2, 3}]) {
+        final left = QuestionGenerator.fitting(all, surahs);
+        expect(left, isNot(contains(QuestionType.whichSurah)));
+        expect(left, isNot(contains(QuestionType.similarSurah)));
+        expect(left, contains(QuestionType.nextVerse));
+      }
+      expect(QuestionGenerator.fitting(all, {2, 3, 4}), all);
+    });
+    test('alone in the settings, something else is asked instead', () {
+      expect(QuestionGenerator.fitting({QuestionType.whichSurah}, {67}),
+          {QuestionType.nextVerse, QuestionType.completeVerse});
+    });
+    test('wrong endings come from nearby', () {
+      final gen = QuestionGenerator(Random(5));
+      final near = {
+        for (var i = QuranSource.indexOf(78, 1); i < 6236; i++)
+          QuranSource.verseAt(i)
+      };
+      for (var a = 1; a <= 5; a++) {
+        final q = gen.build(VerseRef(98, a), {QuestionType.completeVerse});
+        if (q == null) continue;
+        for (final o in q.options) {
+          expect(near.any((v) => v.endsWith(o)), isTrue, reason: o);
+        }
+      }
+    });
+  });
 }

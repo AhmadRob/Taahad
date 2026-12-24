@@ -89,7 +89,13 @@ class AppState extends ChangeNotifier {
 
   /// Mushaf reader: last page read (0 = not opened yet) and memory colours.
   int lastPage = 0;
-  bool mushafColours = true;
+  /// The memory lens. Its own notifier, so turning it on redraws the page
+  /// and nothing else.
+  final lens = ValueNotifier<bool>(true);
+  bool get mushafColours => lens.value;
+
+  /// Goes up whenever a verse's memory may have changed.
+  int levelStamp = 0;
 
   /// Saved verses, newest first.
   List<VerseRef> bookmarks = [];
@@ -137,7 +143,7 @@ class AppState extends ChangeNotifier {
       // People who used the app before the guide existed don't need it.
       s.guideStep = prefs.getInt(_kGuide) ?? (s.onboarded ? 3 : 0);
       s.lastPage = prefs.getInt(_kLastPage) ?? 0;
-      s.mushafColours = prefs.getBool(_kMushafColours) ?? true;
+      s.lens.value = prefs.getBool(_kMushafColours) ?? true;
       s.readerScale = prefs.getDouble(_kReaderScale) ?? 1.0;
       s.cycleDays = prefs.getInt(_kCycle) ?? 0;
       s.reciter = prefs.getString(_kReciter) ?? 'Alafasy_128kbps';
@@ -490,9 +496,8 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> setMushafColours(bool on) async {
-    mushafColours = on;
+    lens.value = on;
     await _prefs.setBool(_kMushafColours, on);
-    notifyListeners();
   }
 
   // ---- first-time guide ---------------------------------------------------
@@ -719,9 +724,12 @@ class AppState extends ChangeNotifier {
   /// Pass [only] to quiz a specific list (e.g. mistakes).
   List<Question> buildSession(
       {List<VerseRef>? only, int? length, Set<QuestionType>? types}) {
-    final useTypes = types ?? settings.questionTypes;
+    final asked = types ?? settings.questionTypes;
     final verses = only ?? _portionVerses;
-    if (verses.isEmpty || useTypes.isEmpty) return [];
+    if (verses.isEmpty || asked.isEmpty) return [];
+    // The surahs this session is about, not the whole portion.
+    final surahs = {for (final v in verses) v.surah};
+    final useTypes = QuestionGenerator.fitting(asked, surahs);
     final today = todayNumber();
 
     final due = <VerseRef>[];
@@ -758,7 +766,6 @@ class AppState extends ChangeNotifier {
         ..shuffle();
       first.addAll(memAll.take(4));
     }
-    final surahs = portionSurahs;
     final questions = <Question>[];
     final used = <VerseRef>{};
     for (final v in [...first, ...due, ...fresh, ...ahead]) {
@@ -784,7 +791,10 @@ class AppState extends ChangeNotifier {
       for (final v in [p.a, p.b]) {
         if (!inPortion.contains(v) || used.contains(v)) continue;
         final q = _generator.build(
-            v, {QuestionType.similarComplete, QuestionType.similarSurah},
+            v,
+            QuestionGenerator.fitting(
+                const {QuestionType.similarComplete, QuestionType.similarSurah},
+                surahs.toSet()),
             portionSurahs: surahs);
         if (q != null) {
           questions.add(q);
@@ -812,6 +822,7 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> recordAnswer(Question q, bool correct) async {
+    levelStamp++;
     final today = todayNumber();
     cards[q.anchor.key] = Fsrs.review(cards[q.anchor.key], correct, today);
     final d = history[today] ?? const DayStat(0, 0);
@@ -822,6 +833,7 @@ class AppState extends ChangeNotifier {
 
   /// Self-marked answer (listening mode).
   Future<void> recordVerse(VerseRef v, bool correct) async {
+    levelStamp++;
     final today = todayNumber();
     cards[v.key] = Fsrs.review(cards[v.key], correct, today);
     final d = history[today] ?? const DayStat(0, 0);
@@ -1195,6 +1207,7 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> resetProgress() async {
+    levelStamp++;
     cards = {};
     history = {};
     await Future.wait([_prefs.remove(_kCards), _prefs.remove(_kHistory)]);

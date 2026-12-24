@@ -10,6 +10,7 @@ import 'map_page.dart';
 import 'mushaf_home_page.dart';
 import 'practice_page.dart';
 import '../widgets/aura.dart';
+import '../widgets/when_seen.dart';
 
 /// Lets a tab switch to another tab (e.g. Today → My hifz).
 class ShellScope extends InheritedWidget {
@@ -75,7 +76,12 @@ class _ShellPageState extends State<ShellPage> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => WhenSeen(
+        seen: ModalRoute.isCurrentOf(context) ?? true,
+        child: Builder(builder: _shell),
+      );
+
+  Widget _shell(BuildContext context) {
     final t = context.watch<AppState>().t;
     return ShellScope(
       go: _go,
@@ -89,11 +95,14 @@ class _ShellPageState extends State<ShellPage> {
             onNotification: _onScroll,
             child: IndexedStack(
             index: _index,
-            children: const [
-              HomePage(),
-              MushafHomePage(),
-              PracticePage(),
-              HifzPage(),
+            children: [
+              for (final (i, tab) in const [
+                HomePage(),
+                MushafHomePage(),
+                PracticePage(),
+                HifzPage(),
+              ].indexed)
+                WhenSeen(seen: i == _index, child: tab),
             ],
           ),
           ),

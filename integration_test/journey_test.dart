@@ -248,6 +248,15 @@ void main() {
       await answer(right: true);
       await home();
     });
+    await step('one surah: no question about which surah', () async {
+      for (var i = 0; i < 20; i++) {
+        final qs = st().buildSession(
+            only: [for (var a = 1; a <= 40; a++) VerseRef(78, a)]);
+        if (qs.isEmpty || qs.any((q) => q.optionsAreSurahs)) {
+          throw 'asked which surah inside one surah';
+        }
+      }
+    });
     await step('juz test', () async {
       await tap(t().juzTest, 1500);
       expect(find.byType(QuizPage), findsOneWidget);
@@ -372,6 +381,12 @@ void main() {
     });
     await step('verse panel, every tafsir', () async {
       await reader(562);
+      // Long press on the page itself opens the verse under the finger.
+      await tester.longPressAt(Offset(size().width / 2, size().height * 0.5));
+      await wait(1500);
+      expect(find.text(t().tafsirTitle), findsOneWidget);
+      nav().pop();
+      await wait();
       final ctx = tester.element(find.byType(MushafPage));
       verseSheet(ctx, const VerseRef(67, 1));
       await wait(1500);

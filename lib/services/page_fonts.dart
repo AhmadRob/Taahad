@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:http/http.dart' as http;
 
 import 'page_font_cache_stub.dart'
@@ -33,10 +34,22 @@ class PageFonts {
     return _loading[page] ??= _load(page).whenComplete(() => _loading.remove(page));
   }
 
-  /// Loads [page] and the pages around it, so swiping is instant.
-  static void prefetch(int page) {
-    for (final p in [page, page + 1, page - 1, page + 2, page - 2, page + 3, page + 4, page - 3]) {
-      if (p >= 1 && p <= 604) ensure(p);
+  static int _round = 0;
+
+  /// Gets the pages around [page] ready, nearest first, a few at a time and
+  /// only while [resting]: each new font makes Flutter measure all text
+  /// again, which must never happen under a moving finger.
+  static Future<void> prefetch(int page, bool Function() resting) async {
+    final round = ++_round;
+    final wanted = [
+      page,
+      for (final d in const [1, -1, 2, 3, -2, 4, 5, -3, 6, 7, 8]) page + d
+    ].where((p) => p >= 1 && p <= 604 && !_loaded.contains(p)).toList();
+    for (var i = 0; i < wanted.length; i += 3) {
+      if (round != _round || !resting()) return;
+      await Future.wait(
+          [for (final p in wanted.skip(i).take(3)) ensure(p)]);
+      await Future.delayed(const Duration(milliseconds: 50));
     }
   }
 
@@ -54,6 +67,8 @@ class PageFonts {
       final loader = FontLoader(family(page))
         ..addFont(Future.value(ByteData.sublistView(bytes)));
       await loader.load();
+      // One frame later the engine has it everywhere.
+      await WidgetsBinding.instance.endOfFrame;
       _loaded.add(page);
       ready.value++;
       return true;

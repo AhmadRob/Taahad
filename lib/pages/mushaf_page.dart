@@ -1,6 +1,10 @@
 
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
@@ -51,7 +55,7 @@ class MushafPage extends StatefulWidget {
 class _MushafPageState extends State<MushafPage> with WidgetsBindingObserver {
   late final _controller = PageController(initialPage: widget.startPage - 1);
   late int _page = widget.startPage;
-  late VerseRef? _highlight = widget.highlight;
+  late final _mark = ValueNotifier<VerseRef?>(widget.highlight);
   final _player = ReaderPlayer.instance;
   // How long the current page has been on screen (reading stats).
   final _dwell = Stopwatch();
@@ -73,7 +77,7 @@ class _MushafPageState extends State<MushafPage> with WidgetsBindingObserver {
     });
     _state = context.read<AppState>();
     _state.setLastPage(_page);
-    PageFonts.prefetch(_page);
+    PageFonts.ensure(_page).then((_) => _rest());
     WidgetsBinding.instance.addObserver(this);
     _dwell.start();
     _offerOffline();
@@ -110,19 +114,57 @@ class _MushafPageState extends State<MushafPage> with WidgetsBindingObserver {
   }
 
   void _clearHighlightLater() {
-    if (_highlight == null) return;
+    if (_mark.value == null) return;
     Future.delayed(const Duration(seconds: 4), () {
-      if (mounted) setState(() => _highlight = null);
+      if (mounted) _mark.value = null;
     });
   }
 
   /// Hands the time spent on [page] to the reading stats.
   void _logPage(int page) {
-    final secs = _dwell.elapsed.inSeconds;
+    _read.add((page, _dwell.elapsed.inSeconds));
     _dwell
       ..reset()
       ..start();
-    _state.addReading(page, secs);
+  }
+
+  void _saveRead() {
+    for (final (page, secs) in _read) {
+      _state.addReading(page, secs);
+    }
+    _read.clear();
+  }
+
+  // ---- swiping ----
+  // Nothing but drawing happens while a page moves. Saving, fonts and
+  // getting the next page ready wait until it has come to rest.
+  final _read = <(int, int)>[];
+  final _next = ValueNotifier<int?>(null);
+  bool _moving = false;
+  int _direction = 1;
+  Timer? _restTimer;
+
+  bool _onScroll(ScrollNotification n) {
+    if (n.depth != 0) return false;
+    if (n is ScrollStartNotification) {
+      _moving = true;
+      _restTimer?.cancel();
+    } else if (n is ScrollEndNotification) {
+      _moving = false;
+      _restTimer?.cancel();
+      _restTimer = Timer(const Duration(milliseconds: 260), _rest);
+    }
+    return false;
+  }
+
+  Future<void> _rest() async {
+    if (!mounted || _moving) return;
+    _state.setLastPage(_page);
+    _saveRead();
+    await PageFonts.prefetch(_page, () => mounted && !_moving);
+    if (!mounted || _moving) return;
+    final n = _page + _direction;
+    _next.value = n >= 1 && n <= MushafPage.pageCount ? n : null;
   }
 
   @override
@@ -133,6 +175,7 @@ class _MushafPageState extends State<MushafPage> with WidgetsBindingObserver {
         ..start();
     } else if (_dwell.isRunning) {
       _logPage(_page);
+      _saveRead();
       _dwell.stop();
     }
   }
@@ -140,7 +183,18 @@ class _MushafPageState extends State<MushafPage> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _restTimer?.cancel();
     _logPage(_page);
+    final state = _state, read = [..._read], page = _page;
+    // After this frame: other screens may not be told in the middle of one.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      state.setLastPage(page);
+      for (final (p, secs) in read) {
+        state.addReading(p, secs);
+      }
+    });
+    _next.dispose();
+    _mark.dispose();
     _player.removeListener(_followPlayer);
     _player.stop();
     _controller.dispose();
@@ -157,13 +211,12 @@ class _MushafPageState extends State<MushafPage> with WidgetsBindingObserver {
             duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
       }
     }
-    if (mounted) setState(() {});
   }
 
   void _jump(int page, [VerseRef? mark]) {
     if (_controller.hasClients) _controller.jumpToPage(page - 1);
     if (mark != null) {
-      setState(() => _highlight = mark);
+      _mark.value = mark;
       _clearHighlightLater();
     }
   }
@@ -250,7 +303,10 @@ class _MushafPageState extends State<MushafPage> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    final state = context.watch<AppState>();
+    // Only what this page shows: not every change in the app.
+    final scaleNow = context.select((AppState s) => s.readerScale);
+    context.select((AppState s) => s.settings.lang);
+    final state = _state;
     final p = Palette.of(context);
 
     if (!MushafData.isLoaded) {
@@ -260,7 +316,8 @@ class _MushafPageState extends State<MushafPage> with WidgetsBindingObserver {
     }
 
     final pinching = _pinchScale != null;
-    final scale = _pinchScale ?? state.readerScale;
+    final scale = _pinchScale ?? scaleNow;
+    final upright = MediaQuery.orientationOf(context) == Orientation.portrait;
 
     return Scaffold(
       backgroundColor: p.surface,
@@ -276,8 +333,38 @@ class _MushafPageState extends State<MushafPage> with WidgetsBindingObserver {
                 // A tap on the page puts the recitation bar away.
                 child: GestureDetector(
                 behavior: HitTestBehavior.translucent,
-                onTap: _player.active ? _player.putAway : null,
-                child: PageView.builder(
+                onTap: _player.putAway,
+                child: NotificationListener<ScrollNotification>(
+                onNotification: _onScroll,
+                child: Stack(
+                fit: StackFit.expand,
+                children: [
+                // The page that comes next, already drawn behind this one,
+                // so its letters are on the graphics chip before the swipe.
+                if (upright && scale == 1.0)
+                  ValueListenableBuilder<int?>(
+                    valueListenable: _next,
+                    builder: (context, n, _) => n == null ||
+                            !QpcData.isLoaded ||
+                            !PageFonts.isLoaded(n)
+                        ? const SizedBox()
+                        : ExcludeSemantics(
+                            child: IgnorePointer(
+                              child: RepaintBoundary(
+                                child: Padding(
+                                  padding:
+                                      const EdgeInsets.fromLTRB(6, 36, 6, 30),
+                                  child: _ExactPage(
+                                      key: ValueKey('next-$n'),
+                                      page: n,
+                                      view: MushafPageView(
+                                          page: n, bitByBit: true)),
+                                ),
+                              ),
+                            ),
+                          ),
+                  ),
+                PageView.builder(
                   controller: _controller,
                   // Keeps the pages on either side built and ready, so a
                   // swipe never waits for a page to be laid out.
@@ -288,32 +375,43 @@ class _MushafPageState extends State<MushafPage> with WidgetsBindingObserver {
                   itemCount: MushafPage.pageCount,
                   onPageChanged: (i) {
                     _logPage(_page);
-                    setState(() => _page = i + 1);
-                    state.setLastPage(i + 1);
-                    PageFonts.prefetch(i + 1);
+                    _direction = i + 1 >= _page ? 1 : -1;
+                    _page = i + 1;
                   },
-                  itemBuilder: (context, i) => MushafPageView(
-                    page: i + 1,
-                    colours: state.mushafColours,
-                    playing: _player.active ? _player.current : null,
-                    highlight: _highlight,
-                    textScale: scale,
-                    onSurah: _openGoTo,
-                    onJuz: _openIndex,
-                    center: _HeaderTools(
-                      lensOn: state.mushafColours,
-                      playing: _player.playing,
-                      onLens: () {
-                        HapticFeedback.selectionClick();
-                        state.setMushafColours(!state.mushafColours);
-                      },
-                      onRecite: _recitePage,
+                  itemBuilder: (context, i) => ColoredBox(
+                    color: p.surface,
+                    child: ListenableBuilder(
+                      listenable:
+                          Listenable.merge([state.lens, _player, _mark]),
+                      builder: (context, _) => MushafPageView(
+                        page: i + 1,
+                        // Not on screen yet: build it a few lines a frame.
+                        bitByBit: _moving && i + 1 != _page,
+                        colours: state.mushafColours,
+                        playing: _player.active ? _player.current : null,
+                        highlight: _mark.value,
+                        textScale: scale,
+                        onSurah: _openGoTo,
+                        onJuz: _openIndex,
+                        center: _HeaderTools(
+                          lensOn: state.mushafColours,
+                          playing: _player.playing,
+                          onLens: () {
+                            HapticFeedback.selectionClick();
+                            state.setMushafColours(!state.mushafColours);
+                          },
+                          onRecite: _recitePage,
+                        ),
+                        onWordLong: (v) {
+                          HapticFeedback.mediumImpact();
+                          verseSheet(context, v);
+                        },
+                      ),
                     ),
-                    onWordLong: (v) {
-                      HapticFeedback.mediumImpact();
-                      verseSheet(context, v);
-                    },
                   ),
+                ),
+                ],
+                ),
                 ),
                 ),
               ),
@@ -345,7 +443,9 @@ class _MushafPageState extends State<MushafPage> with WidgetsBindingObserver {
             left: Gap.m,
             right: Gap.m,
             bottom: MediaQuery.paddingOf(context).bottom + Gap.m,
-            child: AnimatedSwitcher(
+            child: ListenableBuilder(
+              listenable: _player,
+              builder: (context, _) => AnimatedSwitcher(
               duration: const Duration(milliseconds: 220),
               transitionBuilder: (child, a) => FadeTransition(
                 opacity: a,
@@ -365,6 +465,7 @@ class _MushafPageState extends State<MushafPage> with WidgetsBindingObserver {
                           child: _PlayerPill(player: _player)),
                     )
                   : const SizedBox.shrink(),
+            ),
             ),
           ),
         ],
@@ -590,9 +691,13 @@ class MushafPageView extends StatefulWidget {
     this.onSurah,
     this.onJuz,
     this.center,
+    this.bitByBit = false,
   });
 
   final int page;
+
+  /// Build the lines over several frames (a page still out of sight).
+  final bool bitByBit;
   final bool colours;
   final VerseRef? playing;
   final VerseRef? highlight;
@@ -625,7 +730,7 @@ class _MushafPageViewState extends State<MushafPageView> {
 
   // Redraw as soon as this page's font is in (one frame later, so the
   // engine has it registered and no line is laid out without it).
-  bool _wasLoaded = false;
+  late bool _wasLoaded = PageFonts.isLoaded(widget.page);
   void _fontReady() {
     if (!mounted || _wasLoaded || !PageFonts.isLoaded(widget.page)) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -636,8 +741,8 @@ class _MushafPageViewState extends State<MushafPageView> {
 
   @override
   Widget build(BuildContext context) {
-    final state = context.watch<AppState>();
-    final t = state.t;
+    context.select((AppState s) => (s.settings.lang, s.levelStamp));
+    final t = context.read<AppState>().t;
     final p = Palette.of(context);
     final theme = Theme.of(context);
     final w = widget;
@@ -736,7 +841,8 @@ class _PageNumber extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.watch<AppState>().t;
+    context.select((AppState s) => s.settings.lang);
+    final t = context.read<AppState>().t;
     return Text(t.number(page),
         style: Theme.of(context)
             .textTheme
@@ -750,36 +856,80 @@ class _PageNumber extends StatelessWidget {
 final Map<String, double> _widths = {};
 
 double _textWidth(String text, TextStyle style) {
-  final key = '${style.fontFamily}|${style.fontSize!.toStringAsFixed(2)}|$text';
+  // Measured at one size only: a line's width grows evenly with its font.
+  final key = '${style.fontFamily}|$text';
   final hit = _widths[key];
-  if (hit != null) return hit;
+  final scale = style.fontSize! / 100;
+  if (hit != null) return hit * scale;
   final tp = TextPainter(
-    text: TextSpan(text: text, style: style),
+    text: TextSpan(text: text, style: style.copyWith(fontSize: 100)),
     textDirection: TextDirection.rtl,
     textScaler: TextScaler.noScaling,
     maxLines: 1,
   )..layout();
   if (_widths.length > 20000) _widths.clear();
-  return _widths[key] = tp.width;
+  final w = _widths[key] = tp.width;
+  tp.dispose();
+  return w * scale;
 }
 
-/// The exact printed page, with the page's own font.
-class _ExactPage extends StatelessWidget {
+/// The exact printed page, with the page's own font. Out of sight it is
+/// measured and built a few lines per frame, so no single frame of a swipe
+/// has to carry a whole page.
+class _ExactPage extends StatefulWidget {
   const _ExactPage({super.key, required this.page, required this.view});
   final int page;
   final MushafPageView view;
 
   @override
+  State<_ExactPage> createState() => _ExactPageState();
+}
+
+class _ExactPageState extends State<_ExactPage> {
+  static const _perFrame = 3;
+  late final _lines = QpcData.page(widget.page);
+  late final _family = PageFonts.family(widget.page);
+  late int _measured = widget.view.bitByBit ? 0 : _lines.length;
+  late int _shown = _measured;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_shown < _lines.length) _more();
+  }
+
+  void _more() => WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        if (_measured < _lines.length) {
+          for (final l in _lines.skip(_measured).take(_perFrame)) {
+            if (l.isText) _textWidth(_joined(l), _style(100));
+          }
+          _measured += _perFrame;
+          WidgetsBinding.instance.scheduleFrame();
+        } else {
+          setState(() => _shown += _perFrame);
+        }
+        if (_shown < _lines.length) _more();
+      });
+
+  static String _joined(QpcLine l) => l.words.map((e) => e.glyphs).join(' ');
+
+  TextStyle _style(double s) => TextStyle(
+      fontFamily: _family,
+      fontSize: s,
+      height: 1.0,
+      color: Palette.of(context).quran);
+
+  @override
   Widget build(BuildContext context) {
-    final lines = QpcData.page(page);
-    final opening = page <= 2;
-    final family = PageFonts.family(page);
+    if (_shown == 0) return const SizedBox.expand();
+    final lines = _lines;
+    final opening = widget.page <= 2;
+    final style = _style;
 
     return LayoutBuilder(builder: (context, c) {
       final width = c.maxWidth;
       final lineH = c.maxHeight / 15;
-      TextStyle style(double s) => TextStyle(
-          fontFamily: family, fontSize: s, height: 1.0, color: Palette.of(context).quran);
 
       // Size the font by a typical full line of the page (not the very
       // widest), so most lines fill the width with ordinary gaps; the few
@@ -787,7 +937,7 @@ class _ExactPage extends StatelessWidget {
       final widths = <double>[
         for (final l in lines)
           if (l.isText && l.words.length > 3)
-            _textWidth(l.words.map((e) => e.glyphs).join(' '), style(100))
+            _textWidth(_joined(l), style(100))
       ]..sort();
       final widest = widths.isEmpty
           ? 0.0
@@ -809,7 +959,7 @@ class _ExactPage extends StatelessWidget {
             fontSize: size,
             style: style,
             centered: opening,
-            view: view,
+            view: widget.view,
           ),
         );
       }
@@ -817,7 +967,10 @@ class _ExactPage extends StatelessWidget {
       return Column(
         mainAxisAlignment:
             opening ? MainAxisAlignment.center : MainAxisAlignment.spaceBetween,
-        children: [for (final l in lines) line(l)],
+        children: [
+          for (final (i, l) in lines.indexed)
+            i < _shown ? line(l) : SizedBox(height: lineH)
+        ],
       );
     });
   }
@@ -1052,73 +1205,98 @@ class _TextLine extends StatefulWidget {
 }
 
 class _TextLineState extends State<_TextLine> {
-  final _taps = <LongPressGestureRecognizer>[];
+  final _text = GlobalKey();
 
-  void _clear() {
-    for (final r in _taps) {
-      r.dispose();
+  // The line as last built, and what it was built from: a page turn or a
+  // new verse playing leaves most lines exactly as they are.
+  (double, double, Color, String)? _from;
+  List<Color?> _tints = const [];
+  Widget _line = const SizedBox();
+
+  /// The verse under a long press.
+  void _press(LongPressStartDetails d) {
+    final words = widget.words;
+    var at = 0;
+    final box = _text.currentContext?.findRenderObject();
+    if (box is RenderParagraph) {
+      final offset = box
+          .getPositionForOffset(box.globalToLocal(d.globalPosition))
+          .offset;
+      var end = 0;
+      for (at = 0; at < words.length - 1; at++) {
+        end += words[at].$2.length + 1;
+        if (offset < end) break;
+      }
     }
-    _taps.clear();
-  }
-
-  @override
-  void dispose() {
-    _clear();
-    super.dispose();
+    widget.view.onWordLong?.call(words[at].$1);
   }
 
   @override
   Widget build(BuildContext context) {
     final w = widget;
-    final p = Palette.of(context);
     final words = w.words;
     if (words.isEmpty) return const SizedBox();
     final joined = words.map((e) => e.$2).join(' ');
+    final style = w.style(w.fontSize);
+    final from = (w.fontSize, w.width, style.color!, '${style.fontFamily}$joined');
+    final tints = <Color?>[];
+    for (var k = 0; k < words.length; k++) {
+      final v = words[k].$1;
+      tints.add(k > 0 && words[k - 1].$1 == v
+          ? tints.last
+          : verseTint(context, v,
+              colours: w.view.colours,
+              playing: w.view.playing,
+              highlight: w.view.highlight));
+    }
+    if (from == _from && listEquals(tints, _tints)) return _line;
+    _from = from;
+    _tints = tints;
+
     var size = w.fontSize;
-    var natural = _textWidth(joined, w.style(size));
+    var natural = _textWidth(joined, style);
     if (natural > w.width) {
       size = size * w.width / natural * 0.995;
-      natural = _textWidth(joined, w.style(size));
+      natural = w.width * 0.995;
     }
     final gaps = words.length - 1;
     final extra = gaps == 0 ? 0.0 : (w.width - natural) / gaps;
     final narrow = w.centered || extra > size * 1.2;
     final spacing = narrow ? 0.0 : extra.clamp(0.0, size * 1.2).toDouble();
 
-    _clear();
+    // One stretch of text per verse, not one per word.
     final spans = <InlineSpan>[];
-    for (var k = 0; k < words.length; k++) {
-      final (v, text) = words[k];
-      final tint = verseTint(context, v,
-          colours: w.view.colours,
-          playing: w.view.playing,
-          highlight: w.view.highlight);
-      if (k > 0) {
-        final same = words[k - 1].$1 == v;
-        spans.add(TextSpan(
-            text: ' ', style: TextStyle(backgroundColor: same ? tint : null)));
+    var k = 0;
+    while (k < words.length) {
+      final v = words[k].$1;
+      final run = <String>[];
+      final tint = tints[k];
+      while (k < words.length && words[k].$1 == v) {
+        run.add(words[k++].$2);
       }
-      final tap = LongPressGestureRecognizer()
-        ..onLongPress = () => w.view.onWordLong?.call(v);
-      _taps.add(tap);
+      if (spans.isNotEmpty) spans.add(const TextSpan(text: ' '));
       spans.add(TextSpan(
-          text: text,
-          recognizer: tap,
-          style: TextStyle(backgroundColor: tint)));
+          text: run.join(' '), style: TextStyle(backgroundColor: tint)));
     }
 
-    return Center(
-      child: Text.rich(
-        TextSpan(
-            children: spans,
-            style: w.style(size).copyWith(
-                wordSpacing: spacing, height: 1.5, color: p.quran)),
-        maxLines: 1,
-        softWrap: false,
-        overflow: TextOverflow.visible,
-        textAlign: TextAlign.center,
-        textDirection: TextDirection.rtl,
-        textScaler: TextScaler.noScaling,
+    return _line = GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onLongPressStart: _press,
+      child: Center(
+        child: Text.rich(
+          key: _text,
+          TextSpan(
+              children: spans,
+              style: w
+                  .style(size)
+                  .copyWith(wordSpacing: spacing, height: 1.5)),
+          maxLines: 1,
+          softWrap: false,
+          overflow: TextOverflow.visible,
+          textAlign: TextAlign.center,
+          textDirection: TextDirection.rtl,
+          textScaler: TextScaler.noScaling,
+        ),
       ),
     );
   }

@@ -55,6 +55,9 @@ class QuranSource {
   /// Uthmani text, without the ayah number.
   static String verse(int surah, int ayah) => _text![indexOf(surah, ayah)];
 
+  /// Text by place in Mushaf order (0 .. 6235).
+  static String verseAt(int index) => _text![index];
+
   /// Plain spelling (no diacritics), used for matching.
   static String plain(int surah, int ayah) => _plain![indexOf(surah, ayah)];
 

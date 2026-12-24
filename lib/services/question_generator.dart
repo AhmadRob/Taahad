@@ -13,6 +13,21 @@ class QuestionGenerator {
 
   static const int optionCount = 4;
   static const int _minWordsForSurahQuestion = 5;
+
+  /// "Which surah?" only makes sense when it could be one of several: asked
+  /// inside one surah the answer is always the same.
+  static const int minSurahsToAsk = 3;
+
+  /// The kinds of question worth asking when the verses come from [surahs].
+  static Set<QuestionType> fitting(Set<QuestionType> types, Set<int> surahs) {
+    if (surahs.length >= minSurahsToAsk) return types;
+    final left = types.difference(
+        const {QuestionType.whichSurah, QuestionType.similarSurah});
+    if (left.isNotEmpty) return left;
+    return types.contains(QuestionType.similarSurah)
+        ? const {QuestionType.similarComplete}
+        : const {QuestionType.nextVerse, QuestionType.completeVerse};
+  }
   static const int _minWordsForCompletion = 6;
 
   /// Tries the allowed types in random order and returns the first that fits
@@ -63,7 +78,7 @@ class QuestionGenerator {
     final distractors = _pickDistinct(
       candidates,
       exclude: {correct, promptText},
-      fallback: () => _randomVerseText(),
+      fallback: () => _nearbyVerseText(v),
     );
 
     return _assemble(
@@ -123,7 +138,8 @@ class QuestionGenerator {
 
     final count = QuranSource.verseCount(v.surah);
     final candidates = <String>[];
-    for (final o in [1, -1, 2, -2, 3, -3, 4, -4]) {
+    for (var i = 2; i < 22; i++) {
+      final o = i.isEven ? i ~/ 2 : -(i ~/ 2);
       final a = v.ayah + o;
       if (a < 1 || a > count) continue;
       final tail = _tailOf(QuranSource.verse(v.surah, a));
@@ -132,7 +148,7 @@ class QuestionGenerator {
     final distractors = _pickDistinct(
       candidates,
       exclude: {correct},
-      fallback: () => _tailOf(_randomVerseText()),
+      fallback: () => _tailOf(_nearbyVerseText(v)),
     );
 
     return _assemble(
@@ -277,6 +293,15 @@ class QuestionGenerator {
     final w = _words(text);
     if (w.length < _minWordsForCompletion) return null;
     return w.sublist(_cutPoint(w.length)).join(' ');
+  }
+
+  /// A verse from the surahs around [v], so a wrong answer still sounds
+  /// like it belongs (short surahs run out of verses of their own).
+  String _nearbyVerseText(VerseRef v) {
+    final at = (QuranSource.indexOf(v.surah, v.ayah) + _rng.nextInt(161) - 80)
+        .clamp(0, QuranSource.verseTotal - 1)
+        .toInt();
+    return QuranSource.verseAt(at);
   }
 
   String _randomVerseText() {
