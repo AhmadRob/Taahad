@@ -93,8 +93,10 @@ class _MushafPageState extends State<MushafPage> with WidgetsBindingObserver {
     final state = context.read<AppState>();
     if (!PageFonts.canSaveOffline || state.askedOffline) return;
     if (await PageFonts.savedCount() >= 600 || !mounted) return;
-    await state.setAskedOffline();
     await Future.delayed(const Duration(seconds: 7));
+    // Not over the recitation bar; another time then.
+    if (!mounted || _player.active) return;
+    await state.setAskedOffline();
     if (!mounted) return;
     final t = state.t;
     final messenger = ScaffoldMessenger.of(context);
@@ -1181,39 +1183,31 @@ void verseSheet(BuildContext context, VerseRef v) {
                 ],
               ),
               const SizedBox(height: Gap.l),
-              Wrap(
-                spacing: Gap.s,
-                runSpacing: Gap.s,
+              // One row of small actions, so the meaning is in view at once.
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  FilledButton.tonalIcon(
-                    onPressed: () {
+                  _VerseAction(
+                    icon: SoundIcon(playing: false, size: 20, color: p.onAction),
+                    label: t.reciteFromHere,
+                    strong: true,
+                    onTap: () {
                       Navigator.pop(ctx);
                       ReaderPlayer.instance.start(v);
                     },
-                    icon: const SoundIcon(playing: false, size: 18),
-                    label: Text(t.reciteFromHere),
                   ),
-                  OutlinedButton.icon(
-                    onPressed: () => state.toggleBookmark(v),
-                    icon: Icon(state.isBookmarked(v)
-                        ? Icons.bookmark_rounded
-                        : Icons.bookmark_outline_rounded),
-                    label:
-                        Text(state.isBookmarked(v) ? t.bookmarked : t.bookmark),
-                  ),
-                  OutlinedButton.icon(
-                    onPressed: () {
-                      Clipboard.setData(ClipboardData(
-                          text:
-                              '${QuranSource.verse(v.surah, v.ayah)} ﴿${t.surahName(v.surah)}: ${v.ayah}﴾'));
-                      ScaffoldMessenger.of(context)
-                          .showSnackBar(SnackBar(content: Text(t.copied)));
+                  _VerseAction(
+                    icon: Icon(Icons.repeat_rounded, size: 22, color: p.accent),
+                    label: t.repeatRange,
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      _rangeSheet(context, v);
                     },
-                    icon: const Icon(Icons.copy_rounded),
-                    label: Text(t.copy),
                   ),
-                  OutlinedButton.icon(
-                    onPressed: () {
+                  _VerseAction(
+                    icon: BrandGlyph(BrandIcon.practice, color: p.accent),
+                    label: t.revisePage,
+                    onTap: () {
                       Navigator.pop(ctx);
                       final page = QuranSource.page(v.surah, v.ayah);
                       HomePage.startSession(context, only: [
@@ -1221,19 +1215,29 @@ void verseSheet(BuildContext context, VerseRef v) {
                           VerseRef(x[0], x[1])
                       ]);
                     },
-                    icon: const Icon(Icons.quiz_outlined),
-                    label: Text(t.revisePage),
+                  ),
+                  _VerseAction(
+                    icon: Icon(
+                        state.isBookmarked(v)
+                            ? Icons.bookmark_rounded
+                            : Icons.bookmark_outline_rounded,
+                        size: 22,
+                        color: p.accent),
+                    label: state.isBookmarked(v) ? t.bookmarked : t.bookmark,
+                    onTap: () => state.toggleBookmark(v),
+                  ),
+                  _VerseAction(
+                    icon: Icon(Icons.copy_rounded, size: 21, color: p.accent),
+                    label: t.copy,
+                    onTap: () {
+                      Clipboard.setData(ClipboardData(
+                          text:
+                              '${QuranSource.verse(v.surah, v.ayah)} ﴿${t.surahName(v.surah)}: ${v.ayah}﴾'));
+                      ScaffoldMessenger.of(context)
+                          .showSnackBar(SnackBar(content: Text(t.copied)));
+                    },
                   ),
                 ],
-              ),
-              const SizedBox(height: Gap.s),
-              OutlinedButton.icon(
-                onPressed: () {
-                  Navigator.pop(ctx);
-                  _rangeSheet(context, v);
-                },
-                icon: const Icon(Icons.repeat_rounded),
-                label: Text(t.repeatRange),
               ),
               _LookAlikes(verse: v),
               const SizedBox(height: Gap.xl),
@@ -1244,6 +1248,55 @@ void verseSheet(BuildContext context, VerseRef v) {
       ),
     ),
   );
+}
+
+class _VerseAction extends StatelessWidget {
+  const _VerseAction(
+      {required this.icon,
+      required this.label,
+      required this.onTap,
+      this.strong = false});
+  final Widget icon;
+  final String label;
+  final VoidCallback onTap;
+  final bool strong;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(context);
+    return Expanded(
+      child: Semantics(
+        button: true,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(Gap.radiusButton),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Column(
+              children: [
+                Container(
+                  width: 50,
+                  height: 50,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: strong ? p.action : p.sunken,
+                    borderRadius: BorderRadius.circular(Gap.radiusButton),
+                  ),
+                  child: icon,
+                ),
+                const SizedBox(height: 6),
+                Text(label,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        color: p.ink, fontWeight: FontWeight.w500, height: 1.35)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class OfflineMushafRow extends StatefulWidget {

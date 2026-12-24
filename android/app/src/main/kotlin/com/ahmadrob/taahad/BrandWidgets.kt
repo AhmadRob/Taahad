@@ -193,7 +193,7 @@ class ChainWidget : SizedWidget() {
     override fun fill(context: Context, prefs: SharedPreferences, views: RemoteViews, layout: Int) {
         val days = str(prefs, "widget_days").split(',').mapNotNull { it.toIntOrNull() }.toSet()
         val sunday = Brand.today() - (Calendar.getInstance().get(Calendar.DAY_OF_WEEK) - 1)
-        val names = if (layout == tiny) emptyList() else
+        val names = if (layout != large) emptyList() else
             str(prefs, "widget_day_names").split(',')
         views.setImageViewBitmap(
             R.id.c_chain,

@@ -7,6 +7,9 @@ adb root; sleep 5; adb wait-for-device
 adb install -r build/app/outputs/flutter-apk/app-release.apk
 adb shell pm grant $P android.permission.POST_NOTIFICATIONS
 adb shell appops set $P SCHEDULE_EXACT_ALARM allow
+adb shell settings put global hide_error_dialogs 1
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS
+adb shell am force-stop com.google.android.apps.nexuslauncher
 adb logcat -c
 adb shell am start -n $P/.MainActivity
 sleep 1.2; shot opening

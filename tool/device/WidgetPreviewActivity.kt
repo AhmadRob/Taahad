@@ -3,6 +3,7 @@ package com.ahmadrob.taahad
 import android.app.Activity
 import android.os.Bundle
 import android.view.Gravity
+import android.view.View
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -12,10 +13,12 @@ import android.widget.ScrollView
 class WidgetPreviewActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        actionBar?.hide()
         val dp = resources.displayMetrics.density
         val list = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding((12 * dp).toInt(), (40 * dp).toInt(), 0, 0)
+            layoutDirection = View.LAYOUT_DIRECTION_LTR
             setBackgroundColor(0xFF8FA8B8.toInt())
         }
         fun row(vararg items: Triple<SizedWidget, Int, Pair<Int, Int>>) {
