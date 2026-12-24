@@ -186,6 +186,7 @@ class ReminderService {
       } catch (_) {}
     }
     final mode = await _mode();
+    lastError = null;
     for (final r in reminders) {
       try {
       await _plugin.zonedSchedule(
@@ -231,6 +232,7 @@ class ReminderService {
     }
     final now = DateTime.now();
     final mode = await _mode();
+    lastError = null;
     for (final r in reminders) {
       if (!r.at.isAfter(now)) continue;
       try {

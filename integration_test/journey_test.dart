@@ -463,6 +463,7 @@ void main() {
       expect(st().settings.reminderOn, isTrue);
       await wait(1500);
       expect(await ReminderService.pending(), greaterThan(5));
+      expect(find.text(t().noneScheduled), findsNothing);
       await reach(find.text(t().testReminder));
       await shot('38-reminders');
       await tap(t().testReminder, 1500);

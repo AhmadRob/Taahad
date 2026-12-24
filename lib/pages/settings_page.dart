@@ -390,7 +390,6 @@ class ReminderHealth extends StatefulWidget {
 class _ReminderHealthState extends State<ReminderHealth>
     with WidgetsBindingObserver {
   bool? _allowed, _exact;
-  int _pending = 0;
 
   @override
   void initState() {
@@ -417,12 +416,10 @@ class _ReminderHealthState extends State<ReminderHealth>
     if (changed && (allowed != _allowed || exact != _exact)) {
       await context.read<AppState>().rescheduleReminders();
     }
-    final pending = await ReminderService.pending();
     if (!mounted) return;
     setState(() {
       _allowed = allowed;
       _exact = exact;
-      _pending = pending;
     });
   }
 
@@ -447,7 +444,7 @@ class _ReminderHealthState extends State<ReminderHealth>
           if (state.settings.reminderOn)
             ListRow(
               icon: Icons.notifications_active_outlined,
-              title: next == null || _pending == 0
+              title: next == null || ReminderService.lastError != null
                   ? t.noneScheduled
                   : t.nextReminder(
                       next,
