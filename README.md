@@ -1,25 +1,57 @@
-# Taahad · تعاهد
+<div align="center">
 
-Taahad helps you revise the parts of the Quran you have memorized, a few minutes every day.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/name-dark.svg">
+  <img src="docs/images/name-light.svg" alt="تعاهَد" width="260">
+</picture>
 
-You choose your portion (by surah or by juz). The app then asks short questions from that portion only, and uses a simple spaced-repetition schedule: verses you get wrong come back sooner, verses you know well come back less often.
+### Taahad: keep the Quran you memorized
 
-## Features (v1.2)
+A few minutes a day, only from what you know.
 
-- **Your portion** — pick memorized surahs and/or juz, with shortcuts for Juz Amma, Juz Tabarak and the whole Quran.
-- **Six question types** — next verse, previous verse, which surah, complete the verse, how a Mushaf page begins, and how it ends.
-- **FSRS memory engine** — estimates the chance you still remember each verse today and schedules revision just before it fades. Weakest verses come first.
-- **Memory map** — your portion as Mushaf pages, coloured by memory strength, with estimated retention per juz. Tap a page to revise it.
-- **Look-alike trainer (mutashabihat)** — finds verses that read almost the same anywhere in the Quran, highlights the words that differ, and drills them.
-- **Recitation** — listen to the correct verse after each answer (Mishary Alafasy, streamed).
-- **Progress** — day streak, accuracy, mastered verses, last 7 days, per-surah stats, weak verses.
-- **Three styles** — Teal, Mushaf paper and White, each with light and dark mode, built from one set of design tokens (`lib/core/theme.dart`). Floating navigation bar.
-- **Mushaf text** — Quran text, page numbers and the Uthmanic Hafs font from the King Fahd Glorious Quran Printing Complex (bundled, works offline).
-- **Friday** — a Friday-only Al-Kahf card and reader (with full-surah recitation) and an optional Friday reminder.
-- **Reminders with authentic hadiths** — the daily reminder rotates seven hadiths from Bukhari and Muslim; the Friday reminder uses the Al-Kahf hadith graded sahih by al-Albani (`lib/data/hadiths.dart` lists every source).
-- **Arabic and English**, RTL, adjustable Quran font size. No account; all data stays on the device.
+[Open the web app](https://ahmadrob.github.io/Taahad/) ·
+[See it with sample progress](https://ahmadrob.github.io/Taahad/?demo=1&lang=en) ·
+[Android preview (APK)](https://github.com/AhmadRob/Taahad/releases/tag/v1.3-preview) ·
+[Privacy](https://ahmadrob.github.io/Taahad/privacy.html)
 
-Live web version: https://ahmadrob.github.io/Taahad/ · demo with sample progress: https://ahmadrob.github.io/Taahad/?demo=1&lang=en · privacy policy: https://ahmadrob.github.io/Taahad/privacy.html
+</div>
+
+![Today, a question, the day complete, and my hifz](docs/images/main.png)
+
+The two dots of ت stand apart in the morning. Every verse you revise brings them closer, and when today's revision is done they meet.
+
+> «تعاهدوا القرآنَ؛ فوالذي نفسي بيده لَهو أشدُّ تفصِّيًا من الإبلِ في عُقُلِها.»
+> Agreed upon: al-Bukhari (5033) and Muslim (791)
+
+## What it does
+
+**Daily revision.** Choose the surahs and juz you know. Taahad works out how likely you are to remember each verse today (with the FSRS memory model) and asks about the ones about to fade, weakest first. What you miss comes back tomorrow.
+
+**My hifz.** Every page of your portion is a diamond in its memory colour: mastered, steady, or needing revision. One button starts with the weak ones.
+
+**The Mushaf, with a memory lens.** The printed Madinah page, coloured verse by verse with your own memory. Pinch to enlarge, go to any surah and verse, search, bookmark, and follow a khatma as a chain of thirty juz.
+
+![The reader and player, tafsir, a khatma, and new memorization](docs/images/reader.png)
+
+**Recitation.** Seven reciters, repeat a verse or a stretch, change the speed. Pausing keeps your place.
+
+**Meaning and tafsir, offline.** Al-Muyassar, As-Sa'di, Ibn Kathir and Al-Jalalayn in Arabic; Saheeh International, Al-Mukhtasar and Ibn Kathir in English.
+
+**New memorization.** Listen, read, then recite with the text hidden, three verses at a time.
+
+**More practice.** Look-alike verses, a juz test like the one in the halaqa, listening, and a hands-free mode for walking or driving.
+
+**Reminders and widgets.** Daily, before prayer, and Al-Kahf on Friday. Three Android widgets: today's two dots, the week as a chain, and your pages.
+
+**Yours alone.** No account, no ads, no analytics. Everything stays on your device, with a backup file whenever you want one.
+
+## Light, dark, Mushaf paper and white
+
+![The app in dark mode, on Mushaf paper, and in white](docs/images/themes.png)
+
+## Arabic and English
+
+![The app in English](docs/images/english.png)
 
 ## Run it
 
@@ -29,24 +61,38 @@ flutter test
 flutter run
 ```
 
-Requires Flutter 3.24 or newer.
+Needs a recent stable Flutter (CI builds with the latest).
+
+## How it is checked
+
+Every push builds the web app and the APK, runs the tests, and takes a picture of every screen in each style. On an Android emulator, a second check waits for a real scheduled reminder and draws every widget at every size, and a robot uses the whole app from first launch to reset (`integration_test/journey_test.dart`), listing anything that breaks.
 
 ## Project structure
 
 ```
 lib/
-  main.dart                 app entry, theme, language
-  core/                     strings (ar/en), theme, day helper
-  data/quran_source.dart    the only file that calls the `quran` package
-  models/                   verse, question, portion, revision card, settings
-  services/                 question generator, Leitner schedule, reminders
-  state/app_state.dart      all app data, saved with shared_preferences
-  pages/                    onboarding, home, quiz, results, progress, settings
-  widgets/                  shared UI pieces and the portion picker
-test/core_test.dart         schedule, portion, generator and strings tests
+  main.dart, app.dart       entry, theme, language
+  core/                     strings (ar/en), colours and type, day helper
+  data/                     Quran text, Mushaf lines, tafsir, hadiths
+  models/                   verse, question, portion, memory card, settings
+  services/                 FSRS, question generator, recitation, reminders
+  state/app_state.dart      all app data, saved on the device
+  pages/                    the screens
+  widgets/                  brand.dart (name, chain, pattern), ask.dart
+                            (dialogs, messages, choices), shared pieces
+android/.../BrandWidgets.kt the home-screen widgets
+tool/                       data builders, screenshots, emulator checks
 ```
 
-## Before publishing
+## Sources
 
-- Add a release signing config (upload key). App ID is `com.ahmadrob.taahad`.
-- Store listing text: see `docs/store-listing.md`.
+- Quran text, page data and the Uthmanic Hafs font: King Fahd Glorious Quran Printing Complex.
+- Page fonts: [Quranic Universal Library](https://qul.tarteel.ai). Tafsir texts: [tafsir_api](https://github.com/spa5k/tafsir_api). Saheeh International: [quran-api](https://github.com/fawazahmed0/quran-api), from Tanzil.
+- Recitation: [EveryAyah](https://everyayah.com).
+- Hadiths and their gradings are listed in `lib/data/hadiths.dart`.
+- Interface font: IBM Plex Sans Arabic (SIL Open Font License).
+
+## Before the Play Store
+
+- Add a release signing key (never in this repository). App ID: `com.ahmadrob.taahad`.
+- Store listing text: `docs/store-listing.md`.

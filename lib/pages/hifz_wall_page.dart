@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -115,7 +117,10 @@ class _HifzWallPageState extends State<HifzWallPage> {
               ),
               Expanded(
                 child: LayoutBuilder(builder: (context, c) {
-                  final fit = (c.maxWidth - 32) / width;
+                  // All thirty juz in view at once, however tall the phone.
+                  final fit = math.min((c.maxWidth - 32) / width,
+                      (c.maxHeight - 32) / height);
+                  final side = (c.maxWidth - width * fit) / 2;
                   return InteractiveViewer(
                     transformationController: _zoom,
                     minScale: 0.5,
@@ -123,7 +128,8 @@ class _HifzWallPageState extends State<HifzWallPage> {
                     boundaryMargin: const EdgeInsets.all(200),
                     constrained: false,
                     child: Padding(
-                      padding: const EdgeInsets.all(16),
+                      padding:
+                          EdgeInsets.symmetric(horizontal: side, vertical: 16),
                       child: GestureDetector(
                         onTapUp: (d) {
                           final pg = _pageAt(d.localPosition / fit);

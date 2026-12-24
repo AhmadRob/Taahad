@@ -2,7 +2,7 @@ name: taahad
 description: "Taahad (تعاهد) — revise the parts of the Quran you have memorized."
 publish_to: 'none'
 
-version: 1.0.0+1
+version: 1.3.0+3
 
 environment:
   sdk: ^3.5.0

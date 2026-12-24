@@ -300,9 +300,10 @@ void main() {
     });
     await step('search', () async {
       await tap(find.text(t().searchQuran).first, 1200);
-      await tester.enterText(find.byType(TextField).first, 'الرحمن علم القرآن');
+      await tester.enterText(find.byType(TextField).first, 'علم القرآن');
       await wait(1500);
       await shot('21-search');
+      expect(find.textContaining(t().surahName(55)), findsWidgets);
       await home();
     });
     await step('start and end a khatma', () async {
@@ -411,7 +412,11 @@ void main() {
         expect(find.byType(QuizPage), findsOneWidget);
         await home();
       }
-      await tap(t().number(590), 1500);
+      final tile = find.text(t().number(590));
+      await tester.ensureVisible(tile);
+      await wait();
+      await tester.tapAt(tester.getCenter(tile));
+      await wait(1500);
       expect(find.byType(MushafPage), findsOneWidget);
       await home();
     });
@@ -436,7 +441,7 @@ void main() {
     Future<void> settings() async {
       await home();
       await tap(t().navToday);
-      await tap(find.bySemanticsLabel(t().settingsTitle).first, 1200);
+      await tap(find.byIcon(Icons.tune_rounded), 1200);
     }
 
     await step('settings: styles, light and dark', () async {
@@ -543,10 +548,6 @@ void main() {
       await shot('57-dark-message');
       await home();
     });
-    await step('landscape reader', () async {
-      await home();
-    });
-
     // ------------------------------------------------- what is kept, and reset
     await step('everything is still there after closing the app', () async {
       final again = await AppState.load();

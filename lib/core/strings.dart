@@ -500,7 +500,9 @@ class Strings {
           _ => '${_ar(n, '', '', 'سور', 'سورة')} تحتاج مراجعة',
         }
       : (n == 0 ? 'Your hifz is holding' : '$n surahs need revision');
-  String juzRead(int n) => isAr
+  String juzRead(int n) => n == 0
+      ? _p('حلقة لكل جزء تتمه', 'A link for every juz you finish')
+      : isAr
       ? 'أتممت ${_ar(n, 'جزءًا واحدًا', 'جزأين', 'أجزاء', 'جزءًا')} من ${number(30)}'
       : '$n of 30 juz read';
   String get widgetVersesToday => _p('آية اليوم', 'verses today');
