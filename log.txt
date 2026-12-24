@@ -1,0 +1,9 @@
+12-24 21:09:38.368  3529  3529 I flutter : BENCH before build frames=129 median=0.8 p90=89.9 p99=118.1 worst=118.2
+12-24 21:09:38.368  3529  3529 I flutter : BENCH before raster frames=129 median=185.3 p90=275.1 p99=492.3 worst=535.2
+12-24 21:09:38.368  3529  3529 I flutter : BENCH none build frames=151 median=0.3 p90=14.1 p99=58.4 worst=91.0
+12-24 21:09:38.368  3529  3529 I flutter : BENCH none raster frames=151 median=139.4 p90=221.7 p99=487.6 worst=885.1
+12-24 21:09:38.368  3529  3529 I flutter : BENCH both build frames=136 median=0.5 p90=94.6 p99=160.2 worst=163.4
+12-24 21:09:38.368  3529  3529 I flutter : BENCH both raster frames=136 median=144.3 p90=222.7 p99=393.0 worst=457.6
+12-24 21:09:38.368  3529  3529 I flutter : BENCH both-noink build frames=149 median=0.3 p90=82.6 p99=113.8 worst=143.4
+12-24 21:09:38.368  3529  3529 I flutter : BENCH both-noink raster frames=149 median=128.9 p90=206.5 p99=584.9 worst=649.4
+12-24 21:09:38.368  3529  3529 I flutter : BENCH done
