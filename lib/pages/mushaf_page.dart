@@ -323,7 +323,7 @@ class _MushafPageState extends State<MushafPage> {
           AnimatedPositioned(
             duration: const Duration(milliseconds: 240),
             curve: Curves.easeOutCubic,
-            top: colours && !_hide ? MediaQuery.paddingOf(context).top + 30 : -90,
+            top: colours && !_hide ? MediaQuery.paddingOf(context).top - 3 : -90,
             left: 0,
             right: 0,
             child: Center(
@@ -337,7 +337,7 @@ class _MushafPageState extends State<MushafPage> {
           // Back to the exact page after changing the text size.
           if (state.readerScale != 1.0)
             Positioned(
-              top: MediaQuery.paddingOf(context).top + 30,
+              bottom: MediaQuery.paddingOf(context).bottom + 12,
               left: Gap.l,
               child: ActionChip(
                 visualDensity: VisualDensity.compact,
@@ -412,7 +412,7 @@ class _MushafPageState extends State<MushafPage> {
           Positioned(
             left: 0,
             right: 0,
-            bottom: MediaQuery.paddingOf(context).bottom + 18,
+            bottom: MediaQuery.paddingOf(context).bottom + 2,
             child: AnimatedOpacity(
               duration: const Duration(milliseconds: 220),
               opacity: _chrome || _dialOpen ? 1 : 0,
@@ -702,8 +702,9 @@ class _MushafPageViewState extends State<MushafPageView> {
             ),
           ),
           Expanded(child: body),
+          // The reader's circle sits here, on the page number.
           SizedBox(
-            height: 30,
+            height: 68,
             child: Center(child: _PageNumber(page: w.page, color: p.accent)),
           ),
         ],
@@ -1862,7 +1863,7 @@ class _ReaderDialState extends State<_ReaderDial>
     final t = context.watch<AppState>().t;
     final p = Palette.of(context);
     final theme = Theme.of(context);
-    const orb = 64.0, radius = 128.0, w = 340.0, h = 200.0;
+    const orb = 60.0, radius = 128.0, w = 340.0, h = 200.0;
     final n = widget.actions.length;
     final ringColor = widget.level == null
         ? p.line
