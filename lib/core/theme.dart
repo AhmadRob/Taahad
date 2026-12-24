@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../widgets/diamond_slider.dart';
+
 /// The three looks the user can choose.
 enum AppStyle { teal, mushaf, minimal }
 
@@ -468,7 +470,9 @@ class AppTheme {
         valueIndicatorColor: p.deep,
         valueIndicatorTextStyle: TextStyle(
             fontFamily: uiFont, color: p.onDeep, fontSize: 13),
-        trackHeight: 3,
+        trackHeight: 4,
+        thumbShape: DiamondThumb(p.surface),
+        rangeThumbShape: DiamondRangeThumb(p.surface),
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(
           color: p.accent, linearTrackColor: p.line, circularTrackColor: p.line),
