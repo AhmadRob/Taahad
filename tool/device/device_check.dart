@@ -1,7 +1,8 @@
 // A separate entry point for the emulator check in CI (never shipped):
 // sample data, a real reminder a few seconds ahead, then a few screens.
 import 'dart:async';
-import 'dart:ui' show FrameTiming;
+import 'dart:developer' show Timeline;
+import 'dart:ui' show FramePhase, FrameTiming;
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -50,6 +51,17 @@ class _Tour extends StatefulWidget {
 class _TourState extends State<_Tour> {
   int _i = 0;
 
+  /// When pages were moving, on the clock of the frame times.
+  final _moves = <(int, int)>[];
+  bool _onScroll(ScrollNotification n) {
+    if (n.depth != 0) return false;
+    if (n is ScrollStartNotification) _moves.add((Timeline.now, 1 << 62));
+    if (n is ScrollEndNotification && _moves.isNotEmpty) {
+      _moves.add((_moves.removeLast().$1, Timeline.now));
+    }
+    return false;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -72,10 +84,13 @@ class _TourState extends State<_Tour> {
       });
       // Frame times while the script swipes through pages.
       final build = <int>[], raster = <int>[];
+      final restBuild = <int>[], restRaster = <int>[];
       void timings(List<FrameTiming> l) {
         for (final f in l) {
-          build.add(f.buildDuration.inMicroseconds);
-          raster.add(f.rasterDuration.inMicroseconds);
+          final at = f.timestampInMicroseconds(FramePhase.buildStart);
+          final moving = _moves.any((m) => at >= m.$1 && at <= m.$2);
+          (moving ? build : restBuild).add(f.buildDuration.inMicroseconds);
+          (moving ? raster : restRaster).add(f.rasterDuration.inMicroseconds);
         }
       }
 
@@ -97,6 +112,8 @@ class _TourState extends State<_Tour> {
         }
 
         debugPrint('CHECK ${line('build', build)}');
+        debugPrint('CHECK rest ${line('build', restBuild)}');
+        debugPrint('CHECK rest ${line('raster', restRaster)}');
         debugPrint('CHECK ${line('raster', raster)}');
         setState(() => _i = 2);
       });
@@ -106,7 +123,9 @@ class _TourState extends State<_Tour> {
   @override
   Widget build(BuildContext context) => switch (_i) {
         0 => const ShellPage(),
-        1 => const MushafPage(startPage: 562),
+        1 => NotificationListener<ScrollNotification>(
+            onNotification: _onScroll,
+            child: const MushafPage(startPage: 562)),
         _ => const SettingsPage(),
       };
 }

@@ -218,7 +218,7 @@ class _MushafPageState extends State<MushafPage> with WidgetsBindingObserver {
     }
     _pics.begin(_Pictures.stampOf(context), _page);
     final d = _direction;
-    for (final p in [_page, _page + d, _page - d, _page + 2 * d, _page + 3 * d]) {
+    for (final p in [_page, _page + d, _page - d, _page + 2 * d]) {
       if (p < 1 || p > MushafPage.pageCount || _pics.has(p)) continue;
       if (!QpcData.isLoaded || !await PageFonts.ensure(p)) continue;
       if (!_still() || round != _round) return;
@@ -449,18 +449,23 @@ class _MushafPageState extends State<MushafPage> with WidgetsBindingObserver {
                         ? const SizedBox()
                         : ExcludeSemantics(
                             child: IgnorePointer(
-                              child: RepaintBoundary(
-                                key: _drawingKey,
-                                child: Padding(
-                                  padding: _pageInset,
-                                  child: _ExactPage(
-                                      key: ValueKey('draw-$n'),
-                                      page: n,
-                                      onReady: () => _keep(n),
-                                      view: MushafPageView(
-                                          page: n,
-                                          colours: state.mushafColours,
-                                          bitByBit: true)),
+                              // Clipped to nothing: it is recorded for its
+                              // picture, but never drawn on the screen.
+                              child: ClipRect(
+                                clipper: const _Nothing(),
+                                child: RepaintBoundary(
+                                  key: _drawingKey,
+                                  child: Padding(
+                                    padding: _pageInset,
+                                    child: _ExactPage(
+                                        key: ValueKey('draw-$n'),
+                                        page: n,
+                                        onReady: () => _keep(n),
+                                        view: MushafPageView(
+                                            page: n,
+                                            colours: state.mushafColours,
+                                            bitByBit: true)),
+                                  ),
                                 ),
                               ),
                             ),
@@ -584,6 +589,14 @@ class _MushafPageState extends State<MushafPage> with WidgetsBindingObserver {
       ),
     );
   }
+}
+
+class _Nothing extends CustomClipper<Rect> {
+  const _Nothing();
+  @override
+  Rect getClip(Size size) => Rect.zero;
+  @override
+  bool shouldReclip(_Nothing old) => false;
 }
 
 /// Where the text sits in a page: the sides, the header and the footer.
