@@ -119416,7 +119416,7 @@ ah(){return new A.a7L(A.bqT())}}
 A.a7L.prototype={
 Oi(a){var s,r,q=B.d.d2(a.b/22),p=B.d.d2(a.a/18)
 if(q<0||q>=J.c_($.agk())||p<0)return null
-s=19-p
+s=22-p
 r=J.aF($.agk(),q)
 return s>=0&&s<J.c_(r)?J.aF(r,s):null},
 F(a){var s,r,q,p,o,n,m,l,k,j,i,h,g,f=null,e=A.aT(a,!0,t.i),d=e.d.a,c=new A.be(d),b=t.q.a(A.n(a).c.h(0,A.al(t.O)))
@@ -119440,7 +119440,7 @@ if(o==null){o=p.a
 o=d?"\u0641\u064a \u0645\u062d\u0641\u0648\u0638\u0643 "+c.e_(o,"\u0635\u0641\u062d\u0629 \u0648\u0627\u062d\u062f\u0629","\u0635\u0641\u062d\u062a\u0627\u0646","\u0635\u0641\u062d\u0627\u062a","\u0635\u0641\u062d\u0629"):""+o+" pages in your portion"}else{n=B.b.ga0(A.ld(o))[0]
 n=d?A.fd(n):A.fc(n)
 o=d?"\u0627\u0644\u0635\u0641\u062d\u0629 "+c.aZ(o)+"\u060c "+n:"Page "+A.o(o)+", "+n}m=A.cf(A.cm(A.x(o,f,f,f,f,m.w,f,f,f),f,f,f),40,f)
-r=A.bk(A.mb(new A.aN_(this,360,r*22,new A.aN0(p,b,e),b,q)),1)
+r=A.bk(A.mb(new A.aN_(this,414,r*22,new A.aN0(p,b,e),b,q)),1)
 o=A.b([],j)
 n=d?"\u0645\u062a\u0642\u0646":"Mastered"
 i=d?"\u062b\u0627\u0628\u062a":"Steady"
@@ -119531,7 +119531,7 @@ a.b4(e.d)
 $.a_()
 s=A.aM()
 for(r=e.b,q=J.b1(r),p=e.e,o=e.c,n=e.f,m=0;m<q.gG(r);++m)for(l=m*22+8,k=0;k<J.c_(q.h(r,m));++k){j=J.aF(q.h(r,m),k)
-i=new A.h((19-k)*18+8,l)
+i=new A.h((22-k)*18+8,l)
 h=A.lZ(i,0.044209514656415184)
 s.r=o.$1(j).gm()
 s.b=B.ck
