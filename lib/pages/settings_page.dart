@@ -379,6 +379,7 @@ class SettingsPage extends StatelessWidget {
 
 void _denied(BuildContext context, Strings t) =>
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      persist: false,
       content: Text(t.reminderDenied),
       action: SnackBarAction(
           label: t.openSettings, onPressed: ReminderService.openSettings),

@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 
 import '../models/verse_ref.dart';
-import 'quran_source.dart';
 
 /// A tafsir or translation the reader can choose. All are on the phone.
 class TafsirBook {
@@ -51,9 +50,6 @@ class TafsirData {
   static final _files = <String, Map<String, dynamic>>{};
 
   static Future<TafsirText> read(String id, VerseRef v) async {
-    if (id == saheeh) {
-      return TafsirText(QuranSource.translation(v), v.ayah, v.ayah);
-    }
     final key = '${id}_${v.surah}';
     final d = _files[key] ??= jsonDecode(await rootBundle
         .loadString('assets/tafsir/$key.json', cache: false)) as Map<String, dynamic>;

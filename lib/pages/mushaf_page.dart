@@ -9,6 +9,7 @@ import '../data/mushaf_data.dart';
 import '../data/qpc_data.dart';
 import '../data/reciters.dart';
 import '../data/quran_source.dart';
+import '../data/tafsir_data.dart';
 import '../models/verse_ref.dart';
 import '../services/page_fonts.dart';
 import '../services/reader_player.dart';
@@ -102,6 +103,7 @@ class _MushafPageState extends State<MushafPage> with WidgetsBindingObserver {
     final messenger = ScaffoldMessenger.of(context);
     messenger.showSnackBar(SnackBar(
       duration: const Duration(seconds: 10),
+      persist: false, // one with a button would otherwise stay for ever
       content: Text(t.offlineOffer),
       action: SnackBarAction(
         label: t.download,
@@ -1169,7 +1171,11 @@ void verseSheet(BuildContext context, VerseRef v) {
               ),
               if (!t.isAr) ...[
                 const SizedBox(height: Gap.s),
-                Text(QuranSource.translation(v), style: theme.textTheme.bodyLarge),
+                FutureBuilder(
+                  future: TafsirData.read(TafsirData.saheeh, v),
+                  builder: (_, snap) => Text(snap.data?.text ?? '',
+                      style: theme.textTheme.bodyLarge),
+                ),
               ],
               const SizedBox(height: Gap.s),
               Row(
