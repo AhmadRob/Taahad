@@ -72,6 +72,8 @@ class _MushafHomePageState extends State<MushafHomePage> {
             ),
             const SizedBox(height: Gap.m),
             _ContinueCard(page: state.readerPage),
+            const SizedBox(height: Gap.m),
+            const _KhatmaCard(),
             const SizedBox(height: Gap.l),
           ]),
         ),
@@ -438,6 +440,133 @@ class _BookmarkRow extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+
+/// Khatma plan: finish the Mushaf in N days, with today's portion.
+class _KhatmaCard extends StatelessWidget {
+  const _KhatmaCard();
+
+  Future<void> _start(BuildContext context) async {
+    final state = context.read<AppState>();
+    final t = state.t;
+    final days = await showModalBottomSheet<int>(
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(Gap.page, 0, Gap.page, Gap.l),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(t.khatmaTitle, style: Theme.of(ctx).textTheme.titleMedium),
+              Text(t.khatmaHint, style: Theme.of(ctx).textTheme.bodySmall),
+              const SizedBox(height: Gap.m),
+              for (final d in const [7, 15, 30, 60])
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(t.khatmaIn(d)),
+                  subtitle: Text(t.pagesADay((604 / d).ceil())),
+                  onTap: () => Navigator.pop(ctx, d),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (days != null) await state.startKhatma(days);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final state = context.watch<AppState>();
+    final t = state.t;
+    final p = Palette.of(context);
+    final theme = Theme.of(context);
+    if (!state.khatmaActive) {
+      return Panel(
+        onTap: () => _start(context),
+        padding: const EdgeInsets.all(Gap.l),
+        child: Row(
+          children: [
+            Icon(Icons.flag_outlined, color: p.accent),
+            const SizedBox(width: Gap.l),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(t.khatmaStart, style: theme.textTheme.titleMedium),
+                  Text(t.khatmaHint, style: theme.textTheme.bodySmall),
+                ],
+              ),
+            ),
+            Icon(Icons.chevron_right_rounded, color: p.muted),
+          ],
+        ),
+      );
+    }
+    final read = state.khatmaRead.length;
+    final target = state.khatmaTargetToday;
+    final ahead = read - target;
+    final done = read >= 604;
+    return Panel(
+      onTap: () => MushafPage.open(context, state.khatmaNextPage),
+      padding: const EdgeInsets.all(Gap.l),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                    done ? t.khatmaDone : t.khatmaDayOf(state.khatmaDay, state.khatmaDays),
+                    style: theme.textTheme.titleMedium),
+              ),
+              PopupMenuButton<int>(
+                icon: Icon(Icons.more_horiz_rounded, color: p.muted),
+                onSelected: (_) => state.stopKhatma(),
+                itemBuilder: (_) => [
+                  PopupMenuItem(value: 0, child: Text(t.khatmaStop)),
+                ],
+              ),
+            ],
+          ),
+          Text(
+              done
+                  ? t.khatmaDoneHint
+                  : ahead >= 0
+                      ? t.khatmaOnTrack(read)
+                      : t.khatmaBehind(read, -ahead),
+              style: theme.textTheme.bodySmall),
+          const SizedBox(height: Gap.m),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(3),
+            child: Stack(
+              children: [
+                LinearProgressIndicator(
+                  value: target / 604,
+                  minHeight: 6,
+                  backgroundColor: p.line,
+                  color: p.accent.withValues(alpha: 0.25),
+                ),
+                LinearProgressIndicator(
+                  value: read / 604,
+                  minHeight: 6,
+                  backgroundColor: Colors.transparent,
+                  color: p.accent,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: Gap.s),
+          if (!done)
+            Text(t.khatmaContinue(state.khatmaNextPage),
+                style: theme.textTheme.labelLarge?.copyWith(color: p.accent)),
+        ],
       ),
     );
   }

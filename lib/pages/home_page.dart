@@ -5,6 +5,7 @@ import '../core/day.dart';
 import '../core/theme.dart';
 import '../data/hadiths.dart';
 import '../data/quran_source.dart';
+import '../models/question.dart';
 import '../models/verse_ref.dart';
 import '../state/app_state.dart';
 import '../widgets/common.dart';
@@ -20,9 +21,10 @@ class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
   static void startSession(BuildContext context,
-      {List<VerseRef>? only, int? length}) {
+      {List<VerseRef>? only, int? length, Set<QuestionType>? types}) {
     final state = context.read<AppState>();
-    final questions = state.buildSession(only: only, length: length);
+    final questions =
+        state.buildSession(only: only, length: length, types: types);
     if (questions.isEmpty) {
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(state.t.nothingToQuiz)));

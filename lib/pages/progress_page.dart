@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../core/day.dart';
 import '../core/theme.dart';
 import '../data/quran_source.dart';
 import '../state/app_state.dart';
@@ -26,6 +27,8 @@ class ProgressPage extends StatelessWidget {
     return PushedPage(
       title: t.moreStats,
       children: [
+        const YearHeatMap(),
+        const SizedBox(height: Gap.l),
         StatStrip(items: [
           (t.number(state.streak), t.dayStreak),
           (t.number(state.totalAnswered), t.answered),
@@ -158,6 +161,78 @@ class ProgressPage extends StatelessWidget {
               ),
           ]),
       ],
+    );
+  }
+}
+
+
+/// The last year, one square per day, brighter the more you revised.
+class YearHeatMap extends StatelessWidget {
+  const YearHeatMap({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final state = context.watch<AppState>();
+    final t = state.t;
+    final p = Palette.of(context);
+    final theme = Theme.of(context);
+    final today = todayNumber();
+    const weeks = 53;
+    // Columns are weeks (newest on the right in LTR, left in RTL), rows days.
+    final start = today - weeks * 7 + 1;
+    final active = state.history.entries.where((e) => e.value.answered > 0);
+    final most = active.isEmpty
+        ? 1
+        : active.map((e) => e.value.answered).reduce((a, b) => a > b ? a : b);
+    final days = active.where((e) => e.key >= start).length;
+    return Panel(
+      padding: const EdgeInsets.all(Gap.l),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(t.yearTitle, style: theme.textTheme.titleMedium),
+          Text(t.yearLine(days), style: theme.textTheme.bodySmall),
+          const SizedBox(height: Gap.m),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            reverse: true,
+            child: Row(
+              children: [
+                for (var w = 0; w < weeks; w++)
+                  Padding(
+                    padding: const EdgeInsets.only(left: 3),
+                    child: Column(
+                      children: [
+                        for (var d = 0; d < 7; d++)
+                          Builder(builder: (context) {
+                            final day = start + w * 7 + d;
+                            final n = state.history[day]?.answered ?? 0;
+                            final a = n == 0 ? 0.0 : 0.25 + 0.75 * (n / most);
+                            return Container(
+                              width: 11,
+                              height: 11,
+                              margin: const EdgeInsets.only(bottom: 3),
+                              decoration: BoxDecoration(
+                                color: day > today
+                                    ? Colors.transparent
+                                    : n == 0
+                                        ? p.line.withValues(alpha: 0.6)
+                                        : p.accent.withValues(alpha: a),
+                                borderRadius: BorderRadius.circular(3),
+                                border: day == today
+                                    ? Border.all(color: p.ink, width: 1)
+                                    : null,
+                              ),
+                            );
+                          }),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

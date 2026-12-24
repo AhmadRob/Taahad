@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../core/theme.dart';
 import '../models/question.dart';
 import '../services/reminder_service.dart';
+import '../data/reciters.dart';
 import '../state/app_state.dart';
 import '../widgets/common.dart';
 import 'portion_page.dart';
@@ -119,6 +120,42 @@ class SettingsPage extends StatelessWidget {
             ],
           ),
         ),
+        const SizedBox(height: Gap.m),
+        Panel(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(t.cycleTitle, style: theme.textTheme.titleMedium),
+              Text(
+                  state.cycleDays == 0
+                      ? t.cycleHint
+                      : t.cycleOn(state.cycleDays, state.dailyTarget),
+                  style: theme.textTheme.bodySmall),
+              const SizedBox(height: Gap.m),
+              full(SegmentedButton<int>(
+                showSelectedIcon: false,
+                segments: [
+                  ButtonSegment(value: 0, label: Text(t.off)),
+                  for (final d in const [7, 14, 30])
+                    ButtonSegment(value: d, label: Text(t.daysShort(d))),
+                ],
+                selected: {state.cycleDays},
+                onSelectionChanged: (v) => state.setCycleDays(v.first),
+              )),
+            ],
+          ),
+        ),
+        const SizedBox(height: Gap.m),
+        ListGroup(children: [
+          ListRow(
+            icon: Icons.record_voice_over_outlined,
+            title: t.reciterTitle,
+            subtitle: t.isAr
+                ? reciterOf(state.reciter).ar
+                : reciterOf(state.reciter).en,
+            onTap: () => _pickReciter(context),
+          ),
+        ]),
         const SizedBox(height: Gap.m),
         ListGroup(children: [
           for (final type in QuestionType.daily)
@@ -357,4 +394,36 @@ class SettingsButton extends StatelessWidget {
           .push(MaterialPageRoute(builder: (_) => const SettingsPage())),
     );
   }
+}
+
+
+void _pickReciter(BuildContext context) {
+  final state = context.read<AppState>();
+  final t = state.t;
+  showModalBottomSheet(
+    context: context,
+    showDragHandle: true,
+    builder: (ctx) => SafeArea(
+      child: ListView(
+        shrinkWrap: true,
+        padding: const EdgeInsets.fromLTRB(Gap.page, 0, Gap.page, Gap.l),
+        children: [
+          Text(t.reciterTitle, style: Theme.of(ctx).textTheme.titleMedium),
+          Text(t.reciterHint, style: Theme.of(ctx).textTheme.bodySmall),
+          const SizedBox(height: Gap.s),
+          for (final r in reciters)
+            RadioListTile<String>(
+              contentPadding: EdgeInsets.zero,
+              value: r.folder,
+              groupValue: state.reciter,
+              title: Text(t.isAr ? r.ar : r.en),
+              onChanged: (v) {
+                if (v != null) state.setReciter(v);
+                Navigator.pop(ctx);
+              },
+            ),
+        ],
+      ),
+    ),
+  );
 }

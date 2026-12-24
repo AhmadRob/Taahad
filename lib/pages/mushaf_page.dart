@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -6,11 +8,14 @@ import 'package:provider/provider.dart';
 import '../core/theme.dart';
 import '../data/mushaf_data.dart';
 import '../data/qpc_data.dart';
+import '../data/reciters.dart';
 import '../data/quran_source.dart';
 import '../models/verse_ref.dart';
 import '../services/page_fonts.dart';
 import '../services/reader_player.dart';
+import '../services/similar_verses.dart';
 import '../state/app_state.dart';
+import '../widgets/aura.dart';
 import 'home_page.dart';
 import 'map_page.dart';
 import 'mushaf_home_page.dart';
@@ -41,7 +46,13 @@ class _MushafPageState extends State<MushafPage> {
   late int _page = widget.startPage;
   late VerseRef? _highlight = widget.highlight;
   bool _chrome = true;
-  bool _hide = false;
+  /// Test yourself: 0 off, 1 first word of each line, 2/3/4 hide the last
+  /// quarter/half/three quarters of each line, 5 hide everything.
+  int _hideLevel = 0;
+  bool get _hide => _hideLevel > 0;
+  final Set<VerseRef> _missed = {}; // verses counted wrong this session
+  int? _scrubPage;
+  Timer? _readTimer;
   final Set<VerseRef> _shown = {};
   final Set<String> _shownWords = {};
   double? _dragPage;
@@ -56,6 +67,7 @@ class _MushafPageState extends State<MushafPage> {
     });
     context.read<AppState>().setLastPage(_page);
     PageFonts.prefetch(_page);
+    _startReadTimer(context.read<AppState>(), _page);
     _clearHighlightLater();
     // Show the controls on open, then get out of the way of the page.
     Future.delayed(const Duration(seconds: 3), () {
@@ -74,6 +86,7 @@ class _MushafPageState extends State<MushafPage> {
 
   @override
   void dispose() {
+    _readTimer?.cancel();
     _player.removeListener(_followPlayer);
     _player.stop();
     _controller.dispose();
@@ -138,17 +151,69 @@ class _MushafPageState extends State<MushafPage> {
     _player.start(VerseRef(first[0], first[1]));
   }
 
-  void _toggleHide(AppState state) {
+  Future<void> _toggleHide(AppState state) async {
+    final t = state.t;
+    final level = await showModalBottomSheet<int>(
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(Gap.page, 0, Gap.page, Gap.l),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(t.hideMode, style: Theme.of(ctx).textTheme.titleMedium),
+              Text(t.hideModeHint, style: Theme.of(ctx).textTheme.bodySmall),
+              const SizedBox(height: Gap.m),
+              for (final (lvl, label) in [
+                (1, t.hideFirstWords),
+                (2, t.hideQuarter),
+                (3, t.hideHalf),
+                (4, t.hideThreeQuarters),
+                (5, t.hideAll),
+                (0, t.hideOff),
+              ])
+                RadioListTile<int>(
+                  contentPadding: EdgeInsets.zero,
+                  value: lvl,
+                  groupValue: _hideLevel,
+                  title: Text(label),
+                  onChanged: (v) => Navigator.pop(ctx, v),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (level == null || !mounted) return;
     setState(() {
-      _hide = !_hide;
+      _hideLevel = level;
       _shown.clear();
       _shownWords.clear();
+      _missed.clear();
     });
-    if (_hide) {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(state.t.hideModeHint)));
+  }
+
+  /// Revealing a hidden word means it wasn't remembered: the word is noted,
+  /// and the verse counts as a mistake once.
+  void _reveal(AppState state, VerseRef v, String key) {
+    final i = int.tryParse(key.split(':').last);
+    setState(() => _shownWords.add(key));
+    HapticFeedback.selectionClick();
+    if (i != null) state.addWordMiss(v, i);
+    if (_missed.add(v) && state.portionVerses.contains(v)) {
+      state.recordVerse(v, false);
     }
+  }
+
+  /// A page you stay on for 8 seconds counts as read (khatma).
+  void _startReadTimer(AppState state, int page) {
+    _readTimer?.cancel();
+    if (!state.khatmaActive) return;
+    _readTimer = Timer(const Duration(seconds: 8), () {
+      if (mounted && _page == page) state.markPageRead(page);
+    });
   }
 
   @override
@@ -187,14 +252,20 @@ class _MushafPageState extends State<MushafPage> {
                   controller: _controller,
                   itemCount: MushafPage.pageCount,
                   onPageChanged: (i) {
+                    HapticFeedback.selectionClick();
                     setState(() => _page = i + 1);
                     state.setLastPage(i + 1);
                     PageFonts.prefetch(i + 1);
+                    _startReadTimer(state, i + 1);
                   },
-                  itemBuilder: (context, i) => MushafPageView(
+                  itemBuilder: (context, i) => _PageTurn(
+                    controller: _controller,
+                    index: i,
+                    child: MushafPageView(
                     page: i + 1,
                     colours: state.mushafColours && !_hide,
                     hide: _hide,
+                    hideLevel: _hideLevel,
                     shown: _shown,
                     shownWords: _shownWords,
                     playing: _player.current,
@@ -204,7 +275,7 @@ class _MushafPageState extends State<MushafPage> {
                       if (_hide &&
                           !_shown.contains(v) &&
                           !_shownWords.contains(key)) {
-                        setState(() => _shownWords.add(key));
+                        _reveal(state, v, key);
                       } else {
                         verseSheet(context, v);
                       }
@@ -212,15 +283,104 @@ class _MushafPageState extends State<MushafPage> {
                     onWordLong: (v) {
                       if (_hide) {
                         setState(() => _shown.add(v));
+                        if (_missed.add(v) && state.portionVerses.contains(v)) {
+                          state.recordVerse(v, false);
+                        }
                       } else {
                         verseSheet(context, v);
                       }
                     },
                   ),
+                  ),
                 ),
               ),
             ),
           ),
+
+          // Soft breathing light while the recitation plays.
+          if (_player.active)
+            const Positioned(
+                left: 0, right: 0, bottom: 0, height: 260, child: _BreathingGlow()),
+
+          // Edge scrubber: slide along the left edge to fly through pages.
+          Positioned(
+            left: 0,
+            top: 90,
+            bottom: 150,
+            width: 26,
+            child: LayoutBuilder(builder: (context, c) {
+              int pageAt(double dy) =>
+                  (1 + (dy / c.maxHeight).clamp(0.0, 1.0) * 603).round();
+              return GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                onVerticalDragStart: (d) => setState(() {
+                  _touched = true;
+                  _scrubPage = pageAt(d.localPosition.dy);
+                }),
+                onVerticalDragUpdate: (d) {
+                  final pg = pageAt(d.localPosition.dy);
+                  if (pg == _scrubPage) return;
+                  final before = QuranSource.versesOnPage(_scrubPage ?? pg).first[0];
+                  final now = QuranSource.versesOnPage(pg).first[0];
+                  if (before != now) HapticFeedback.selectionClick();
+                  setState(() => _scrubPage = pg);
+                },
+                onVerticalDragEnd: (_) {
+                  final pg = _scrubPage;
+                  setState(() => _scrubPage = null);
+                  if (pg != null) _jump(pg);
+                },
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: AnimatedOpacity(
+                    duration: const Duration(milliseconds: 200),
+                    opacity: _chrome || _scrubPage != null ? 1 : 0,
+                    child: Container(
+                      width: 3,
+                      margin: const EdgeInsets.only(left: 4),
+                      decoration: BoxDecoration(
+                        color: p.accent.withValues(alpha: 0.35),
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            }),
+          ),
+          if (_scrubPage != null)
+            Positioned.fill(
+              child: IgnorePointer(
+                child: Center(
+                  child: Glass(
+                    radius: BorderRadius.circular(Gap.radius),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: Gap.xl, vertical: Gap.l),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          QpcData.surahNameGlyph(
+                              QuranSource.versesOnPage(_scrubPage!).first[0]),
+                          textScaler: TextScaler.noScaling,
+                          style: TextStyle(
+                              fontFamily: 'QpcSurahNames',
+                              fontSize: 44,
+                              height: 1.2,
+                              color: p.accent),
+                        ),
+                        Text(t.juzAndPage(
+                            QuranSource.juzOf(
+                                QuranSource.versesOnPage(_scrubPage!).first[0],
+                                QuranSource.versesOnPage(_scrubPage!).first[1]),
+                            _scrubPage!),
+                            style: theme.textTheme.bodyMedium),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
 
           // Top bar
           AnimatedPositioned(
@@ -374,8 +534,8 @@ class _MushafPageState extends State<MushafPage> {
                                 onTap: _reciteFromPageTop),
                             _Tool(
                                 icon: _hide
-                                    ? Icons.visibility_rounded
-                                    : Icons.visibility_off_outlined,
+                                    ? Icons.visibility_off_rounded
+                                    : Icons.visibility_outlined,
                                 label: t.hideMode,
                                 active: _hide,
                                 onTap: () => _toggleHide(state)),
@@ -456,7 +616,11 @@ class _PlayerBar extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(t.nowReciting(v), style: theme.textTheme.titleMedium),
-                  Text(t.recitationNote, style: theme.textTheme.bodySmall),
+                  Text(
+                      t.isAr
+                          ? reciterOf(context.read<AppState>().reciter).ar
+                          : reciterOf(context.read<AppState>().reciter).en,
+                      style: theme.textTheme.bodySmall),
                 ],
               ),
             ),
@@ -487,6 +651,21 @@ class _PlayerBar extends StatelessWidget {
                     selectedColor: p.accentSoft,
                     label: Text(t.repeatTimes(n)),
                     onSelected: (_) => player.setRepeat(n),
+                  ),
+                ),
+              const SizedBox(width: Gap.m),
+              Text(t.speedLabel, style: theme.textTheme.bodySmall),
+              const SizedBox(width: Gap.s),
+              for (final sp in const [0.75, 1.0, 1.25, 1.5])
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(end: Gap.xs),
+                  child: ChoiceChip(
+                    visualDensity: VisualDensity.compact,
+                    showCheckmark: false,
+                    selected: player.speed == sp,
+                    selectedColor: p.accentSoft,
+                    label: Text('${sp}x'),
+                    onSelected: (_) => player.setSpeed(sp),
                   ),
                 ),
             ],
@@ -521,6 +700,7 @@ class MushafPageView extends StatefulWidget {
     required this.page,
     this.colours = true,
     this.hide = false,
+    this.hideLevel = 0,
     this.shown = const {},
     this.shownWords = const {},
     this.playing,
@@ -533,6 +713,7 @@ class MushafPageView extends StatefulWidget {
   final int page;
   final bool colours;
   final bool hide;
+  final int hideLevel;
   final Set<VerseRef> shown;
   final Set<String> shownWords;
   final VerseRef? playing;
@@ -977,8 +1158,20 @@ class _TextLine extends StatelessWidget {
       final tint = verseTint(context, v,
           colours: view.colours, playing: view.playing, highlight: view.highlight);
       final key = '${v.key}:$i';
-      final hidden =
-          view.hide && !view.shown.contains(v) && !view.shownWords.contains(key);
+      final n = words.length;
+      final byLevel = switch (view.hideLevel) {
+        0 => false,
+        1 => k > 0, // only the first word of the line shows
+        2 => k >= n * 0.75,
+        3 => k >= n * 0.5,
+        4 => k >= n * 0.25,
+        _ => true,
+      };
+      final hidden = byLevel &&
+          !view.shown.contains(v) &&
+          !view.shownWords.contains(key);
+      final missed = !view.hide && view.colours &&
+          context.read<AppState>().wordMissCount(v, i) > 0;
       if (k > 0) {
         final sameVerse = words[k - 1].$1 == v;
         children.add(Container(
@@ -993,6 +1186,9 @@ class _TextLine extends StatelessWidget {
           decoration: BoxDecoration(
             color: hidden ? p.sunken : tint,
             borderRadius: hidden ? BorderRadius.circular(5) : null,
+            border: missed
+                ? Border(bottom: BorderSide(color: p.bad, width: 2))
+                : null,
           ),
           child: Text(
             text,
@@ -1119,6 +1315,16 @@ void verseSheet(BuildContext context, VerseRef v) {
                   ),
                 ],
               ),
+              const SizedBox(height: Gap.s),
+              OutlinedButton.icon(
+                onPressed: () {
+                  Navigator.pop(ctx);
+                  _rangeSheet(context, v);
+                },
+                icon: const Icon(Icons.repeat_rounded),
+                label: Text(t.repeatRange),
+              ),
+              _LookAlikes(verse: v),
               const SizedBox(height: Gap.xl),
               Text(t.tafsirTitle, style: theme.textTheme.titleMedium),
               const SizedBox(height: Gap.s),
@@ -1276,6 +1482,245 @@ class _OfflineRowState extends State<_OfflineRow> {
             LinearProgressIndicator(value: _progress! / 604, color: widget.color),
           ],
         ],
+      ),
+    );
+  }
+}
+
+
+/// Repeat a stretch from [from] to a chosen verse, a chosen number of times.
+void _rangeSheet(BuildContext context, VerseRef from) {
+  final t = context.read<AppState>().t;
+  final last = QuranSource.verseCount(from.surah);
+  var end = (from.ayah + 4).clamp(from.ayah, last).toInt();
+  var loops = 3;
+  showModalBottomSheet(
+    context: context,
+    showDragHandle: true,
+    builder: (ctx) => StatefulBuilder(
+      builder: (ctx, setS) {
+        final theme = Theme.of(ctx);
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(Gap.page, 0, Gap.page, Gap.l),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(t.repeatRange, style: theme.textTheme.titleMedium),
+                Text(t.rangeLine(from, end), style: theme.textTheme.bodySmall),
+                if (last > from.ayah)
+                  Slider(
+                    min: from.ayah.toDouble(),
+                    max: last.toDouble(),
+                    divisions: last - from.ayah,
+                    value: end.toDouble(),
+                    label: t.number(end),
+                    onChanged: (v) => setS(() => end = v.round()),
+                  ),
+                Wrap(
+                  spacing: Gap.s,
+                  children: [
+                    for (final n in const [1, 3, 5, 10, 0])
+                      ChoiceChip(
+                        showCheckmark: false,
+                        selected: loops == n,
+                        label: Text(n == 0 ? t.untilStopped : t.repeatTimes(n)),
+                        onSelected: (_) => setS(() => loops = n),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: Gap.l),
+                FilledButton.icon(
+                  onPressed: () {
+                    Navigator.pop(ctx);
+                    ReaderPlayer.instance
+                        .playRange(from, VerseRef(from.surah, end), loops);
+                  },
+                  icon: const Icon(Icons.play_arrow_rounded),
+                  label: Text(t.recite),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    ),
+  );
+}
+
+/// Look-alike verses of [verse], with the words that differ highlighted.
+class _LookAlikes extends StatefulWidget {
+  const _LookAlikes({required this.verse});
+  final VerseRef verse;
+  @override
+  State<_LookAlikes> createState() => _LookAlikesState();
+}
+
+class _LookAlikesState extends State<_LookAlikes> {
+  @override
+  void initState() {
+    super.initState();
+    if (!SimilarVerses.isReady) {
+      SimilarVerses.load().then((_) {
+        if (mounted) setState(() {});
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!SimilarVerses.isReady) return const SizedBox();
+    final pairs = SimilarVerses.partnersOf(widget.verse);
+    if (pairs.isEmpty) return const SizedBox();
+    final t = context.watch<AppState>().t;
+    final p = Palette.of(context);
+    final theme = Theme.of(context);
+    final (_, mine) = SimilarVerses.words(
+        QuranSource.verse(widget.verse.surah, widget.verse.ayah));
+    return Padding(
+      padding: const EdgeInsets.only(top: Gap.xl),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(t.lookAlikesTitle(pairs.length), style: theme.textTheme.titleMedium),
+          Text(t.lookAlikesHint, style: theme.textTheme.bodySmall),
+          for (final pair in pairs.take(4)) ...[
+            const SizedBox(height: Gap.m),
+            Builder(builder: (context) {
+              final o = pair.other(widget.verse);
+              final (orig, norm) =
+                  SimilarVerses.words(QuranSource.verse(o.surah, o.ayah));
+              final diff = SimilarVerses.differences(norm, mine);
+              final base = AppTheme.quran(context, size: 19).copyWith(height: 1.9);
+              return InkWell(
+                borderRadius: BorderRadius.circular(Gap.radiusSmall),
+                onTap: () {
+                  Navigator.pop(context);
+                  MushafPage.open(context, QuranSource.page(o.surah, o.ayah),
+                      highlight: o);
+                },
+                child: Container(
+                  padding: const EdgeInsets.all(Gap.m),
+                  decoration: BoxDecoration(
+                    color: p.sunken,
+                    borderRadius: BorderRadius.circular(Gap.radiusSmall),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text.rich(
+                        TextSpan(children: [
+                          for (var i = 0; i < orig.length; i++)
+                            TextSpan(
+                              text: '${orig[i]} ',
+                              style: diff[i]
+                                  ? base.copyWith(
+                                      color: p.accent,
+                                      fontWeight: FontWeight.w700)
+                                  : base,
+                            ),
+                        ]),
+                        textDirection: TextDirection.rtl,
+                        textAlign: TextAlign.start,
+                      ),
+                      Text(t.verseRef(o), style: theme.textTheme.bodySmall),
+                    ],
+                  ),
+                ),
+              );
+            }),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Page turn: the page leans and darkens a little as it slides, like paper.
+class _PageTurn extends StatelessWidget {
+  const _PageTurn(
+      {required this.controller, required this.index, required this.child});
+  final PageController controller;
+  final int index;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: controller,
+      child: child,
+      builder: (context, child) {
+        var delta = 0.0;
+        if (controller.hasClients && controller.position.haveDimensions) {
+          delta = (controller.page ?? index.toDouble()) - index;
+        }
+        delta = delta.clamp(-1.0, 1.0);
+        final m = Matrix4.identity()
+          ..setEntry(3, 2, 0.0011)
+          ..rotateY(delta * 0.5);
+        return Transform(
+          alignment: delta > 0 ? Alignment.centerRight : Alignment.centerLeft,
+          transform: m,
+          child: Stack(
+            children: [
+              child!,
+              if (delta != 0)
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: ColoredBox(
+                        color: Colors.black
+                            .withValues(alpha: (delta.abs() * 0.18).clamp(0, 0.18))),
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// A soft light that slowly breathes while the recitation plays.
+class _BreathingGlow extends StatefulWidget {
+  const _BreathingGlow();
+  @override
+  State<_BreathingGlow> createState() => _BreathingGlowState();
+}
+
+class _BreathingGlowState extends State<_BreathingGlow>
+    with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 3200))
+    ..repeat(reverse: true);
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(context);
+    return IgnorePointer(
+      child: AnimatedBuilder(
+        animation: _c,
+        builder: (context, _) {
+          final v = Curves.easeInOut.transform(_c.value);
+          return DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: RadialGradient(
+                center: const Alignment(0, 1.2),
+                radius: 1.1 + v * 0.25,
+                colors: [
+                  p.accent.withValues(alpha: 0.18 + v * 0.12),
+                  p.accent.withValues(alpha: 0),
+                ],
+              ),
+            ),
+          );
+        },
       ),
     );
   }

@@ -6,6 +6,7 @@ import '../core/theme.dart';
 import '../models/question.dart';
 import '../models/verse_ref.dart';
 import '../services/recitation.dart';
+import '../data/quran_source.dart';
 import '../state/app_state.dart';
 import '../widgets/common.dart';
 import 'results_page.dart';
@@ -29,6 +30,29 @@ class _QuizPageState extends State<QuizPage> {
   late int? _selected = widget.demoSelected;
   final List<AnswerRecord> _answers = [];
   late final bool _firstEver = context.read<AppState>().history.isEmpty;
+
+  /// Page levels and today's state before the session, to celebrate changes.
+  late final Map<int, MemoryLevel> _levelsBefore = () {
+    final state = context.read<AppState>();
+    final byPage = state.portionByPage;
+    final pages = {
+      for (final q in widget.questions)
+        QuranSource.page(q.anchor.surah, q.anchor.ayah)
+    };
+    return {
+      for (final pg in pages)
+        if (byPage[pg] != null) pg: state.levelOfVerses(byPage[pg]!)
+    };
+  }();
+  late final bool _doneBefore = context.read<AppState>().doneToday;
+
+  @override
+  void initState() {
+    super.initState();
+    // Read them now, before any answer changes them.
+    _levelsBefore;
+    _doneBefore;
+  }
 
   Question get _q => widget.questions[_index];
   bool get _answered => _selected != null;
@@ -62,7 +86,11 @@ class _QuizPageState extends State<QuizPage> {
       state.refreshToday();
       Navigator.of(context).pushReplacement(MaterialPageRoute(
           builder: (_) =>
-              ResultsPage(answers: _answers, firstSession: _firstEver)));
+              ResultsPage(
+                  answers: _answers,
+                  firstSession: _firstEver,
+                  levelsBefore: _levelsBefore,
+                  doneBefore: _doneBefore)));
       return;
     }
     setState(() {
@@ -158,9 +186,22 @@ class _QuizPageState extends State<QuizPage> {
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(
                         horizontal: Gap.xl, vertical: Gap.xl),
+                    // Focus: the verse on a clean panel with light behind it.
                     decoration: BoxDecoration(
-                      color: p.sunken,
-                      borderRadius: BorderRadius.circular(Gap.radius),
+                      color: p.surface.withValues(alpha: 0.9),
+                      borderRadius: BorderRadius.circular(Gap.radius + 4),
+                      border: Border.all(color: Colors.white.withValues(
+                          alpha: Theme.of(context).brightness == Brightness.dark
+                              ? 0.08
+                              : 0.9)),
+                      boxShadow: [
+                        BoxShadow(
+                          color: p.accent.withValues(alpha: 0.22),
+                          blurRadius: 48,
+                          spreadRadius: -6,
+                          offset: const Offset(0, 18),
+                        ),
+                      ],
                     ),
                     child: q.page != null
                         ? Column(

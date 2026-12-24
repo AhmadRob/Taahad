@@ -15,6 +15,27 @@ class ReaderPlayer extends ChangeNotifier {
 
   VerseRef? current;
   int repeat = 1;
+  double speed = 1.0;
+
+  /// Repeat a stretch: from [rangeStart] to [rangeEnd], [rangeLoops] times
+  /// (0 = until stopped).
+  VerseRef? rangeStart, rangeEnd;
+  int rangeLoops = 0;
+  int _loopsDone = 0;
+
+  void playRange(VerseRef from, VerseRef to, int loops) {
+    rangeStart = from;
+    rangeEnd = to;
+    rangeLoops = loops;
+    _loopsDone = 0;
+    start(from);
+  }
+
+  Future<void> setSpeed(double s) async {
+    speed = s;
+    notifyListeners();
+    await Recitation.player.setSpeed(s);
+  }
   int _played = 0;
   bool get active => current != null;
   StreamSubscription<ProcessingState>? _sub;
@@ -24,7 +45,7 @@ class ReaderPlayer extends ChangeNotifier {
     current = from;
     _played = 0;
     notifyListeners();
-    Recitation.play(from);
+    Recitation.play(from).then((_) => Recitation.player.setSpeed(speed));
   }
 
   void setRepeat(int n) {
@@ -34,6 +55,7 @@ class ReaderPlayer extends ChangeNotifier {
 
   Future<void> stop() async {
     current = null;
+    rangeStart = rangeEnd = null;
     notifyListeners();
     await Recitation.stop();
   }
@@ -41,6 +63,15 @@ class ReaderPlayer extends ChangeNotifier {
   void next() {
     final c = current;
     if (c == null) return;
+    if (rangeEnd != null && c == rangeEnd) {
+      _loopsDone++;
+      if (rangeLoops == 0 || _loopsDone < rangeLoops) {
+        start(rangeStart!);
+      } else {
+        stop();
+      }
+      return;
+    }
     final n = _after(c);
     if (n == null) {
       stop();

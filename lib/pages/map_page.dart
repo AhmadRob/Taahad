@@ -6,6 +6,7 @@ import '../data/quran_source.dart';
 import '../models/verse_ref.dart';
 import '../state/app_state.dart';
 import '../widgets/common.dart';
+import 'hifz_wall_page.dart';
 import 'home_page.dart';
 import 'mushaf_page.dart';
 import 'portion_page.dart';
@@ -184,6 +185,12 @@ class _HifzPageState extends State<HifzPage> {
                 state.settings.memorizing == 0 ? t.memorizingNone : t.edit,
                 style: theme.textTheme.labelLarge?.copyWith(color: p.accent)),
             onTap: () => _pickMemorizing(context),
+          ),
+          ListRow(
+            icon: Icons.apps_rounded,
+            title: t.wallTitle,
+            subtitle: t.wallHint,
+            onTap: () => openHifzWall(context),
           ),
           ListRow(
             icon: Icons.insights_rounded,

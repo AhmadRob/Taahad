@@ -17,6 +17,7 @@ import '../models/verse_ref.dart';
 import '../services/fsrs.dart';
 import '../services/home_widget.dart';
 import '../services/question_generator.dart';
+import '../services/recitation.dart';
 import '../services/reminder_service.dart';
 import '../services/similar_verses.dart';
 
@@ -63,6 +64,11 @@ class AppState extends ChangeNotifier {
   static const _kMushafColours = 'mushafColours';
   static const _kBookmarks = 'bookmarks';
   static const _kReaderScale = 'readerScale';
+  static const _kWordMisses = 'wordMisses';
+  static const _kCycle = 'cycleDays';
+  static const _kReciter = 'reciter';
+  static const _kKhatma = 'khatma';
+  static const _kNewHifz = 'newHifz';
 
   bool onboarded = false;
   AppSettings settings = const AppSettings();
@@ -86,6 +92,23 @@ class AppState extends ChangeNotifier {
   /// Reader text size. 1.0 = the exact printed page.
   double readerScale = 1.0;
 
+  /// Words revealed while testing yourself in the Mushaf ("s:a:i" -> times).
+  Map<String, int> wordMisses = {};
+
+  /// Revise the whole portion every N days (0 = off).
+  int cycleDays = 0;
+
+  /// EveryAyah folder of the chosen reciter.
+  String reciter = 'Alafasy_128kbps';
+
+  /// Khatma: days (0 = none), the day it started, pages read so far.
+  int khatmaDays = 0;
+  int khatmaStartDay = 0;
+  Set<int> khatmaRead = {};
+
+  /// New memorization: next verse to learn in each surah.
+  Map<int, int> newHifzNext = {};
+
   List<VerseRef> _portionVerses = const [];
   List<VerseRef> get portionVerses => _portionVerses;
 
@@ -102,6 +125,21 @@ class AppState extends ChangeNotifier {
       s.lastPage = prefs.getInt(_kLastPage) ?? 0;
       s.mushafColours = prefs.getBool(_kMushafColours) ?? true;
       s.readerScale = prefs.getDouble(_kReaderScale) ?? 1.0;
+      s.cycleDays = prefs.getInt(_kCycle) ?? 0;
+      s.reciter = prefs.getString(_kReciter) ?? 'Alafasy_128kbps';
+      Recitation.reciter = s.reciter;
+      try {
+        s.wordMisses = Map<String, int>.from(
+            jsonDecode(prefs.getString(_kWordMisses) ?? '{}') as Map);
+        final k = jsonDecode(prefs.getString(_kKhatma) ?? '{}') as Map;
+        s.khatmaDays = (k['d'] as int?) ?? 0;
+        s.khatmaStartDay = (k['s'] as int?) ?? 0;
+        s.khatmaRead = {...((k['r'] as List?) ?? const []).cast<int>()};
+        s.newHifzNext = {
+          for (final e in (jsonDecode(prefs.getString(_kNewHifz) ?? '{}') as Map).entries)
+            int.parse(e.key as String): e.value as int
+        };
+      } catch (_) {}
       s.bookmarks = [
         for (final k in prefs.getStringList(_kBookmarks) ?? const <String>[])
           VerseRef.parse(k)
@@ -204,6 +242,98 @@ class AppState extends ChangeNotifier {
     readerScale = (v * 10).round() / 10;
     await _prefs.setDouble(_kReaderScale, readerScale);
     notifyListeners();
+  }
+
+  // ---- word mistakes (test yourself in the Mushaf) ------------------------
+
+  int wordMissCount(VerseRef v, int i) => wordMisses['${v.key}:$i'] ?? 0;
+
+  Future<void> addWordMiss(VerseRef v, int i) async {
+    final k = '${v.key}:$i';
+    wordMisses[k] = (wordMisses[k] ?? 0) + 1;
+    await _prefs.setString(_kWordMisses, jsonEncode(wordMisses));
+    notifyListeners();
+  }
+
+  // ---- revision cycle -----------------------------------------------------
+
+  Future<void> setCycleDays(int d) async {
+    cycleDays = d;
+    await _prefs.setInt(_kCycle, d);
+    notifyListeners();
+    await refreshToday();
+  }
+
+  /// Questions a day: the daily goal, or more if the cycle needs it.
+  int get dailyTarget {
+    if (cycleDays <= 0 || _portionVerses.isEmpty) return settings.sessionLength;
+    final need = (_portionVerses.length / cycleDays).ceil();
+    return need.clamp(settings.sessionLength, 80).toInt();
+  }
+
+  // ---- reciter --------------------------------------------------------------
+
+  Future<void> setReciter(String folder) async {
+    reciter = folder;
+    Recitation.reciter = folder;
+    await _prefs.setString(_kReciter, folder);
+    notifyListeners();
+  }
+
+  // ---- khatma ---------------------------------------------------------------
+
+  int newHifzStart(int surah) => newHifzNext[surah] ?? 1;
+
+  /// A chunk was learned: move on, and keep the surah in daily revision.
+  Future<void> learnedChunk(int surah, int nextAyah) async {
+    newHifzNext[surah] = nextAyah;
+    await _prefs.setString(_kNewHifz,
+        jsonEncode({for (final e in newHifzNext.entries) '${e.key}': e.value}));
+    if (settings.memorizing != surah) await setMemorizing(surah);
+    notifyListeners();
+  }
+
+  bool get khatmaActive => khatmaDays > 0;
+
+  Future<void> _saveKhatma() => _prefs.setString(_kKhatma,
+      jsonEncode({'d': khatmaDays, 's': khatmaStartDay, 'r': khatmaRead.toList()}));
+
+  Future<void> startKhatma(int days) async {
+    khatmaDays = days;
+    khatmaStartDay = todayNumber();
+    khatmaRead = {};
+    await _saveKhatma();
+    notifyListeners();
+  }
+
+  Future<void> stopKhatma() async {
+    khatmaDays = 0;
+    khatmaRead = {};
+    await _saveKhatma();
+    notifyListeners();
+  }
+
+  Future<void> markPageRead(int page) async {
+    if (!khatmaActive || !khatmaRead.add(page)) return;
+    await _saveKhatma();
+    notifyListeners();
+  }
+
+  int get khatmaPagesPerDay => (604 / khatmaDays).ceil();
+
+  /// Day of the khatma, from 1.
+  int get khatmaDay => (todayNumber() - khatmaStartDay + 1).clamp(1, 9999).toInt();
+
+  /// Pages the plan expects read by the end of today.
+  int get khatmaTargetToday =>
+      (khatmaPagesPerDay * khatmaDay).clamp(0, 604).toInt();
+
+  /// First page not read yet.
+  int get khatmaNextPage {
+    for (var p = 1; p <= 604; p++) {
+      if (!khatmaRead.contains(p)) return p;
+    }
+    return 604;
   }
 
   bool isBookmarked(VerseRef v) => bookmarks.contains(v);
@@ -369,9 +499,11 @@ class AppState extends ChangeNotifier {
 
   /// Builds a session: due verses first, then new ones, then early review.
   /// Pass [only] to quiz a specific list (e.g. mistakes).
-  List<Question> buildSession({List<VerseRef>? only, int? length}) {
+  List<Question> buildSession(
+      {List<VerseRef>? only, int? length, Set<QuestionType>? types}) {
+    final useTypes = types ?? settings.questionTypes;
     final verses = only ?? _portionVerses;
-    if (verses.isEmpty || settings.questionTypes.isEmpty) return [];
+    if (verses.isEmpty || useTypes.isEmpty) return [];
     final today = todayNumber();
 
     final due = <VerseRef>[];
@@ -392,12 +524,14 @@ class AppState extends ChangeNotifier {
         .retrievability(today)
         .compareTo(cards[b.key]!.retrievability(today)));
     fresh.shuffle();
-    ahead.sort((a, b) => cards[a.key]!.dueDay - cards[b.key]!.dueDay);
+    ahead.sort((a, b) => cycleDays > 0
+        ? cards[a.key]!.lastDay - cards[b.key]!.lastDay
+        : cards[a.key]!.dueDay - cards[b.key]!.dueDay);
 
     final size = length ??
         (only != null
             ? only.length.clamp(1, 30).toInt()
-            : settings.sessionLength);
+            : dailyTarget);
     // New memorization: a few of its verses in every daily revision.
     final first = <VerseRef>[];
     if (only == null && length == null) {
@@ -412,7 +546,7 @@ class AppState extends ChangeNotifier {
     for (final v in [...first, ...due, ...fresh, ...ahead]) {
       if (questions.length >= size) break;
       if (!used.add(v)) continue;
-      final q = _generator.build(v, settings.questionTypes,
+      final q = _generator.build(v, useTypes,
           portionSurahs: surahs);
       if (q != null) questions.add(q);
     }
@@ -428,7 +562,7 @@ class AppState extends ChangeNotifier {
     final used = <VerseRef>{};
     final questions = <Question>[];
     for (final p in pairs) {
-      if (questions.length >= settings.sessionLength) break;
+      if (questions.length >= dailyTarget) break;
       for (final v in [p.a, p.b]) {
         if (!inPortion.contains(v) || used.contains(v)) continue;
         final q = _generator.build(
@@ -485,14 +619,14 @@ class AppState extends ChangeNotifier {
   /// Questions in today's revision.
   int get todaySize {
     final n = dueCount + newCount;
-    return n == 0 ? 0 : n.clamp(1, settings.sessionLength).toInt();
+    return n == 0 ? 0 : n.clamp(1, dailyTarget).toInt();
   }
 
   /// Today's revision is done once the daily amount is answered, or nothing
   /// is left due after some practice.
   bool get doneToday {
     final a = todayStat.answered;
-    return a >= settings.sessionLength || (a > 0 && dueCount == 0);
+    return a >= dailyTarget || (a > 0 && dueCount == 0);
   }
 
   /// Verses due tomorrow (as of now), capped at the daily amount.
@@ -502,7 +636,7 @@ class AppState extends ChangeNotifier {
       final c = cards[v.key];
       return c != null && c.dueDay <= tomorrow;
     }).length;
-    return n.clamp(0, settings.sessionLength).toInt();
+    return n.clamp(0, dailyTarget).toInt();
   }
 
   /// The verse that today's revision is most likely to open with.

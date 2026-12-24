@@ -636,5 +636,134 @@ class Strings {
       isAr ? 'جارٍ التحميل: ${number(n)} من ٦٠٤' : 'Downloading: $n of 604';
   String get offlineDone => _p('المصحف كله محفوظ على هاتفك.', 'The whole Mushaf is on your phone.');
   String get download => _p('تحميل', 'Download');
+
+  // ---- stage: 19 features ------------------------------------------------------
+
+  // test yourself levels
+  String get hideFirstWords =>
+      _p('أوائل الأسطر: تظهر أول كلمة من كل سطر', 'First word of each line only');
+  String get hideQuarter => _p('إخفاء ربع كل سطر', 'Hide a quarter of each line');
+  String get hideHalf => _p('إخفاء نصف كل سطر', 'Hide half of each line');
+  String get hideThreeQuarters =>
+      _p('إخفاء ثلاثة أرباع كل سطر', 'Hide three quarters of each line');
+  String get hideAll => _p('إخفاء الصفحة كلها', 'Hide the whole page');
+  String get hideOff => _p('إظهار الصفحة', 'Show the page');
+
+  // player
+  String get speedLabel => _p('السرعة', 'Speed');
+  String get repeatRange => _p('كرّر مقطعًا', 'Repeat a stretch');
+  String rangeLine(VerseRef from, int end) => isAr
+      ? '${surahName(from.surah)}: من الآية ${number(from.ayah)} إلى ${number(end)}'
+      : '${surahName(from.surah)}: verse ${from.ayah} to $end';
+  String get untilStopped => _p('حتى أوقفه', 'Until I stop');
+
+  // look-alikes in the verse sheet
+  String lookAlikesTitle(int n) => isAr
+      ? (n == 1 ? 'آية تشبهها' : '${_ar(n, 'آية', 'آيتان', 'آيات', 'آية')} تشبهها')
+      : (n == 1 ? '1 look-alike' : '$n look-alikes');
+  String get lookAlikesHint => _p('الكلمات الملوّنة هي مواضع الاختلاف. المسها لتفتح موضعها.',
+      'Coloured words are where they differ. Tap to open it.');
+
+  // hifz wall
+  String get wallTitle => _p('جدار المصحف', 'The Mushaf wall');
+  String get wallHint => _p('الصفحات الستمئة كلها بألوان حفظك. قرّب بإصبعين، والمس صفحة لتفتحها.',
+      'All 604 pages in your memory colours. Pinch to zoom, tap a page to open it.');
+  String pagesInPortion(int n) => isAr
+      ? 'في محفوظك ${_ar(n, 'صفحة واحدة', 'صفحتان', 'صفحات', 'صفحة')}'
+      : '$n pages in your portion';
+
+  // celebration
+  String pagesMastered(List<int> pages) => isAr
+      ? (pages.length == 1
+          ? 'أصبحت الصفحة ${number(pages.first)} متقنة'
+          : 'أصبحت ${_ar(pages.length, 'صفحة', 'صفحتان', 'صفحات', 'صفحة')} متقنة')
+      : (pages.length == 1
+          ? 'Page ${pages.first} is now mastered'
+          : '${pages.length} pages are now mastered');
+
+  // new memorization
+  String get newHifz => _p('حفظ جديد', 'New memorization');
+  String get newHifzHint => _p('ثلاث آيات في كل مرة: استمع، ثم اقرأ، ثم سمّع.',
+      'Three verses at a time: listen, read, then recite.');
+  String get surahLearned =>
+      _p('أتممت هذه السورة. اختر سورة أخرى.', 'Surah finished. Choose another.');
+  String chunkLine(int from, int to, int total) => isAr
+      ? 'الآيات ${number(from)}–${number(to)} من ${number(total)}'
+      : 'Verses $from–$to of $total';
+  String get stepListen => _p('استمع', 'Listen');
+  String get stepRead => _p('اقرأ', 'Read');
+  String get stepRecite => _p('سمّع', 'Recite');
+  String get stepListenHint => _p('استمع إلى الآيات ثلاث مرات وتابع بعينك.',
+      'Listen three times and follow with your eyes.');
+  String stepReadHint(int reads) => isAr
+      ? 'اقرأها بصوتك ثلاث مرات. قرأتها ${number(reads)} من ٣.'
+      : 'Read them aloud three times. Done $reads of 3.';
+  String get stepReciteHint => _p('النص مخفي. سمّع الآيات من حفظك، ثم اكشفها لتتحقق.',
+      'The text is hidden. Recite from memory, then reveal to check.');
+  String get stop => _p('إيقاف', 'Stop');
+  String get listenThree => _p('استمع ثلاث مرات', 'Listen three times');
+  String readOnce(int n) => isAr ? 'قرأتها (${number(n)} من ٣)' : 'I read it ($n of 3)';
+  String get revealToCheck => _p('اكشف لأتحقق', 'Reveal to check');
+  String get againFromListening => _p('أعد من الاستماع', 'Again from listening');
+
+  // hands-free
+  String get handsFree => _p('دون شاشة', 'Hands-free');
+  String get handsFreeHint => _p('للمشي أو السيارة: تسمع آية، فتتلو التي بعدها، ثم تسمعها لتتحقق.',
+      'For walking or driving: hear a verse, recite the next, then hear it to check.');
+  String get handsListen => _p('استمع…', 'Listen…');
+  String handsRecite(int s) =>
+      isAr ? 'اتلُ الآية التالية · ${number(s)}' : 'Recite the next verse · $s';
+  String get handsCheck => _p('تحقّق مما تلوت', 'Check what you recited');
+  String get handsReady => _p('جاهز حين تكون جاهزًا', 'Ready when you are');
+  String get pauseLength => _p('وقت التلاوة بعد كل آية', 'Time to recite after each verse');
+  String seconds(int s) => isAr ? '${number(s)} ث' : '${s}s';
+  String get handsStart => _p('ابدأ', 'Start');
+
+  // page to first verse
+  String get pageToStart => _p('من الصفحة إلى أولها', 'Page to its first verse');
+  String get pageToStartHint => _p('يُذكر رقم الصفحة، فتتذكر بأي آية تبدأ، كما يختبر المعلمون.',
+      'You get a page number and recall how it starts, as teachers test.');
+
+  // khatma
+  String get khatmaTitle => _p('خطة ختمة', 'Khatma plan');
+  String get khatmaHint => _p('اختر مدة الختمة، ويحسب تعاهد وردك اليومي ويتابع ما قرأت.',
+      'Pick a length; Taahad sets your daily portion and tracks what you read.');
+  String khatmaIn(int d) => isAr ? 'ختمة في ${_ar(d, 'يوم', 'يومين', 'أيام', 'يومًا')}' : 'Finish in $d days';
+  String pagesADay(int n) => isAr
+      ? '${_ar(n, 'صفحة واحدة', 'صفحتان', 'صفحات', 'صفحة')} كل يوم'
+      : '$n pages a day';
+  String get khatmaStart => _p('ابدأ ختمة', 'Start a khatma');
+  String get khatmaDone => _p('أتممت الختمة', 'Khatma complete');
+  String get khatmaDoneHint => _p('تقبّل الله منك.', 'May Allah accept it from you.');
+  String khatmaDayOf(int d, int n) =>
+      isAr ? 'الختمة: اليوم ${number(d)} من ${number(n)}' : 'Khatma: day $d of $n';
+  String get khatmaStop => _p('إنهاء الختمة', 'End the khatma');
+  String khatmaOnTrack(int read) => isAr
+      ? 'قرأت ${number(read)} من ٦٠٤ صفحة. أنت في موعدك.'
+      : 'Read $read of 604 pages. You are on track.';
+  String khatmaBehind(int read, int behind) => isAr
+      ? 'قرأت ${number(read)} من ٦٠٤. بقي لورد اليوم ${_ar(behind, 'صفحة', 'صفحتان', 'صفحات', 'صفحة')}.'
+      : 'Read $read of 604. $behind pages left for today.';
+  String khatmaContinue(int page) =>
+      isAr ? 'تابع من الصفحة ${number(page)}' : 'Continue from page $page';
+
+  // settings
+  String get cycleTitle => _p('دورة المراجعة', 'Revision cycle');
+  String get cycleHint => _p('راجع محفوظك كله كل عدة أيام، ويزيد تعاهد مراجعة اليوم عند الحاجة.',
+      'Go through your whole portion every few days; Taahad raises the daily amount when needed.');
+  String cycleOn(int days, int target) => isAr
+      ? 'محفوظك كله كل ${_ar(days, 'يوم', 'يومين', 'أيام', 'يومًا')}: نحو ${_ar(target, 'سؤال', 'سؤالين', 'أسئلة', 'سؤالًا')} يوميًا.'
+      : 'Whole portion every $days days: about $target questions a day.';
+  String get off => _p('بلا', 'Off');
+  String daysShort(int d) => isAr ? '${number(d)} يومًا' : '$d days';
+  String get reciterTitle => _p('القارئ', 'Reciter');
+  String get reciterHint => _p('تلاوة آية آية. ما تسمعه مرة يبقى على هاتفك ويعمل دون إنترنت.',
+      'Verse by verse. What you hear once stays on your phone for offline use.');
+
+  // stats
+  String get yearTitle => _p('سنتك مع القرآن', 'Your year with the Quran');
+  String yearLine(int days) => isAr
+      ? 'راجعت في ${_ar(days, 'يوم واحد', 'يومين', 'أيام', 'يومًا')} خلال السنة الأخيرة'
+      : 'You revised on $days days in the past year';
 }
 

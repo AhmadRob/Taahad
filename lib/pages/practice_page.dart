@@ -5,7 +5,10 @@ import '../core/theme.dart';
 import '../state/app_state.dart';
 import '../widgets/common.dart';
 import 'home_page.dart';
+import '../models/question.dart';
+import 'hands_free_page.dart';
 import 'listening_page.dart';
+import 'new_hifz_page.dart';
 import 'settings_page.dart';
 import 'similar_page.dart';
 
@@ -27,6 +30,13 @@ class PracticePage extends StatelessWidget {
             title: t.navPractice,
             subtitle: t.practiceHint,
             trailing: const SettingsButton()),
+        _Drill(
+          icon: Icons.add_circle_outline_rounded,
+          title: t.newHifz,
+          subtitle: t.newHifzHint,
+          onTap: () => Navigator.of(context)
+              .push(MaterialPageRoute(builder: (_) => const NewHifzPage())),
+        ),
         _Drill(
           icon: Icons.refresh_rounded,
           title: t.myMistakes,
@@ -54,6 +64,20 @@ class PracticePage extends StatelessWidget {
           subtitle: t.listeningHint,
           onTap: () => Navigator.of(context)
               .push(MaterialPageRoute(builder: (_) => const ListeningPage())),
+        ),
+        _Drill(
+          icon: Icons.auto_stories_outlined,
+          title: t.pageToStart,
+          subtitle: t.pageToStartHint,
+          onTap: () => HomePage.startSession(context,
+              length: 10, types: {QuestionType.pageStart}),
+        ),
+        _Drill(
+          icon: Icons.directions_walk_rounded,
+          title: t.handsFree,
+          subtitle: t.handsFreeHint,
+          onTap: () => Navigator.of(context)
+              .push(MaterialPageRoute(builder: (_) => const HandsFreePage())),
         ),
         _Drill(
           icon: Icons.assignment_outlined,

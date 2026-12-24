@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:provider/provider.dart';
 
 import '../state/app_state.dart';
@@ -55,7 +56,22 @@ class _ShellPageState extends State<ShellPage> {
     super.dispose();
   }
 
-  void _go(int i) => ShellPage.tab.value = i;
+  void _go(int i) {
+    ShellPage.tab.value = i;
+    if (!_navShown) setState(() => _navShown = true);
+  }
+
+  bool _navShown = true;
+
+  bool _onScroll(UserScrollNotification n) {
+    if (n.metrics.axis != Axis.vertical) return false;
+    final show = n.direction == ScrollDirection.forward ||
+        (n.direction == ScrollDirection.idle && n.metrics.pixels <= 0);
+    final hide = n.direction == ScrollDirection.reverse;
+    if (hide && _navShown) setState(() => _navShown = false);
+    if (show && !_navShown) setState(() => _navShown = true);
+    return false;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -68,7 +84,9 @@ class _ShellPageState extends State<ShellPage> {
         extendBody: true,
         body: SafeArea(
           bottom: false,
-          child: IndexedStack(
+          child: NotificationListener<UserScrollNotification>(
+            onNotification: _onScroll,
+            child: IndexedStack(
             index: _index,
             children: const [
               HomePage(),
@@ -77,8 +95,13 @@ class _ShellPageState extends State<ShellPage> {
               HifzPage(),
             ],
           ),
+          ),
         ),
-        bottomNavigationBar: FloatingNavBar(
+        bottomNavigationBar: AnimatedSlide(
+          duration: const Duration(milliseconds: 260),
+          curve: Curves.easeOutCubic,
+          offset: _navShown ? Offset.zero : const Offset(0, 1.6),
+          child: FloatingNavBar(
           index: _index,
           onTap: _go,
           items: [
@@ -89,6 +112,7 @@ class _ShellPageState extends State<ShellPage> {
                 t.navPractice),
             NavItem(Icons.grid_view_outlined, Icons.grid_view_rounded, t.navHifz),
           ],
+        ),
         ),
       ),
       ),

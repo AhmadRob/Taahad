@@ -21,16 +21,27 @@ class Recitation {
 
   static Stream<PlayerState> get state => player.playerStateStream;
 
-  static Future<void> play(VerseRef v) =>
-      _play(verseKey(v), QuranSource.audioUrl(v.surah, v.ayah));
+  /// EveryAyah folder of the reciter (verse by verse, free).
+  static String reciter = 'Alafasy_128kbps';
+
+  static String verseUrl(VerseRef v) =>
+      'https://everyayah.com/data/$reciter/${v.surah.toString().padLeft(3, '0')}${v.ayah.toString().padLeft(3, '0')}.mp3';
+
+  static Future<void> play(VerseRef v) => _play(verseKey(v), verseUrl(v),
+      cache: true);
 
   static Future<void> playSurah(int s) =>
       _play(surahKey(s), QuranSource.surahAudioUrl(s));
 
-  static Future<void> _play(String key, String url) async {
+  static Future<void> _play(String key, String url, {bool cache = false}) async {
     try {
       _current = key;
-      await player.setUrl(url);
+      if (cache && !kIsWeb) {
+        // Kept on the phone after the first listen, so it plays offline.
+        await player.setAudioSource(LockCachingAudioSource(Uri.parse(url)));
+      } else {
+        await player.setUrl(url);
+      }
       player.play(); // completes when playback ends; don't wait for it
     } catch (e) {
       debugPrint('Recitation failed: $e');

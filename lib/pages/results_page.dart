@@ -11,9 +11,17 @@ import 'shell_page.dart';
 import '../widgets/aura.dart';
 
 class ResultsPage extends StatelessWidget {
-  const ResultsPage({super.key, required this.answers, this.firstSession = false});
+  const ResultsPage({
+    super.key,
+    required this.answers,
+    this.firstSession = false,
+    this.levelsBefore = const {},
+    this.doneBefore = true,
+  });
   final List<AnswerRecord> answers;
   final bool firstSession;
+  final Map<int, MemoryLevel> levelsBefore;
+  final bool doneBefore;
 
   @override
   Widget build(BuildContext context) {
@@ -24,6 +32,18 @@ class ResultsPage extends StatelessWidget {
     final correct = answers.where((a) => a.isCorrect).length;
     final total = answers.length;
     final mistakes = answers.where((a) => !a.isCorrect).toList();
+
+    // What to celebrate: pages that just became mastered, and finishing today.
+    final byPage = state.portionByPage;
+    final newlyMastered = [
+      for (final e in levelsBefore.entries)
+        if (e.value != MemoryLevel.mastered &&
+            byPage[e.key] != null &&
+            state.levelOfVerses(byPage[e.key]!) == MemoryLevel.mastered)
+          e.key
+    ]..sort();
+    final finishedToday = !doneBefore && state.doneToday;
+    final celebrate = newlyMastered.isNotEmpty || finishedToday;
 
     // When the verses answered right come back.
     final today = todayNumber();
@@ -44,6 +64,26 @@ class ResultsPage extends StatelessWidget {
           padding:
               const EdgeInsets.fromLTRB(Gap.page, Gap.xxl, Gap.page, Gap.xxl),
           children: [
+            if (celebrate)
+              LightBurst(
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: Gap.l),
+                  child: Column(
+                    children: [
+                      Icon(Icons.auto_awesome_rounded, color: p.accent, size: 30),
+                      const SizedBox(height: Gap.xs),
+                      Text(
+                        newlyMastered.isNotEmpty
+                            ? t.pagesMastered(newlyMastered)
+                            : t.doneTodayTitle,
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.titleMedium
+                            ?.copyWith(color: p.accent),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             Text(firstSession ? t.firstSessionDone : t.sessionDone,
                 style: theme.textTheme.bodySmall),
             const SizedBox(height: Gap.xs),
