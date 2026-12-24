@@ -26,7 +26,7 @@ class _HifzWallPageState extends State<HifzWallPage> {
   final _zoom = TransformationController();
   int? _hover;
 
-  static const cols = 20; // one juz is ~20 pages: one row per juz
+  static const cols = 23; // one row per juz; the longest has 23 pages
   static const cell = 16.0, gap = 2.0;
 
   /// Row per juz, column = page within the juz.

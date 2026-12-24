@@ -459,12 +459,7 @@ void main() {
       expect(t().isAr, isTrue);
     });
     await step('settings: reminders', () async {
-      await tap(t().dailyReminder, 400);
-      final sw = find.descendant(
-          of: find.ancestor(
-              of: find.text(t().dailyReminder), matching: find.byType(Row)),
-          matching: find.byType(Switch));
-      await tap(sw, 2500);
+      await tap(t().dailyReminder, 2500);
       expect(st().settings.reminderOn, isTrue);
       await wait(1500);
       expect(await ReminderService.pending(), greaterThan(5));
@@ -556,6 +551,7 @@ void main() {
       expect(again.todayStat.answered, st().todayStat.answered);
       expect(again.settings.themeMode, ThemeMode.dark);
       expect(again.bookmarks, contains(const VerseRef(67, 1)));
+      expect(again.settings.reminderOn, isTrue);
       expect(QuranSource.verseCount(2), 286);
     });
     await step('reset', () async {

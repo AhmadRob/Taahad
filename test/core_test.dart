@@ -435,4 +435,15 @@ void main() {
       expect(TafsirData.pick(d, 5).own, isNull);
     });
   });
+
+  test('no juz is longer than a row of the wall', () {
+    for (var j = 1; j <= 30; j++) {
+      final pages = {
+        for (final e in QuranSource.juzRanges(j).entries)
+          for (var a = e.value[0]; a <= e.value[1]; a++)
+            QuranSource.page(e.key, a)
+      };
+      expect(pages.length, lessThanOrEqualTo(23), reason: 'juz $j');
+    }
+  });
 }

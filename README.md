@@ -33,7 +33,7 @@ The two dots of ت stand apart in the morning. Every verse you revise brings the
 
 ![The reader and player, tafsir, a khatma, and new memorization](docs/images/reader.png)
 
-**Recitation.** Seven reciters, repeat a verse or a stretch, change the speed. Pausing keeps your place.
+**Recitation.** Eight reciters, repeat a verse or a stretch, change the speed. Pausing keeps your place.
 
 **Meaning and tafsir, offline.** Al-Muyassar, As-Sa'di, Ibn Kathir and Al-Jalalayn in Arabic; Saheeh International, Al-Mukhtasar and Ibn Kathir in English.
 
