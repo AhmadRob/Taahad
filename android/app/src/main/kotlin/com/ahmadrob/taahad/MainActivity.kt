@@ -18,6 +18,7 @@ class MainActivity : FlutterActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        fastestScreen()
         // Not again when Android only rebuilds the screen.
         if (savedInstanceState == null) receive(intent)
     }
@@ -25,6 +26,26 @@ class MainActivity : FlutterActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         receive(intent)
+    }
+
+    /** Some phones hold an app at 60 frames a second until it asks. */
+    private fun fastestScreen() {
+        try {
+            @Suppress("DEPRECATION")
+            val screen = windowManager.defaultDisplay ?: return
+            val now = screen.mode
+            val best = screen.supportedModes
+                .filter {
+                    it.physicalWidth == now.physicalWidth &&
+                        it.physicalHeight == now.physicalHeight
+                }
+                .maxByOrNull { it.refreshRate } ?: return
+            window.attributes = window.attributes.apply {
+                preferredDisplayModeId = best.modeId
+            }
+        } catch (e: Exception) {
+            Log.w("taahad", "Screen rate", e)
+        }
     }
 
     private fun receive(intent: Intent?) {

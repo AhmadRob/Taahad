@@ -500,6 +500,37 @@ void main() {
       await wait(1500);
       expect(st().lastPage, isNot(a));
     });
+    await step('slide to a page', () async {
+      await reader(300);
+      await tester.tapAt(tester.getCenter(find.byType(MushafPage)));
+      await wait(600);
+      expect(find.byType(Slider), findsNothing);
+      await tap(find.text(t().number(300)), 800);
+      expect(find.byType(Slider), findsOneWidget);
+      await shot('27-page-slider');
+      final box = tester.getRect(find.byType(Slider));
+      // Right to left: a quarter from the right is about page 150.
+      final finger = await tester.startGesture(box.center);
+      for (var i = 0; i < 10; i++) {
+        await finger.moveBy(Offset(box.width / 40, 0));
+        await wait(40);
+      }
+      await finger.up();
+      await wait(2500);
+      final at = st().lastPage;
+      debugPrint('slid to $at');
+      if (at < 100 || at > 220) throw 'slid to $at';
+      await shot('27-page-slider-moved');
+      await tester.tapAt(tester.getCenter(find.byType(MushafPage)));
+      await wait(600);
+      expect(find.byType(Slider), findsNothing);
+      // A verse can still be pressed once the page rests.
+      await tester.longPressAt(tester.getCenter(find.byType(MushafPage)));
+      await wait(1200);
+      expect(find.byType(BottomSheet), findsOneWidget);
+      nav().pop();
+      await wait(800);
+    });
     await step('go to a surah and verse', () async {
       await tap(find.byIcon(Icons.expand_more_rounded).first, 1500);
       await shot('28-go-to');

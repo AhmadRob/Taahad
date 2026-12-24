@@ -39,11 +39,15 @@ class PageFonts {
   /// Gets the pages around [page] ready, nearest first, a few at a time and
   /// only while [resting]: each new font makes Flutter measure all text
   /// again, which must never happen under a moving finger.
-  static Future<void> prefetch(int page, bool Function() resting) async {
+  static Future<void> prefetch(int page, bool Function() resting,
+      {bool near = false}) async {
     final round = ++_round;
     final wanted = [
       page,
-      for (final d in const [1, -1, 2, 3, -2, 4, 5, -3, 6, 7, 8]) page + d
+      for (final d in near
+          ? const [1, -1]
+          : const [1, -1, 2, 3, -2, 4, 5, -3, 6, 7, 8])
+        page + d
     ].where((p) => p >= 1 && p <= 604 && !_loaded.contains(p)).toList();
     for (var i = 0; i < wanted.length; i += 3) {
       if (round != _round || !resting()) return;

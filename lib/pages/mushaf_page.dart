@@ -1,11 +1,13 @@
 
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
@@ -78,6 +80,7 @@ class _MushafPageState extends State<MushafPage> with WidgetsBindingObserver {
     });
     _state = context.read<AppState>();
     _state.setLastPage(_page);
+    _pics.onStale = _prepare;
     PageFonts.ensure(_page).then((_) => _rest());
     WidgetsBinding.instance.addObserver(this);
     _dwell.start();
@@ -137,10 +140,18 @@ class _MushafPageState extends State<MushafPage> with WidgetsBindingObserver {
   }
 
   // ---- swiping ----
-  // Nothing but drawing happens while a page moves. Saving, fonts and
-  // getting the next page ready wait until it has come to rest.
+  // Nothing but sliding happens while a page moves: this page and the ones
+  // on either side are ready as finished pictures. Saving, fonts and new
+  // pictures wait until the page has come to rest.
   final _read = <(int, int)>[];
-  final _next = ValueNotifier<int?>(null);
+  final _pics = _Pictures();
+
+  /// The page slider, opened by a tap on the page number.
+  final _slider = ValueNotifier<bool>(false);
+  final _drawing = ValueNotifier<int?>(null);
+  final _drawingKey = GlobalKey();
+  Completer<void>? _drawn;
+  int _round = 0;
   bool _moving = false;
   int _direction = 1;
   Timer? _restTimer;
@@ -149,28 +160,108 @@ class _MushafPageState extends State<MushafPage> with WidgetsBindingObserver {
     if (n.depth != 0) return false;
     if (n is ScrollStartNotification) {
       _moving = true;
+      if (n.dragDetails != null) _slider.value = false; // turned by hand
       _restTimer?.cancel();
+      _outsideBuild(() {
+        _stopDrawing();
+        _pics.move();
+      });
     } else if (n is ScrollEndNotification) {
       _moving = false;
       _restTimer?.cancel();
-      _restTimer = Timer(const Duration(milliseconds: 260), _rest);
+      _restTimer = Timer(const Duration(milliseconds: 140), _rest);
     }
     return false;
   }
 
+  /// Turning the phone can start a scroll in the middle of a layout.
+  void _outsideBuild(VoidCallback f) {
+    if (SchedulerBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        if (mounted) f();
+      });
+    } else {
+      f();
+    }
+  }
+
+  void _stopDrawing() {
+    _round++;
+    _drawing.value = null;
+    if (!(_drawn?.isCompleted ?? true)) _drawn!.complete();
+  }
+
+  bool _still() => mounted && !_moving;
+
   Future<void> _rest() async {
-    if (!mounted || _moving) return;
+    if (!_still()) return;
+    _pics.rest(_page);
     _state.setLastPage(_page);
     _saveRead();
-    await PageFonts.prefetch(_page, () => mounted && !_moving);
-    if (!mounted || _moving) return;
-    final n = _page + _direction;
-    _next.value = n >= 1 && n <= MushafPage.pageCount ? n : null;
+    await PageFonts.prefetch(_page, _still, near: true);
+    if (!_still()) return;
+    await _prepare();
+    if (!_still()) return;
+    await PageFonts.prefetch(_page, _still);
+  }
+
+  /// Makes the pictures of this page and its neighbours, one at a time and
+  /// a few lines a frame: the side being read towards first.
+  Future<void> _prepare() async {
+    if (!_still()) return;
+    _stopDrawing();
+    final round = _round;
+    if (_state.readerScale != 1.0 ||
+        MediaQuery.orientationOf(context) != Orientation.portrait) {
+      return _pics.clear();
+    }
+    _pics.begin(_Pictures.stampOf(context), _page);
+    final d = _direction;
+    for (final p in [_page, _page + d, _page - d, _page + 2 * d, _page + 3 * d]) {
+      if (p < 1 || p > MushafPage.pageCount || _pics.has(p)) continue;
+      if (!QpcData.isLoaded || !await PageFonts.ensure(p)) continue;
+      if (!_still() || round != _round) return;
+      final done = _drawn = Completer<void>();
+      _drawing.value = p;
+      await done.future;
+      if (!_still() || round != _round) return;
+    }
+    _drawing.value = null;
+  }
+
+  /// The hidden page is complete and painted: keep its picture.
+  void _keep(int page) {
+    if (!mounted || _drawing.value != page) return;
+    final box = _drawingKey.currentContext?.findRenderObject();
+    if (box is RenderRepaintBoundary && box.hasSize && !box.size.isEmpty) {
+      try {
+        _pics.add(
+            page,
+            box.toImageSync(
+                pixelRatio: MediaQuery.devicePixelRatioOf(context)));
+      } catch (e) {
+        debugPrint('Page picture $page: $e'); // the live page is drawn
+      }
+    }
+    if (!(_drawn?.isCompleted ?? true)) _drawn!.complete();
+  }
+
+  @override
+  void didHaveMemoryPressure() {
+    _stopDrawing();
+    _pics.clear();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState s) {
+    // Pictures live on the graphics chip, which forgets in the background.
+    if (s == AppLifecycleState.paused) {
+      _stopDrawing();
+      _pics.clear();
+    }
     if (s == AppLifecycleState.resumed) {
+      if (!_pics.has(_page)) _prepare();
       _dwell
         ..reset()
         ..start();
@@ -194,7 +285,10 @@ class _MushafPageState extends State<MushafPage> with WidgetsBindingObserver {
         state.addReading(p, secs);
       }
     });
-    _next.dispose();
+    if (!(_drawn?.isCompleted ?? true)) _drawn!.complete();
+    _drawing.dispose();
+    _slider.dispose();
+    _pics.dispose();
     _mark.dispose();
     _player.removeListener(_followPlayer);
     _player.stop();
@@ -334,32 +428,39 @@ class _MushafPageState extends State<MushafPage> with WidgetsBindingObserver {
                 // A tap on the page puts the recitation bar away.
                 child: GestureDetector(
                 behavior: HitTestBehavior.translucent,
-                onTap: _player.putAway,
+                onTap: () {
+                  if (_slider.value) {
+                    _slider.value = false;
+                  } else {
+                    _player.putAway();
+                  }
+                },
                 child: NotificationListener<ScrollNotification>(
                 onNotification: _onScroll,
                 child: Stack(
                 fit: StackFit.expand,
                 children: [
-                // The page that comes next, already drawn behind this one,
-                // so its letters are on the graphics chip before the swipe.
+                // A page being made ready, hidden behind this one for the
+                // few frames it takes, then kept as a picture.
                 if (upright && scale == 1.0)
                   ValueListenableBuilder<int?>(
-                    valueListenable: _next,
-                    builder: (context, n, _) => n == null ||
-                            !QpcData.isLoaded ||
-                            !PageFonts.isLoaded(n)
+                    valueListenable: _drawing,
+                    builder: (context, n, _) => n == null
                         ? const SizedBox()
                         : ExcludeSemantics(
                             child: IgnorePointer(
                               child: RepaintBoundary(
+                                key: _drawingKey,
                                 child: Padding(
-                                  padding:
-                                      const EdgeInsets.fromLTRB(12, 36, 12, 30),
+                                  padding: _pageInset,
                                   child: _ExactPage(
-                                      key: ValueKey('next-$n'),
+                                      key: ValueKey('draw-$n'),
                                       page: n,
+                                      onReady: () => _keep(n),
                                       view: MushafPageView(
-                                          page: n, bitByBit: true)),
+                                          page: n,
+                                          colours: state.mushafColours,
+                                          bitByBit: true)),
                                 ),
                               ),
                             ),
@@ -372,7 +473,7 @@ class _MushafPageState extends State<MushafPage> with WidgetsBindingObserver {
                   allowImplicitScrolling: true,
                   physics: pinching
                       ? const NeverScrollableScrollPhysics()
-                      : const PageScrollPhysics(),
+                      : const _TurnPhysics(),
                   itemCount: MushafPage.pageCount,
                   onPageChanged: (i) {
                     _logPage(_page);
@@ -389,11 +490,16 @@ class _MushafPageState extends State<MushafPage> with WidgetsBindingObserver {
                         // Not on screen yet: build it a few lines a frame.
                         bitByBit: _moving && i + 1 != _page,
                         colours: state.mushafColours,
+                        pictures: upright && scale == 1.0 ? _pics : null,
                         playing: _player.active ? _player.current : null,
                         highlight: _mark.value,
                         textScale: scale,
                         onSurah: _openGoTo,
                         onJuz: _openIndex,
+                        onNumber: () {
+                          HapticFeedback.selectionClick();
+                          _slider.value = !_slider.value;
+                        },
                         center: _HeaderTools(
                           lensOn: state.mushafColours,
                           playing: _player.playing,
@@ -445,7 +551,7 @@ class _MushafPageState extends State<MushafPage> with WidgetsBindingObserver {
             right: Gap.m,
             bottom: MediaQuery.paddingOf(context).bottom + Gap.m,
             child: ListenableBuilder(
-              listenable: _player,
+              listenable: Listenable.merge([_player, _slider]),
               builder: (context, _) => AnimatedSwitcher(
               duration: const Duration(milliseconds: 220),
               transitionBuilder: (child, a) => FadeTransition(
@@ -457,7 +563,12 @@ class _MushafPageState extends State<MushafPage> with WidgetsBindingObserver {
                   child: child,
                 ),
               ),
-              child: _player.active
+              child: _slider.value
+                  ? _PageSlider(
+                      key: const ValueKey('slider'),
+                      page: _page,
+                      onPage: _jump)
+                  : _player.active
                   ? Center(
                       key: const ValueKey('bar'),
                       heightFactor: 1,
@@ -471,6 +582,189 @@ class _MushafPageState extends State<MushafPage> with WidgetsBindingObserver {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Where the text sits in a page: the sides, the header and the footer.
+const _pageInset = EdgeInsets.fromLTRB(12, 36, 12, 30);
+
+/// The page follows the finger as usual, then closes a little quicker.
+class _TurnPhysics extends PageScrollPhysics {
+  const _TurnPhysics({super.parent});
+
+  @override
+  _TurnPhysics applyTo(ScrollPhysics? ancestor) =>
+      _TurnPhysics(parent: buildParent(ancestor));
+
+  @override
+  SpringDescription get spring => SpringDescription.withDampingRatio(
+      mass: 0.5, stiffness: 240, ratio: 1.05);
+}
+
+/// Finished pictures of the page being read and the ones around it. Sliding
+/// a picture costs next to nothing; drawing two pages of calligraphy on
+/// every frame does not.
+class _Pictures extends ChangeNotifier {
+  static const _reach = 3;
+  final _images = <int, ui.Image>{};
+
+  /// What the pictures were made with: size, colours and memory levels.
+  Object? _stamp;
+  bool moving = false;
+  int? settled;
+  VoidCallback? onStale;
+  bool _asked = false;
+
+  static Object stampOf(BuildContext context) {
+    final p = Palette.of(context);
+    final state = context.read<AppState>();
+    final m = MediaQuery.of(context);
+    return (
+      m.size,
+      m.padding,
+      m.devicePixelRatio,
+      p.quran,
+      p.accent,
+      p.bad,
+      state.mushafColours ? state.levelStamp : null,
+    );
+  }
+
+  bool has(int page) => _images.containsKey(page);
+
+  ui.Image? of(int page, Object stamp) =>
+      stamp == _stamp ? _images[page] : null;
+
+  /// The page at rest no longer looks like its picture: make new ones.
+  void check(Object stamp) {
+    if (_stamp == null || stamp == _stamp || _asked) return;
+    _asked = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _asked = false;
+      onStale?.call();
+    });
+  }
+
+  void move() {
+    if (moving) return;
+    moving = true;
+    notifyListeners();
+  }
+
+  void rest(int page) {
+    moving = false;
+    settled = page;
+    notifyListeners();
+  }
+
+  void begin(Object stamp, int page) {
+    if (stamp != _stamp) {
+      _drop((_) => true);
+      _stamp = stamp;
+    } else {
+      _drop((p) => (p - page).abs() > _reach);
+    }
+    notifyListeners();
+  }
+
+  void add(int page, ui.Image image) {
+    _images.remove(page)?.dispose();
+    _images[page] = image;
+    notifyListeners();
+  }
+
+  void clear() {
+    _drop((_) => true);
+    _stamp = null;
+    notifyListeners();
+  }
+
+  void _drop(bool Function(int page) which) {
+    for (final p in _images.keys.where(which).toList()) {
+      final image = _images.remove(p)!;
+      // Still on screen until the next frame.
+      WidgetsBinding.instance.addPostFrameCallback((_) => image.dispose());
+    }
+  }
+
+  @override
+  void dispose() {
+    onStale = null;
+    _drop((_) => true);
+    super.dispose();
+  }
+}
+
+/// A page in the reader: a picture while it moves, the living text (long
+/// press, memory colours, recitation) once it rests.
+class _TurningPage extends StatefulWidget {
+  const _TurningPage(
+      {super.key, required this.page, required this.view, required this.pics});
+  final int page;
+  final MushafPageView view;
+  final _Pictures pics;
+
+  @override
+  State<_TurningPage> createState() => _TurningPageState();
+}
+
+class _TurningPageState extends State<_TurningPage> {
+  bool _ready = false;
+
+  bool _onPage(VerseRef? v) =>
+      v != null && QuranSource.page(v.surah, v.ayah) == widget.page;
+
+  @override
+  Widget build(BuildContext context) {
+    final w = widget;
+    return ListenableBuilder(
+      listenable: w.pics,
+      builder: (context, _) {
+        final stamp = _Pictures.stampOf(context);
+        final settled = !w.pics.moving && w.pics.settled == w.page;
+        if (settled) w.pics.check(stamp);
+        // A verse lit up on this page is not in its picture.
+        final lit = _onPage(w.view.playing) || _onPage(w.view.highlight);
+        final picture = lit ? null : w.pics.of(w.page, stamp);
+        final build =
+            picture == null || settled || (w.pics.moving && _ready);
+        if (!build) _ready = false;
+        final live = picture == null || (settled && _ready);
+        return Stack(
+          clipBehavior: Clip.none,
+          fit: StackFit.expand,
+          children: [
+            if (!live)
+              Positioned(
+                left: -_pageInset.left,
+                right: -_pageInset.right,
+                top: -_pageInset.top,
+                bottom: -_pageInset.bottom,
+                child: IgnorePointer(
+                  child: RawImage(
+                      image: picture,
+                      fit: BoxFit.fill,
+                      filterQuality: FilterQuality.low),
+                ),
+              ),
+            if (build)
+              Offstage(
+                key: const ValueKey('live'),
+                offstage: !live,
+                child: _ExactPage(
+                  page: w.page,
+                  view: w.view,
+                  bitByBit: picture != null || w.view.bitByBit,
+                  onReady: () {
+                    if (!mounted || _ready) return;
+                    setState(() => _ready = true);
+                  },
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
 }
@@ -661,6 +955,139 @@ class _PlayerPill extends StatelessWidget {
   }
 }
 
+/// Slide to any page. The name of the surah and the juz follow the finger;
+/// the Mushaf turns once it is let go.
+class _PageSlider extends StatefulWidget {
+  const _PageSlider({super.key, required this.page, required this.onPage});
+  final int page;
+  final ValueChanged<int> onPage;
+
+  @override
+  State<_PageSlider> createState() => _PageSliderState();
+}
+
+class _PageSliderState extends State<_PageSlider> {
+  late double _value = widget.page.toDouble();
+
+  static int _juz(int page) {
+    final v = QuranSource.versesOnPage(page).first;
+    return QuranSource.juzOf(v[0], v[1]);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.watch<AppState>().t;
+    final p = Palette.of(context);
+    final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
+    final page = _value.round();
+    final small = theme.textTheme.labelMedium?.copyWith(color: p.muted);
+    return GestureDetector(
+      onTap: () {}, // the page behind must not take it
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(Gap.s, Gap.m, Gap.s, Gap.xs),
+        decoration: BoxDecoration(
+          color: dark ? p.deep : p.surface,
+          borderRadius: BorderRadius.circular(Gap.radius),
+          border: Border.all(color: p.linkA.withAlpha(dark ? 120 : 150)),
+          boxShadow: [
+            BoxShadow(
+                color: p.linkA.withAlpha(dark ? 90 : 100), blurRadius: 26),
+          ],
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Gap.m),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                        t.surahName(QuranSource.versesOnPage(page).first[0]),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.labelLarge),
+                  ),
+                  Text(t.number(page),
+                      style: theme.textTheme.titleLarge
+                          ?.copyWith(color: dark ? p.ink : p.accent)),
+                  Expanded(
+                    child: Text(t.juzName(_juz(page)),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.end,
+                        style: small),
+                  ),
+                ],
+              ),
+            ),
+            SliderTheme(
+              data: SliderThemeData(
+                trackHeight: 4,
+                activeTrackColor: p.linkA,
+                inactiveTrackColor: p.linkOff,
+                thumbColor: dark ? p.linkA : p.accent,
+                thumbShape: _DiamondThumb(dark ? p.deep : p.surface),
+                overlayColor: p.linkA.withAlpha(40),
+                overlayShape: const RoundSliderOverlayShape(overlayRadius: 22),
+              ),
+              child: Slider(
+                min: 1,
+                max: MushafPage.pageCount.toDouble(),
+                value: _value,
+                semanticFormatterCallback: (v) => t.pageLabel(v.round()),
+                onChanged: (v) {
+                  if (_juz(v.round()) != _juz(page)) {
+                    HapticFeedback.selectionClick();
+                  }
+                  setState(() => _value = v);
+                },
+                onChangeEnd: (v) => widget.onPage(v.round()),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The brand's diamond as the handle.
+class _DiamondThumb extends SliderComponentShape {
+  const _DiamondThumb(this.around);
+  final Color around;
+
+  @override
+  Size getPreferredSize(bool isEnabled, bool isDiscrete) =>
+      const Size.square(26);
+
+  @override
+  void paint(PaintingContext context, Offset center,
+      {required Animation<double> activationAnimation,
+      required Animation<double> enableAnimation,
+      required bool isDiscrete,
+      required TextPainter labelPainter,
+      required RenderBox parentBox,
+      required SliderThemeData sliderTheme,
+      required TextDirection textDirection,
+      required double value,
+      required double textScaleFactor,
+      required Size sizeWithOverflow}) {
+    final side = 16 + 3 * activationAnimation.value;
+    RRect box(double s) => RRect.fromRectAndRadius(
+        Rect.fromCenter(center: Offset.zero, width: s, height: s),
+        Radius.circular(s * 0.2));
+    context.canvas
+      ..save()
+      ..translate(center.dx, center.dy)
+      ..rotate(math.pi / 4)
+      ..drawRRect(box(side + 6), Paint()..color = around)
+      ..drawRRect(box(side), Paint()..color = sliderTheme.thumbColor!)
+      ..restore();
+  }
+}
+
 /// Shared look for verse tints (memory colours, recitation, search hit).
 Color? verseTint(BuildContext context, VerseRef v,
     {required bool colours, VerseRef? playing, VerseRef? highlight}) {
@@ -691,11 +1118,16 @@ class MushafPageView extends StatefulWidget {
     this.onWordLong,
     this.onSurah,
     this.onJuz,
+    this.onNumber,
     this.center,
     this.bitByBit = false,
+    this.pictures,
   });
 
   final int page;
+
+  /// Ready pictures of the pages, for the swipe.
+  final _Pictures? pictures;
 
   /// Build the lines over several frames (a page still out of sight).
   final bool bitByBit;
@@ -706,6 +1138,9 @@ class MushafPageView extends StatefulWidget {
   final void Function(VerseRef v)? onWordLong;
   final void Function(int surah)? onSurah;
   final VoidCallback? onJuz;
+
+  /// A tap on the page number, and only there.
+  final VoidCallback? onNumber;
   final Widget? center;
 
   @override
@@ -753,6 +1188,14 @@ class _MushafPageViewState extends State<MushafPageView> {
 
     Widget body() {
       if (!exact) return _FlowingPage(page: w.page, view: w);
+      final pics = w.pictures;
+      if (fontIn && pics != null) {
+        return _TurningPage(
+            key: ValueKey('turn-${w.page}'),
+            page: w.page,
+            view: w,
+            pics: pics);
+      }
       if (fontIn) {
         return _ExactPage(
             key: ValueKey('exact-${w.page}'), page: w.page, view: w);
@@ -797,7 +1240,18 @@ class _MushafPageViewState extends State<MushafPageView> {
     );
     final footer = SizedBox(
       height: 30,
-      child: Center(child: _PageNumber(page: w.page, color: p.accent)),
+      child: Center(
+        child: InkWell(
+          borderRadius: BorderRadius.circular(15),
+          onTap: w.onNumber,
+          child: Container(
+            height: 30,
+            constraints: const BoxConstraints(minWidth: 56),
+            alignment: Alignment.center,
+            child: _PageNumber(page: w.page, color: p.accent),
+          ),
+        ),
+      ),
     );
 
     return LayoutBuilder(builder: (context, c) {
@@ -883,7 +1337,18 @@ double _textWidth(String text, TextStyle style) {
 /// measured and built a few lines per frame, so no single frame of a swipe
 /// has to carry a whole page.
 class _ExactPage extends StatefulWidget {
-  const _ExactPage({super.key, required this.page, required this.view});
+  const _ExactPage(
+      {super.key,
+      required this.page,
+      required this.view,
+      this.bitByBit,
+      this.onReady});
+
+  /// Whether to spread the work (null: as the view says).
+  final bool? bitByBit;
+
+  /// All lines are built and have been painted or laid out once.
+  final VoidCallback? onReady;
   final int page;
   final MushafPageView view;
 
@@ -895,14 +1360,19 @@ class _ExactPageState extends State<_ExactPage> {
   static const _perFrame = 3;
   late final _lines = QpcData.page(widget.page);
   late final _family = PageFonts.family(widget.page);
-  late int _measured = widget.view.bitByBit ? 0 : _lines.length;
+  late int _measured = 
+      (widget.bitByBit ?? widget.view.bitByBit) ? 0 : _lines.length;
   late int _shown = _measured;
 
   @override
   void initState() {
     super.initState();
-    if (_shown < _lines.length) _more();
+    _shown < _lines.length ? _more() : _tell();
   }
+
+  void _tell() => WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) widget.onReady?.call();
+      });
 
   void _more() => WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
@@ -915,7 +1385,7 @@ class _ExactPageState extends State<_ExactPage> {
         } else {
           setState(() => _shown += _perFrame);
         }
-        if (_shown < _lines.length) _more();
+        _shown < _lines.length ? _more() : _tell();
       });
 
   static String _joined(QpcLine l) =>
