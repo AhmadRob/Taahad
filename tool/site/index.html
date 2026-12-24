@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تعاهَد: راجع ما حفظت من القرآن</title>
+<meta name="description" content="دقائق كل يوم تُبقي حفظك ثابتًا. يعرف تعاهَد ما بدأ يتفلّت منك، ويسألك عنه قبل أن يضيع. مجاني، بلا حساب ولا إعلانات.">
+<meta property="og:title" content="تعاهَد: راجع ما حفظت من القرآن">
+<meta property="og:description" content="دقائق كل يوم تُبقي حفظك ثابتًا. مجاني، بلا حساب ولا إعلانات.">
+<meta property="og:image" content="https://ahmadrob.github.io/Taahad/site/img/share.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#E3F0EE">
+<link rel="icon" href="../favicon.png">
+<link rel="preload" href="p294.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Plex;src:url(plex-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Plex;src:url(plex-SemiBold.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:Hafs;src:url(hafs.woff2) format("woff2");font-display:block}
+@font-face{font-family:P294;src:url(p294.woff2) format("woff2");font-display:block}
+:root{
+  --deep:#004D40;--accent:#0F6B5F;--link-a:#62BBB0;--link-b:#3FA195;
+  --mist:#EAF6F4;--soft:#CFE8E4;--bg:#F4F8F7;--ink:#12302B;--muted:#4D6963;--line:#D3E2DF;
+  --side:clamp(20px,5vw,72px);
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font:400 1.0625rem/1.85 Plex,Tahoma,sans-serif;color:var(--ink);background:var(--bg);overflow-x:clip}
+[lang=en] body{line-height:1.65}
+h1,h2{font-weight:600;color:var(--deep);text-wrap:balance;line-height:1.35}
+h1{font-size:clamp(2.1rem,5.2vw,3.7rem);line-height:1.3}
+h2{font-size:clamp(1.65rem,3.4vw,2.5rem)}
+h3{font-weight:600;font-size:1.15rem;line-height:1.5;color:var(--deep)}
+p{text-wrap:pretty;max-width:62ch}
+a{color:var(--accent);text-underline-offset:.25em}
+img{display:block;max-width:100%;height:auto}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+:focus-visible{outline:3px solid var(--link-b);outline-offset:3px;border-radius:8px}
+.wrap{max-width:1180px;margin-inline:auto;padding-inline:var(--side)}
+[lang=ar] .en,[lang=en] .ar{display:none!important}
+
+/* top */
+.top{display:flex;justify-content:space-between;align-items:center;padding-block:20px}
+.top img{height:46px;width:auto}
+.lang{padding:10px 14px;border-radius:12px;color:var(--accent);font-weight:600}
+.lang:hover{background:#fff}
+
+/* first screen */
+.hero{background:linear-gradient(170deg,#DCEDEB 0,#E9F3F4 45%,var(--bg) 100%)}
+.hero .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,480px);gap:clamp(36px,6vw,88px);align-items:center;padding-block:clamp(16px,3vw,40px) clamp(56px,8vw,104px)}
+.hero p.say{font-size:1.2rem;color:var(--muted);margin-block:20px 32px;max-width:36ch}
+.go{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-block;padding:14px 26px;border-radius:18px;text-decoration:none;font-weight:600;line-height:1.6}
+.btn.a{background:var(--deep);color:#fff}.btn.a:hover{background:#00382F}
+.btn.b{background:#fff;color:var(--deep)}.btn.b:hover{background:var(--soft)}
+.small{font-size:.95rem;color:var(--muted);margin-top:18px}
+
+/* the live page */
+.mushaf{background:#fff;border-radius:28px;padding:16px clamp(12px,3.2%,20px) 14px;box-shadow:0 24px 60px -28px rgba(0,77,64,.45)}
+.bar{display:flex;align-items:center;justify-content:space-between;padding:0 4px 10px;font-size:.95rem;color:var(--muted)}
+.bar>span{flex:1}.bar>span:last-child{text-align:end}
+.lens{display:flex;align-items:center;gap:9px;padding:9px 18px;border-radius:99px;background:var(--soft);color:var(--accent);font-weight:600;transition:background .2s,color .2s}
+.lens svg{width:27px;height:22px;overflow:visible}
+.lens rect{fill:currentColor;transition:transform .25s ease}
+.lens .x{opacity:.72}
+.lens[aria-pressed=true]{background:var(--accent);color:#fff}
+.lens[aria-pressed=false] .x{transform:translate(-3px,1px)}
+.lens[aria-pressed=false] .y{transform:translate(3px,-1px)}
+.page{container-type:inline-size;direction:rtl;color:#080F0D;user-select:none}
+.page div{font-family:P294;font-size:calc(99.6cqw/var(--w));line-height:1;height:10.55cqw;display:flex;align-items:center;white-space:nowrap}
+.page span{display:block;padding-block:.14em .2em;transition:background-color .35s}
+.page i{font-style:normal;color:var(--accent)}
+.on .w{background:rgba(180,72,60,.19)}
+.on .s{background:rgba(15,107,95,.07)}
+.on .m{background:rgba(15,107,95,.15)}
+.num{text-align:center;color:var(--accent);font-size:.95rem;padding-top:6px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:16px;color:var(--muted);font-size:.95rem;justify-content:center}
+.legend span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:2.5px;transform:rotate(45deg);margin-inline-end:9px;background:var(--c)}
+
+/* two dots */
+.dots{background:var(--deep);color:var(--mist);height:230vh}
+.dots .in{background:linear-gradient(rgba(0,77,64,.88),rgba(0,77,64,.88)),var(--deep) url(img/field.svg) center/cover;position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:clamp(20px,4vh,40px);padding-inline:var(--side)}
+.dots svg{width:min(560px,86vw);height:auto;overflow:visible}
+.dots h2{color:#fff}
+.lines{display:grid}
+.lines>div{grid-area:1/1;transition:opacity .35s}
+.lines p{margin:12px auto 0;max-width:44ch;font-size:1.12rem}
+.lines .off{opacity:0;visibility:hidden}
+
+/* the day */
+.sec{padding-block:clamp(72px,10vw,128px)}
+.sec>h2+p{color:var(--muted);margin-top:12px;font-size:1.12rem}
+.day{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,4vw,56px);margin-top:clamp(36px,5vw,60px);list-style:none;padding:0}
+.day p{color:var(--muted);margin-top:4px}
+.day h3{margin-top:22px}
+.phone{border-radius:30px;border:7px solid #0B2A25;background:#0B2A25;overflow:hidden}
+.phone img{width:100%;border-radius:23px}
+
+/* friends */
+.friends{background:#E1EFEC}
+.friends .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px);gap:clamp(32px,6vw,88px);align-items:center}
+.verse{font-family:Hafs;font-size:clamp(1.9rem,4.4vw,2.9rem);line-height:1.8;color:var(--deep);direction:rtl}
+[lang=en] .verse{text-align:left}
+.friends .ref{color:var(--muted);font-size:.95rem;margin-bottom:26px}
+.friends p.t{margin-top:14px;font-size:1.08rem}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.two .phone+.phone{margin-top:56px}
+
+/* more */
+.more{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(32px,6vw,88px);margin-top:36px}
+.more div{padding-block:20px;border-top:1px solid var(--line)}
+.more p{color:var(--muted)}
+
+/* end */
+.end{background:linear-gradient(rgba(0,77,64,.88),rgba(0,77,64,.88)),var(--deep) url(img/field.svg) center/cover;color:var(--mist);text-align:center;padding-block:clamp(72px,10vw,120px) 28px}
+.end blockquote{margin:0 auto;font-size:clamp(1.3rem,2.8vw,1.95rem);line-height:1.95;max-width:30em;color:#fff;text-wrap:balance}
+.end cite{display:block;font-style:normal;font-size:.95rem;margin-block:14px 40px;color:#BFDDD8}
+.end .go{justify-content:center}
+.end .btn.a{background:var(--mist);color:var(--deep)}.end .btn.a:hover{background:#fff}
+.end .btn.b{background:rgba(255,255,255,.12);color:#fff}.end .btn.b:hover{background:rgba(255,255,255,.2)}
+.foot{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between;margin-top:clamp(64px,9vw,104px);font-size:.95rem}
+.foot img{height:38px}
+.foot nav{display:flex;flex-wrap:wrap;gap:8px 26px}
+.foot a{color:var(--mist);padding-block:8px}
+
+@media(max-width:900px){
+  .hero .grid,.friends .grid{grid-template-columns:minmax(0,1fr)}
+  .hero .grid{padding-top:8px}
+  .mushaf{max-width:520px;width:100%;margin-inline:auto}
+  .day{grid-template-columns:minmax(0,1fr);gap:56px}
+  .day li{max-width:330px;margin-inline:auto;width:100%}
+  .two{max-width:480px;margin-inline:auto}
+  .more{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){
+  *{transition:none!important;scroll-behavior:auto!important}
+  .dots{height:auto}.dots .in{position:static}
+}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <header class="wrap top">
+    <img src="img/word.svg" alt="تعاهَد">
+    <button class="lang" id="lang"><span class="ar" lang="en">English</span><span class="en" lang="ar">العربية</span></button>
+  </header>
+  <div class="wrap grid">
+    <div>
+      <h1><span class="ar">ما حفظته من القرآن، يبقى معك</span><span class="en">Keep the Quran you memorized</span></h1>
+      <p class="say"><span class="ar">دقائق كل يوم. يعرف تعاهَد ما بدأ يتفلّت منك، ويسألك عنه قبل أن يضيع.</span><span class="en">A few minutes a day. Taahad knows what is starting to slip, and asks you about it before it is lost.</span></p>
+      <div class="go">
+        <a class="btn a" href="https://github.com/AhmadRob/Taahad/releases/download/v1.3-preview/Taahad-preview.apk"><span class="ar">نزّله على أندرويد</span><span class="en">Download for Android</span></a>
+        <a class="btn b" href="../"><span class="ar">افتحه في المتصفح</span><span class="en">Open in the browser</span></a>
+      </div>
+      <p class="small"><span class="ar">نسخة تجريبية، مجانية، بلا حساب ولا إعلانات.</span><span class="en">A free preview. No account, no ads.</span></p>
+    </div>
+    <div>
+      <div class="mushaf" id="mushaf">
+        <div class="bar">
+          <span><span class="ar">الكهف</span><span class="en">Al-Kahf</span></span>
+          <button class="lens" id="lens" aria-pressed="false">
+            <svg viewBox="0 0 27 22" aria-hidden="true"><rect class="x" x="3" y="7" width="11" height="11" rx="1.5" transform-origin="8.5 12.5" style="rotate:45deg"/><rect class="y" x="12.5" y="4" width="11" height="11" rx="1.5" transform-origin="18 9.5" style="rotate:45deg"/></svg>
+            <span class="ar">عدسة الحفظ</span><span class="en">Memory lens</span>
+          </button>
+          <span><span class="ar">الجزء ١٥</span><span class="en">Juz 15</span></span>
+        </div>
+        <div class="page" role="img" aria-label="سورة الكهف، الآيات ٥ إلى ١٥">
+{{PAGE}}
+        </div>
+        <div class="num"><span class="ar">٢٩٤</span><span class="en">294</span></div>
+      </div>
+      <div class="legend">
+        <span style="--c:#1F7D6E"><b class="ar" style="font-weight:400">متقن</b><b class="en" style="font-weight:400">Mastered</b></span>
+        <span style="--c:#A9DAD2"><b class="ar" style="font-weight:400">ثابت</b><b class="en" style="font-weight:400">Steady</b></span>
+        <span style="--c:#EDA99E"><b class="ar" style="font-weight:400">يحتاج إلى مراجعة</b><b class="en" style="font-weight:400">Needs revision</b></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main>
+<section class="dots" id="dots">
+  <div class="in">
+    <svg viewBox="0 0 1000 600" aria-hidden="true">
+      <defs><clipPath id="k"><rect id="ka" x="243.4" y="180.4" width="311.1" height="311.1" rx="28.6"/></clipPath></defs>
+      <rect id="a" x="243.4" y="180.4" width="311.1" height="311.1" rx="28.6" fill="#3C9A8E"/>
+      <rect id="b" x="445.4" y="108.4" width="311.1" height="311.1" rx="28.6" fill="#2C8A7E"/>
+      <g clip-path="url(#k)"><rect id="c" x="445.4" y="108.4" width="311.1" height="311.1" rx="28.6" fill="#EAF6F4"/></g>
+    </svg>
+    <div class="lines">
+      <div id="far">
+        <h2><span class="ar">تبدأ يومك والنقطتان متباعدتان</span><span class="en">In the morning, the two dots stand apart</span></h2>
+        <p><span class="ar">هما نقطتا التاء في «تعاهَد». كل آية تراجعها تقرّب إحداهما من الأخرى.</span><span class="en">They are the dots of the ت in Taahad. Every verse you revise brings them closer.</span></p>
+      </div>
+      <div id="met" class="off">
+        <h2><span class="ar">وحين تتم مراجعتك، تلتقيان</span><span class="en">When today's revision is done, they meet</span></h2>
+        <p><span class="ar">هذا هو هدف اليوم كله.</span><span class="en">That is the whole goal of the day.</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec wrap">
+  <h2><span class="ar">يسألك عن محفوظك فقط</span><span class="en">It asks only about what you know</span></h2>
+  <p><span class="ar">تختار سورك وأجزاءك مرة واحدة، ثم يرتب تعاهَد مراجعة كل يوم.</span><span class="en">Choose your surahs and juz once. Taahad plans each day's revision.</span></p>
+  <ul class="day">
+    <li>
+      <div class="phone"><img data-n="today-part" width="600" height="1298" alt="" loading="lazy"></div>
+      <h3><span class="ar">مراجعة يومك جاهزة</span><span class="en">Today's revision, ready</span></h3>
+      <p><span class="ar">آيات أوشكت أن تنساها، الأضعف أولًا، في نحو عشر دقائق.</span><span class="en">The verses about to fade, weakest first, in about ten minutes.</span></p>
+    </li>
+    <li>
+      <div class="phone"><img data-n="quiz-wrong" width="600" height="1298" alt="" loading="lazy"></div>
+      <h3><span class="ar">أسئلة كأسئلة الحلقة</span><span class="en">Questions like your teacher's</span></h3>
+      <p><span class="ar">ما الآية التالية؟ بمَ تبدأ الصفحة؟ وما أخطأت فيه يعود إليك غدًا.</span><span class="en">What comes next? How does this page begin? What you miss comes back tomorrow.</span></p>
+    </li>
+    <li>
+      <div class="phone"><img data-n="hifz" width="600" height="1298" alt="" loading="lazy"></div>
+      <h3><span class="ar">حفظك كله أمام عينيك</span><span class="en">All your hifz in view</span></h3>
+      <p><span class="ar">كل معيّن صفحة من المصحف، ولونه قوة حفظك لها اليوم.</span><span class="en">Each diamond is a Mushaf page, in the colour of how well you hold it today.</span></p>
+    </li>
+  </ul>
+</section>
+
+<section class="friends sec">
+  <div class="wrap grid">
+    <div>
+      <p class="verse" lang="ar">{{VERSE}}</p>
+      <p class="ref"><span class="ar">سورة المطففين، الآية ٢٦</span><span class="en">Al-Mutaffifin 83:26, “for this let the competitors compete”</span></p>
+      <h2><span class="ar">جهّز اختبارًا لمن تحب</span><span class="en">Prepare a test for a friend</span></h2>
+      <p class="t"><span class="ar">اختر الآيات، واكتب كلمة قبل الاختبار وكلمة بعده، ثم أرسله ملفًا في أي محادثة. يفتحه صاحبك في تعاهَد، فيرد عليك بنتيجته، أو باختبار مثله.</span><span class="en">Choose the verses, write a word for before and after, and send it as a file in any chat. Your friend opens it in Taahad, then answers with their result, or with a test for you.</span></p>
+    </div>
+    <div class="two">
+      <div class="phone"><img data-n="parcel" width="600" height="1298" alt="" loading="lazy"></div>
+      <div class="phone"><img data-n="parcel-good" width="600" height="1298" alt="" loading="lazy"></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec wrap">
+  <h2><span class="ar">وما يحتاج إليه الحافظ كل يوم</span><span class="en">And what a hafiz needs every day</span></h2>
+  <div class="more">
+    <div><h3><span class="ar">المصحف المطبوع كما تعرفه</span><span class="en">The printed Mushaf you know</span></h3><p><span class="ar">صفحات مصحف المدينة بأسطرها، مع البحث والعلامات والختمة.</span><span class="en">The Madinah pages, line for line, with search, bookmarks and khatma.</span></p></div>
+    <div><h3><span class="ar">المتشابهات</span><span class="en">Look-alike verses</span></h3><p><span class="ar">يجد الآيات التي قد تخلط بينها في محفوظك، ويظلّل موضع الاختلاف.</span><span class="en">It finds verses in your portion that you may mix up, and marks where they differ.</span></p></div>
+    <div><h3><span class="ar">حفظ جديد</span><span class="en">New memorization</span></h3><p><span class="ar">استمع، ثم اقرأ، ثم سمّع والنص مخفي، ثلاث آيات في كل مرة.</span><span class="en">Listen, read, then recite with the text hidden, three verses at a time.</span></p></div>
+    <div><h3><span class="ar">التفسير دون إنترنت</span><span class="en">Tafsir, offline</span></h3><p><span class="ar">الميسر، والسعدي، وابن كثير، والجلالين، وترجمات بالإنجليزية.</span><span class="en">Ibn Kathir, Al-Mukhtasar and Saheeh International in English, and four in Arabic.</span></p></div>
+    <div><h3><span class="ar">ثمانية قرّاء</span><span class="en">Eight reciters</span></h3><p><span class="ar">كرّر آية أو مقطعًا، وغيّر السرعة، ويحفظ موضعك حين تتوقف.</span><span class="en">Repeat a verse or a stretch, change the speed, and pause without losing your place.</span></p></div>
+    <div><h3><span class="ar">بياناتك على جهازك</span><span class="en">Your data stays with you</span></h3><p><span class="ar">لا حساب، ولا إعلانات، ولا تتبع. وتحفظ نسخة منها متى شئت.</span><span class="en">No account, no ads, no tracking. Save a backup file whenever you want.</span></p></div>
+  </div>
+</section>
+</main>
+
+<footer class="end">
+  <div class="wrap">
+    <blockquote><span class="ar">«تعاهدوا القرآنَ؛ فوالذي نفسي بيده لَهو أشدُّ تفصِّيًا من الإبلِ في عُقُلِها»</span><span class="en">“Keep on reviewing the Quran, for by the One in whose hand is my soul, it slips away faster than camels from their ropes.”</span></blockquote>
+    <cite><span class="ar">متفق عليه: البخاري (٥٠٣٣) ومسلم (٧٩١)</span><span class="en">Agreed upon: al-Bukhari 5033, Muslim 791</span></cite>
+    <div class="go">
+      <a class="btn a" href="https://github.com/AhmadRob/Taahad/releases/download/v1.3-preview/Taahad-preview.apk"><span class="ar">نزّله على أندرويد</span><span class="en">Download for Android</span></a>
+      <a class="btn b" href="../"><span class="ar">افتحه في المتصفح</span><span class="en">Open in the browser</span></a>
+    </div>
+    <div class="foot">
+      <img src="img/word-white.svg" alt="تعاهَد">
+      <nav>
+        <a href="mailto:ahmed.abualrob@gmail.com" dir="ltr">ahmed.abualrob@gmail.com</a>
+        <a href="../privacy.html"><span class="ar">الخصوصية</span><span class="en">Privacy</span></a>
+      </nav>
+    </div>
+  </div>
+</footer>
+
+<script>
+const root = document.documentElement, $ = id => document.getElementById(id);
+const alts = {
+  ar: {'today-part': 'شاشة اليوم: راجعت ٨ من ٢٠ آية', 'quiz-wrong': 'سؤال: ما الآية التالية؟ مع الإجابة الصحيحة', hifz: 'صفحات الجزء الثلاثين بألوان الحفظ', parcel: 'دعوة إلى اختبار أعدّه عمر', 'parcel-good': 'النتيجة: ٩ إجابات صحيحة من ١٠'},
+  en: {'today-part': "Today: 8 of 20 verses revised", 'quiz-wrong': 'A question, with the correct answer shown', hifz: 'The pages of juz 30 in memory colours', parcel: 'Preparing a test: the list of questions', 'parcel-good': 'The result: 9 of 10 correct'}
+};
+function setLang(l) {
+  root.lang = l; root.dir = l === 'ar' ? 'rtl' : 'ltr';
+  document.title = l === 'ar' ? 'تعاهَد: راجع ما حفظت من القرآن' : 'Taahad: keep the Quran you memorized';
+  document.querySelectorAll('[data-n]').forEach(i => { i.src = `img/${l}-${i.dataset.n}.webp`; i.alt = alts[l][i.dataset.n]; });
+  try { localStorage.setItem('site-lang', l); } catch (e) {}
+}
+let saved; try { saved = localStorage.getItem('site-lang'); } catch (e) {}
+const asked = new URLSearchParams(location.search).get('lang');
+setLang(['ar', 'en'].includes(asked) ? asked : saved === 'en' ? 'en' : 'ar');
+$('lang').onclick = () => { setLang(root.lang === 'ar' ? 'en' : 'ar'); draw(); };
+
+// The lens turns on once by itself, so its meaning is seen; then it is theirs.
+let touched = false;
+const lens = on => { $('lens').setAttribute('aria-pressed', on); $('mushaf').classList.toggle('on', on); };
+$('lens').onclick = () => { touched = true; lens($('lens').getAttribute('aria-pressed') !== 'true'); };
+new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); setTimeout(() => touched || lens(true), 1100); } }, {threshold: .35}).observe($('mushaf'));
+
+// The browser's own measure of each line, so every line fills the page.
+document.fonts.load('20px P294', '\ufc00').then(() => document.fonts.ready).then(() => {
+  document.querySelectorAll('.page div').forEach(d => {
+    const w = [...d.children].reduce((a, c) => a + c.getBoundingClientRect().width, 0);
+    const full = d.parentElement.getBoundingClientRect().width * .996;
+    if (w > full * .85 && w < full * 1.15) d.style.setProperty('--w', d.style.getPropertyValue('--w') * w / full);
+  });
+});
+
+// The dots follow the scroll.
+const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+function draw() {
+  const r = $('dots').getBoundingClientRect(), room = r.height - innerHeight;
+  const p = still ? 1 : Math.min(1, Math.max(0, -r.top / room / .72));
+  const gap = (1 - p * p * (3 - 2 * p)) * 150;
+  const A = `translate(${-gap} ${gap * .356}) rotate(45 399 336)`, B = `translate(${gap} ${-gap * .356}) rotate(45 601 264)`;
+  $('a').setAttribute('transform', A); $('ka').setAttribute('transform', A);
+  $('b').setAttribute('transform', B); $('c').setAttribute('transform', B);
+  $('far').classList.toggle('off', p >= .9); $('met').classList.toggle('off', p < .9);
+}
+addEventListener('scroll', () => requestAnimationFrame(draw), {passive: true});
+addEventListener('resize', draw); draw();
+</script>
+</body>
+</html>

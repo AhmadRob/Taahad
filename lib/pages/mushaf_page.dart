@@ -46,6 +46,12 @@ class MushafPage extends StatefulWidget {
 
   static const pageCount = 604;
 
+  /// For the swipe measurement only (tool/device/swipe_bench.dart).
+  @visibleForTesting
+  static int warmUp = 2; // 0 none, 1 the next page stays behind, 2 both once
+  @visibleForTesting
+  static bool ink = true, softTurn = false;
+
   static void open(BuildContext context, int page, {VerseRef? highlight}) {
     Navigator.of(context).push(MaterialPageRoute(
         builder: (_) => MushafPage(startPage: page, highlight: highlight)));
@@ -162,7 +168,7 @@ class _MushafPageState extends State<MushafPage> with WidgetsBindingObserver {
       _moving = true;
       if (n.dragDetails != null) _slider.value = false; // turned by hand
       _restTimer?.cancel();
-      _outsideBuild(_stopWarming);
+      if (MushafPage.warmUp != 1) _outsideBuild(_stopWarming);
     } else if (n is ScrollEndNotification) {
       _moving = false;
       _restTimer?.cancel();
@@ -216,7 +222,12 @@ class _MushafPageState extends State<MushafPage> with WidgetsBindingObserver {
     _stopWarming();
     final round = _round;
     if (_state.readerScale != 1.0 || !QpcData.isLoaded) return;
-    for (final p in [_page + _direction, _page - _direction]) {
+    final mode = MushafPage.warmUp;
+    if (mode == 0) return;
+    for (final p in [
+      _page + _direction,
+      if (mode == 2) _page - _direction
+    ]) {
       if (p < 1 || p > MushafPage.pageCount || _warm.contains(p)) continue;
       if (!await PageFonts.ensure(p)) continue;
       if (!_still() || round != _round) return;
@@ -225,6 +236,7 @@ class _MushafPageState extends State<MushafPage> with WidgetsBindingObserver {
       await done.future;
       if (!_still() || round != _round) return;
       _remember(p);
+      if (mode == 1) return;
     }
     _warming.value = null;
   }
@@ -563,8 +575,10 @@ class _TurnPhysics extends PageScrollPhysics {
       _TurnPhysics(parent: buildParent(ancestor));
 
   @override
-  SpringDescription get spring => SpringDescription.withDampingRatio(
-      mass: 0.5, stiffness: 240, ratio: 1.05);
+  SpringDescription get spring => MushafPage.softTurn
+      ? super.spring
+      : SpringDescription.withDampingRatio(
+          mass: 0.5, stiffness: 240, ratio: 1.05);
 }
 
 /// Builds a page a few lines a frame without drawing it, then draws it for
@@ -1574,7 +1588,8 @@ class _TextLineState extends State<_TextLine> {
                       height: 1.5,
                       // The ink of the print: a hair more weight. Light
                       // letters on dark look bolder by themselves.
-                      shadows: Theme.of(context).brightness == Brightness.light
+                      shadows: MushafPage.ink &&
+                              Theme.of(context).brightness == Brightness.light
                           ? [
                               Shadow(
                                   offset: const Offset(0, 0.32),
