@@ -14,6 +14,7 @@ import '../services/page_fonts.dart';
 import '../services/reader_player.dart';
 import '../services/similar_verses.dart';
 import '../state/app_state.dart';
+import '../widgets/brand.dart';
 import '../widgets/aura.dart';
 import '../widgets/icons.dart';
 import '../widgets/mark.dart';
