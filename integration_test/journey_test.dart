@@ -381,7 +381,8 @@ void main() {
       expect(st().parcels.length, 3);
       await tap(t().testsTitle, 1200);
       await shot('51-received');
-      openTaahadData(ctx(), Incoming.parse('{"app":"other"}'));
+      openTaahadData(tester.element(find.byType(TestsPage)),
+          Incoming.parse('{"app":"other"}'));
       await wait(800);
       expect(find.text(t().notTaahadFile), findsWidgets);
       Sharing.intercept = null;

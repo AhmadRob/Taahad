@@ -40,7 +40,8 @@ adb shell cmd uimode night no; adb shell am force-stop $P
 printf '%s' '{"app":"taahad","kind":"test","version":1,"id":"dev1","from":"Omar","at":"2026-12-24T10:00:00","intro":"Opened from a file","good":"g","more":"m","questions":[["nextVerse",78,1,5],["nextVerse",78,6,9]]}' > /tmp/taahad-test.json
 # The app reads it through a content provider, as from any other app.
 D=/data/data/$P/cache/share_plus
-adb shell mkdir -p $D; adb push /tmp/taahad-test.json $D/t.json; adb shell chmod -R 777 $D
+adb shell mkdir -p $D/share_plus; adb push /tmp/taahad-test.json $D/t.json
+adb push /tmp/taahad-test.json $D/share_plus/t.json; adb shell chmod -R 777 $D
 adb shell restorecon -R $D
 U=content://$P.flutter.share_provider/cache/share_plus/t.json
 adb shell cmd package query-activities -a android.intent.action.VIEW -d $U -t application/json | grep -E "name=.*taahad" > $O/open-file.txt
@@ -49,5 +50,5 @@ open_file; sleep 14; shot open-file-cold
 adb shell input keyevent BACK; sleep 1; adb shell input keyevent HOME; sleep 2
 open_file; sleep 5; shot open-file-warm
 adb shell dumpsys activity activities | grep -E "Hist.*taahad" >> $O/open-file.txt
-adb logcat -d | grep -E "CHECK|FATAL|AndroidRuntime|flutter :|E/flutter|Could not schedule|taahad" | tail -200 > $O/log.txt
+adb logcat -d | grep -E "CHECK|FATAL|AndroidRuntime|flutter :|E/flutter|Could not schedule|taahad" | tail -900 > $O/log.txt
 exit 0

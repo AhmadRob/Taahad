@@ -520,7 +520,9 @@ class Strings {
   String get resultCard => _p('بطاقة النتيجة', 'Result card');
   String sendTestBack(String n) => n.isEmpty
       ? _p('جهّز له اختبارًا', 'Prepare a test in return')
-      : isAr ? 'جهّز اختبارًا لـ$n' : 'Prepare a test for $n';
+      : isAr
+          ? 'جهّز اختبارًا ${RegExp('^(?!ال)[ء-ي]').hasMatch(n) ? 'ل' : 'لـ'}$n'
+          : 'Prepare a test for $n';
   String get sendResultOnly => _p('أرسل له النتيجة وكلمة', 'Send the result with a word');
   String get cardIncluded => _p('بطاقة النتيجة ترافق الرد في الحالين.',
       'The result card goes with either reply.');
