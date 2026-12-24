@@ -6,6 +6,7 @@ import '../models/portion.dart';
 import '../services/reminder_service.dart';
 import '../state/app_state.dart';
 import '../widgets/common.dart';
+import '../widgets/mark.dart';
 import '../widgets/portion_picker.dart';
 import '../widgets/aura.dart';
 
@@ -244,10 +245,8 @@ class _Welcome extends StatelessWidget {
         const SizedBox(height: Gap.xxl),
         Align(
           alignment: AlignmentDirectional.centerStart,
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(18),
-            child: Image.asset('assets/icon-1024.png', width: 64, height: 64),
-          ),
+          child: const TaahadMark(
+              from: 0, width: 104, duration: Duration(milliseconds: 1100)),
         ),
         const SizedBox(height: Gap.xl),
         Text(t.appName,

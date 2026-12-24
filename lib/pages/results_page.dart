@@ -6,6 +6,7 @@ import '../core/theme.dart';
 import '../models/question.dart';
 import '../state/app_state.dart';
 import '../widgets/common.dart';
+import '../widgets/mark.dart';
 import 'quiz_page.dart';
 import 'shell_page.dart';
 import '../widgets/aura.dart';
@@ -78,7 +79,10 @@ class ResultsPage extends StatelessWidget {
                   padding: const EdgeInsets.only(bottom: Gap.l),
                   child: Column(
                     children: [
-                      Icon(Icons.auto_awesome_rounded, color: p.accent, size: 30),
+                      const TaahadMark(
+                          from: 0,
+                          width: 84,
+                          duration: Duration(milliseconds: 900)),
                       const SizedBox(height: Gap.xs),
                       Text(
                         newlyMastered.isNotEmpty

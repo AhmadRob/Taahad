@@ -9,6 +9,7 @@ import '../models/question.dart';
 import '../models/verse_ref.dart';
 import '../state/app_state.dart';
 import '../widgets/common.dart';
+import '../widgets/mark.dart';
 import 'kahf_page.dart';
 import 'quiz_page.dart';
 import 'settings_page.dart';
@@ -132,8 +133,19 @@ class _RevisionCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(firstEver ? t.firstRevision : t.todaysRevision,
-              style: theme.textTheme.labelMedium),
+          Row(
+            children: [
+              Expanded(
+                child: Text(firstEver ? t.firstRevision : t.todaysRevision,
+                    style: theme.textTheme.labelMedium),
+              ),
+              // Comes together as today's verses are revised.
+              TaahadMark(
+                closeness: state.versesToday / state.dailyTarget,
+                width: 34,
+              ),
+            ],
+          ),
           const SizedBox(height: Gap.xs),
           Text(
               firstEver
@@ -194,12 +206,9 @@ class _DoneCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(color: p.accentSoft, shape: BoxShape.circle),
-            child: Icon(Icons.check_rounded, color: p.accent),
-          ),
+          // Today's two halves have met: the logo, whole.
+          const TaahadMark(
+              from: 0, width: 72, duration: Duration(milliseconds: 700)),
           const SizedBox(height: Gap.l),
           Text(t.doneTodayTitle, style: theme.textTheme.titleLarge),
           const SizedBox(height: Gap.xs),

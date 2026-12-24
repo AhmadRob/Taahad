@@ -81,36 +81,3 @@ class _BarsPainter extends CustomPainter {
   @override
   bool shouldRepaint(_BarsPainter o) => o.t != t || o.color != color;
 }
-
-/// The memory lens: two dots, one for what is held and one for what needs
-/// work; filled when the lens is on.
-class LensDots extends StatelessWidget {
-  const LensDots(
-      {super.key,
-      required this.on,
-      required this.good,
-      required this.bad,
-      this.size = 8});
-  final bool on;
-  final Color good;
-  final Color bad;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    Widget dot(Color c) => Container(
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: on ? c : null,
-            border: on ? null : Border.all(color: c, width: 1.4),
-          ),
-        );
-    return Row(mainAxisSize: MainAxisSize.min, children: [
-      dot(good),
-      SizedBox(width: size * 0.4),
-      dot(bad),
-    ]);
-  }
-}

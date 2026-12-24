@@ -16,6 +16,7 @@ import '../services/similar_verses.dart';
 import '../state/app_state.dart';
 import '../widgets/aura.dart';
 import '../widgets/icons.dart';
+import '../widgets/mark.dart';
 import 'home_page.dart';
 import 'map_page.dart';
 import 'mushaf_home_page.dart';
@@ -378,11 +379,12 @@ class _HeaderTools extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    LensDots(
-                        on: lensOn,
-                        size: 7,
-                        good: lensOn ? p.onAccent : p.accent,
-                        bad: p.bad),
+                    // The logo itself: apart when off, joined when on.
+                    TaahadMark(
+                        closeness: lensOn ? 1 : 0,
+                        width: 22,
+                        duration: const Duration(milliseconds: 160),
+                        color: lensOn ? p.onAccent : p.accent),
                     const SizedBox(width: 6),
                     Text(t.lensName,
                         style: theme.textTheme.labelMedium?.copyWith(
