@@ -13,12 +13,15 @@ class HomeWidget {
   static bool get _supported =>
       !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
-  static Future<void> update(
-      SharedPreferences prefs, String title, String line) async {
+  /// [strip]: one letter per page bar: m mastered, s steady, w weak, f new.
+  static Future<void> update(SharedPreferences prefs, String title, String line,
+      {String retention = '', String strip = ''}) async {
     if (!_supported) return;
     try {
       await prefs.setString('widget_title', title);
       await prefs.setString('widget_line', line);
+      await prefs.setString('widget_retention', retention);
+      await prefs.setString('widget_strip', strip);
       await _channel.invokeMethod('update');
     } catch (e) {
       debugPrint('Widget update failed: $e');

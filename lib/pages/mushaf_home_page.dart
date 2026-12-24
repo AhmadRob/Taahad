@@ -5,7 +5,6 @@ import '../core/theme.dart';
 import '../data/mushaf_data.dart';
 import '../data/hizb.dart';
 import '../data/qpc_data.dart';
-import '../widgets/aura.dart';
 import '../data/quran_source.dart';
 import '../models/verse_ref.dart';
 import '../state/app_state.dart';
@@ -87,8 +86,8 @@ class _MushafHomePageState extends State<MushafHomePage> {
   }
 }
 
-/// "Continue reading": the surah's name in Mushaf calligraphy on a soft
-/// glow of the theme's colours, with where you are and how far.
+/// "Continue reading": a themed row like the rest of the app, with the
+/// surah's name in Mushaf calligraphy, where you stopped, and progress.
 class _ContinueCard extends StatelessWidget {
   const _ContinueCard({required this.page});
   final int page;
@@ -99,96 +98,59 @@ class _ContinueCard extends StatelessWidget {
     final t = state.t;
     final p = Palette.of(context);
     final theme = Theme.of(context);
-    final dark = theme.brightness == Brightness.dark;
     final first = QuranSource.versesOnPage(page).first;
-    final surah = first[0];
     final juz = QuranSource.juzOf(first[0], first[1]);
-    final glow = auraColors(state.settings.style, dark);
-    final radius = BorderRadius.circular(28);
-
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: radius,
-        onTap: () => MushafPage.open(context, page),
-        child: Ink(
-          decoration: BoxDecoration(
-            borderRadius: radius,
-            color: p.accent,
-            gradient: RadialGradient(
-              center: const Alignment(0.9, -1.0),
-              radius: 1.4,
-              colors: [
-                Color.alphaBlend(glow[0].withValues(alpha: 0.75), p.accent),
-                p.accent,
-                Color.alphaBlend(Colors.black.withValues(alpha: 0.18), p.accent),
-              ],
-              stops: const [0, 0.55, 1],
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: p.accent.withValues(alpha: dark ? 0.25 : 0.35),
-                blurRadius: 32,
-                offset: const Offset(0, 14),
+    return Panel(
+      onTap: () => MushafPage.open(context, page),
+      padding: const EdgeInsets.fromLTRB(Gap.l, Gap.m, Gap.l, Gap.m),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 46,
+                height: 46,
+                decoration: BoxDecoration(
+                  color: p.accentSoft,
+                  borderRadius: BorderRadius.circular(Gap.radiusSmall),
+                ),
+                child: Icon(Icons.auto_stories_rounded, color: p.accent),
+              ),
+              const SizedBox(width: Gap.m),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                        state.lastPage == 0 ? t.readFromStart : t.continueReading,
+                        style: theme.textTheme.titleMedium),
+                    Text(t.juzAndPage(juz, page), style: theme.textTheme.bodySmall),
+                  ],
+                ),
+              ),
+              Text(
+                QpcData.surahNameGlyph(first[0]),
+                textScaler: TextScaler.noScaling,
+                style: TextStyle(
+                    fontFamily: 'QpcSurahNames',
+                    fontSize: 34,
+                    height: 1.1,
+                    color: p.accent),
               ),
             ],
           ),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(Gap.xl, Gap.l, Gap.xl, Gap.l),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                          state.lastPage == 0 ? t.readFromStart : t.continueReading,
-                          style: theme.textTheme.labelLarge
-                              ?.copyWith(color: p.onAccent.withValues(alpha: 0.85))),
-                    ),
-                    Icon(Icons.arrow_back_rounded,
-                        textDirection: TextDirection.ltr,
-                        color: p.onAccent.withValues(alpha: 0.85)),
-                  ],
-                ),
-                const SizedBox(height: Gap.s),
-                Center(
-                  child: Text(
-                    QpcData.surahNameGlyph(surah),
-                    textScaler: TextScaler.noScaling,
-                    style: TextStyle(
-                        fontFamily: 'QpcSurahNames',
-                        fontSize: 64,
-                        height: 1.15,
-                        color: p.onAccent),
-                  ),
-                ),
-                const SizedBox(height: Gap.s),
-                Row(
-                  children: [
-                    Text(t.juzAndPage(juz, page),
-                        style: theme.textTheme.bodySmall
-                            ?.copyWith(color: p.onAccent.withValues(alpha: 0.85))),
-                    const Spacer(),
-                    Text(t.percent(page / 604),
-                        style: theme.textTheme.bodySmall
-                            ?.copyWith(color: p.onAccent.withValues(alpha: 0.85))),
-                  ],
-                ),
-                const SizedBox(height: Gap.s),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(3),
-                  child: LinearProgressIndicator(
-                    value: page / 604,
-                    minHeight: 3,
-                    backgroundColor: p.onAccent.withValues(alpha: 0.18),
-                    color: p.onAccent,
-                  ),
-                ),
-              ],
+          const SizedBox(height: Gap.m),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(2),
+            child: LinearProgressIndicator(
+              value: page / 604,
+              minHeight: 3,
+              backgroundColor: p.line,
+              color: p.accent,
             ),
           ),
-        ),
+        ],
       ),
     );
   }

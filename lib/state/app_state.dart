@@ -520,9 +520,29 @@ class AppState extends ChangeNotifier {
     } catch (e) {
       debugPrint('Reminders not updated: $e');
     }
+    // Up to 26 page bars, spread over the portion, for the widget.
+    final byPage = portionByPage;
+    var pages = byPage.keys.toList();
+    if (pages.length > 26) {
+      final step = pages.length / 26;
+      pages = [for (var i = 0; i < 26; i++) pages[(i * step).floor()]];
+    }
+    final strip = onboarded
+        ? pages
+            .map((pg) => switch (levelOfVerses(byPage[pg]!)) {
+                  MemoryLevel.mastered => 'm',
+                  MemoryLevel.steady => 's',
+                  MemoryLevel.weak => 'w',
+                  MemoryLevel.fresh => 'f',
+                })
+            .join()
+        : '';
+    final r = retention;
     await HomeWidget.update(
       _prefs,
       t.appName,
+      retention: r == null ? '' : '${t.retentionShort} ${t.percent(r)}',
+      strip: strip,
       !onboarded
           ? t.tagline
           : doneToday

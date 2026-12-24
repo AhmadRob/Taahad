@@ -867,5 +867,9 @@ class Strings {
   String juzHizbPage(int juz, int quarter, int page) => isAr
       ? 'الجزء ${number(juz)} · ${hizbLine(quarter)} · الصفحة ${number(page)}'
       : 'Juz $juz · ${hizbLine(quarter)} · page $page';
+
+  String get readerHowTo => _p('المس الصفحة لتظهر الأدوات أو تختفي، واضغط مطولًا على آية لخدماتها.',
+      'Tap the page to show or hide the tools. Press and hold a verse for its options.');
+  String get coloursShort => _p('ألوان الحفظ', 'Memory colours');
 }
 
