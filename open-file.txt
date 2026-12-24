@@ -1,0 +1,3 @@
+      name=com.ahmadrob.taahad.MainActivity
+Starting: Intent { act=android.intent.action.VIEW dat=content://com.ahmadrob.taahad.flutter.share_provider/... typ=application/json cmp=com.ahmadrob.taahad/.MainActivity }
+adb: device 'emulator-5554' not found
