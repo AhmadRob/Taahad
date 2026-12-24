@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 
 import '../core/theme.dart';
 import '../data/mushaf_data.dart';
+import '../data/hizb.dart';
 import '../data/qpc_data.dart';
 import '../data/reciters.dart';
 import '../data/quran_source.dart';
@@ -423,7 +424,10 @@ class _MushafPageState extends State<MushafPage> {
                                   Icon(Icons.expand_more_rounded,
                                       size: 20, color: p.muted),
                                 ]),
-                                Text(t.juzAndPage(juz, showPage),
+                                Text(
+                                    t.juzHizbPage(juz,
+                                        quarterOf(VerseRef(first[0], first[1])),
+                                        showPage),
                                     style: theme.textTheme.bodySmall),
                               ],
                             ),
@@ -545,7 +549,7 @@ class _MushafPageState extends State<MushafPage> {
                                     : Icons.bookmark_outline_rounded,
                                 label: t.bookmarksTab,
                                 active: pageMarked,
-                                onTap: () => _openIndex(2)),
+                                onTap: () => _openIndex(3)),
                           ],
                         ),
                       ],

@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../core/theme.dart';
 import '../data/mushaf_data.dart';
+import '../data/hizb.dart';
 import '../data/qpc_data.dart';
 import '../widgets/aura.dart';
 import '../data/quran_source.dart';
@@ -216,7 +217,7 @@ class MushafIndex extends StatefulWidget {
 class _MushafIndexState extends State<MushafIndex>
     with SingleTickerProviderStateMixin {
   late final _tabs =
-      TabController(length: 3, vsync: this, initialIndex: widget.initialTab);
+      TabController(length: 4, vsync: this, initialIndex: widget.initialTab);
   String _filter = '';
 
   @override
@@ -262,6 +263,7 @@ class _MushafIndexState extends State<MushafIndex>
             tabs: [
               Tab(text: t.surahsTab),
               Tab(text: t.juzTab),
+              Tab(text: t.hizbTab),
               Tab(text: t.bookmarksTab),
             ],
           ),
@@ -304,6 +306,11 @@ class _MushafIndexState extends State<MushafIndex>
                     trailing: t.pageShort(MushafData.juzStartPage(j)),
                     onTap: () => widget.onOpen(MushafData.juzStartPage(j), null),
                   ),
+              ]),
+              // Hizb: 60 hizbs, each with its four quarters.
+              list([
+                for (var h = 1; h <= 60; h++)
+                  _HizbRow(hizb: h, onOpen: widget.onOpen),
               ]),
               // Bookmarks
               list([
@@ -570,4 +577,154 @@ class _KhatmaCard extends StatelessWidget {
       ),
     );
   }
+}
+
+
+/// A hizb: tap to open it, or open its quarters (ربع، نصف، ثلاثة أرباع),
+/// each shown with the words it starts with.
+class _HizbRow extends StatefulWidget {
+  const _HizbRow({required this.hizb, required this.onOpen});
+  final int hizb;
+  final void Function(int page, VerseRef? verse) onOpen;
+  @override
+  State<_HizbRow> createState() => _HizbRowState();
+}
+
+class _HizbRowState extends State<_HizbRow> {
+  bool _open = false;
+
+  static String _opening(VerseRef v) {
+    final w = QuranSource.verse(v.surah, v.ayah).split(' ');
+    return w.take(4).join(' ');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.watch<AppState>().t;
+    final p = Palette.of(context);
+    final theme = Theme.of(context);
+    final h = widget.hizb;
+    final start = hizbStart(h);
+    final page = QuranSource.page(start.surah, start.ayah);
+
+    Widget quarter(int k) {
+      final v = quarterStart((h - 1) * 4 + k);
+      final pg = QuranSource.page(v.surah, v.ayah);
+      return InkWell(
+        borderRadius: BorderRadius.circular(Gap.radiusSmall),
+        onTap: () => widget.onOpen(pg, v),
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(46, Gap.s, 4, Gap.s),
+          child: Row(
+            children: [
+              _QuarterMark(k: k, color: p.accent),
+              const SizedBox(width: Gap.m),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(_opening(v),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textDirection: TextDirection.rtl,
+                        textAlign: TextAlign.start,
+                        style: AppTheme.quran(context, size: 18)),
+                    Text('${t.quarterName(k)} · ${t.verseRef(v)}',
+                        style: theme.textTheme.bodySmall),
+                  ],
+                ),
+              ),
+              Text(t.pageShort(pg), style: theme.textTheme.bodySmall),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return Column(
+      children: [
+        InkWell(
+          borderRadius: BorderRadius.circular(Gap.radiusSmall),
+          onTap: () => widget.onOpen(page, start),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: Gap.m, horizontal: 4),
+            child: Row(
+              children: [
+                Transform.rotate(
+                  angle: 0.785,
+                  child: Container(
+                    width: 30,
+                    height: 30,
+                    decoration: BoxDecoration(
+                      color: p.accentSoft,
+                      borderRadius: BorderRadius.circular(7),
+                    ),
+                    child: Transform.rotate(
+                      angle: -0.785,
+                      child: Center(
+                        child: Text(t.number(h),
+                            style: theme.textTheme.labelMedium
+                                ?.copyWith(color: p.accent)),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: Gap.l),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(t.hizbName(h), style: theme.textTheme.titleMedium),
+                      Text(_opening(start),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textDirection: TextDirection.rtl,
+                          textAlign: TextAlign.start,
+                          style: AppTheme.quran(context, size: 17, color: p.muted)),
+                    ],
+                  ),
+                ),
+                Text(t.pageShort(page), style: theme.textTheme.bodySmall),
+                IconButton(
+                  visualDensity: VisualDensity.compact,
+                  tooltip: t.quartersTitle,
+                  onPressed: () => setState(() => _open = !_open),
+                  icon: AnimatedRotation(
+                    turns: _open ? 0.5 : 0,
+                    duration: const Duration(milliseconds: 200),
+                    child: Icon(Icons.expand_more_rounded, color: p.muted),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        AnimatedSize(
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOut,
+          child: _open
+              ? Column(children: [for (var k = 2; k <= 4; k++) quarter(k)])
+              : const SizedBox(width: double.infinity),
+        ),
+      ],
+    );
+  }
+}
+
+/// A small circle filled by quarters: ¼, ½, ¾.
+class _QuarterMark extends StatelessWidget {
+  const _QuarterMark({required this.k, required this.color});
+  final int k; // 2 = quarter, 3 = half, 4 = three quarters
+  final Color color;
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        width: 18,
+        height: 18,
+        child: CircularProgressIndicator(
+          value: (k - 1) / 4,
+          strokeWidth: 3,
+          color: color,
+          backgroundColor: color.withValues(alpha: 0.18),
+        ),
+      );
 }

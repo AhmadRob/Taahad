@@ -846,5 +846,26 @@ class Strings {
       : 'Night $n: ${juzName(juz)}';
   String get reviseJuzShort => _p('راجعه', 'Revise');
   String get readJuzShort => _p('اقرأه', 'Read');
+
+  // ---- hizb ----------------------------------------------------------------
+  String get hizbTab => _p('الأحزاب', 'Hizb');
+  String hizbName(int h) => isAr ? 'الحزب ${number(h)}' : 'Hizb $h';
+  String get quartersTitle => _p('أرباع الحزب', 'Quarters');
+  /// k: 1 = start of the hizb, 2 = quarter, 3 = half, 4 = three quarters.
+  String quarterName(int k) => switch (k) {
+        2 => _p('ربع الحزب', 'Quarter'),
+        3 => _p('نصف الحزب', 'Half'),
+        4 => _p('ثلاثة أرباع الحزب', 'Three quarters'),
+        _ => _p('أول الحزب', 'Start'),
+      };
+  /// Quarter q (1..240) as "نصف الحزب ٥٧".
+  String hizbLine(int q) {
+    final h = (q - 1) ~/ 4 + 1, k = (q - 1) % 4 + 1;
+    if (k == 1) return hizbName(h);
+    return isAr ? '${quarterName(k)} ${number(h)}' : '${quarterName(k)} of hizb $h';
+  }
+  String juzHizbPage(int juz, int quarter, int page) => isAr
+      ? 'الجزء ${number(juz)} · ${hizbLine(quarter)} · الصفحة ${number(page)}'
+      : 'Juz $juz · ${hizbLine(quarter)} · page $page';
 }
 

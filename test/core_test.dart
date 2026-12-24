@@ -11,6 +11,7 @@ import 'package:taahad/services/fsrs.dart';
 import 'package:taahad/services/similar_verses.dart';
 import 'package:taahad/services/question_generator.dart';
 import 'package:taahad/state/app_state.dart';
+import 'package:taahad/data/hizb.dart';
 import 'package:taahad/pages/quran_search_page.dart';
 
 void main() {
@@ -336,6 +337,25 @@ void main() {
     });
     test('finds a surah by name', () {
       expect(QuranSearch.surahs('الكهف'), contains(18));
+    });
+  });
+
+  group('Hizb', () {
+    test('240 quarters, 60 hizbs, in order', () {
+      expect(hizbQuarterStarts.length, 240);
+      for (var i = 1; i < 240; i++) {
+        expect(hizbQuarterStarts[i] > hizbQuarterStarts[i - 1], isTrue);
+      }
+    });
+    test('known starts', () {
+      expect(hizbStart(1), const VerseRef(1, 1));
+      expect(quarterStart(2), const VerseRef(2, 26));
+      expect(hizbStart(60), const VerseRef(87, 1));
+      expect(hizbOf(const VerseRef(67, 1)), 57);
+    });
+    test('King Fahd quarter in Al-Hijr starts at 49', () {
+      expect(quarterOf(const VerseRef(15, 49)), quarterOf(const VerseRef(15, 50)));
+      expect(quarterOf(const VerseRef(15, 48)) + 1, quarterOf(const VerseRef(15, 49)));
     });
   });
 }
