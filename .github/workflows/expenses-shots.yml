@@ -1,0 +1,32 @@
+name: expenses-shots
+on: { push: { branches: [expenses-shots] } }
+permissions: { contents: write }
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - run: |
+          git clone --depth 1 https://github.com/AhmadRob/expenses_tracker_app /tmp/app
+          cd /tmp/app
+          # the space a real phone keeps for its status bar
+          python3 - <<'P'
+          p='lib/main.dart'; s=open(p).read()
+          a="home: const MainScreen(),"
+          assert a in s
+          s=s.replace(a, a+" builder: (c, w) => MediaQuery(data: MediaQuery.of(c).copyWith(padding: const EdgeInsets.only(top: 34)), child: w!),")
+          open(p,'w').write(s)
+          P
+          flutter create --platforms web --project-name expenses_tracker_app_v2 . > /dev/null
+          rm -rf test
+          flutter pub get
+          flutter build web --release
+      - run: |
+          pip install playwright && playwright install --with-deps chromium
+          (cd /tmp/app/build/web && python3 -m http.server 8000 >/dev/null 2>&1 &)
+          sleep 2; mkdir -p out; python3 shoot.py
+          git config user.name shots; git config user.email shots@users.noreply.github.com
+          git add out && git commit -qm "Screens [skip ci]" && git push
