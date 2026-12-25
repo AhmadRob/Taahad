@@ -584,15 +584,17 @@ void main() {
     final raw = jsonDecode(
         File('assets/quran/qpc2.json').readAsStringSync()) as Map;
     final pages = QpcData.parsePages(raw['pages'] as List);
-    final marked = <VerseRef>[];
+    final marked = <VerseRef>[], spaced = <VerseRef>[];
     for (final page in pages) {
       for (final l in page) {
         for (final w in l.words) {
-          expect(w.glyphs, isNot(contains(' ')));
+          if (w.glyphs.contains(' ')) spaced.add(w.verse);
           if (w.mark.isNotEmpty) marked.add(w.verse);
         }
       }
     }
+    // Only بِهِۦ وَمَنۡ, where the font lets the two words touch.
+    expect(spaced, [const VerseRef(13, 10)]);
     expect(marked.length, QuranSource.verseTotal);
     expect(marked.toSet().length, QuranSource.verseTotal);
   });

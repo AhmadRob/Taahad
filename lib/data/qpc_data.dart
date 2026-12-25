@@ -58,7 +58,10 @@ class QpcData {
                   all[i]
             };
             QpcWord word(List w) {
-              final g = (w[2] as String).replaceAll(' ', '');
+              var g = (w[2] as String).replaceAll(' ', '');
+              // The one place in 604 pages where the font itself lets two
+              // words touch: the small ya of بِهِۦ on the waw after it.
+              if (w[0] == 13 && w[1] == 10 && g == '\ufc88') g += ' ';
               final v = VerseRef(w[0] as int, w[1] as int);
               return last.contains(w)
                   ? QpcWord(v, g.substring(0, g.length - 1),
