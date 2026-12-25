@@ -30,7 +30,7 @@ class RamadanWidget : SizedWidget() {
 
     private class Moment(
         val big: String, val label: String, val near: Float,
-        val until: Long = 0, val note: String = "",
+        val until: Long = 0, val note: String = "", val short: String = "",
     )
 
     override fun fill(context: Context, prefs: SharedPreferences, views: RemoteViews, layout: Int) {
@@ -48,7 +48,8 @@ class RamadanWidget : SizedWidget() {
         } else {
             views.setTextViewText(R.id.m_big, m.big)
         }
-        views.setTextViewText(R.id.m_label, m.label)
+        // The smallest size has room for one word beside a running clock.
+        views.setTextViewText(R.id.m_label, if (layout == tiny && clock) m.short else m.label)
         if (layout != large) return
         views.setTextViewText(R.id.m_note, m.note)
         views.setViewVisibility(R.id.m_note, if (m.note.isEmpty()) View.GONE else View.VISIBLE)
@@ -75,11 +76,13 @@ class RamadanWidget : SizedWidget() {
                 val before = times[i - 1].second
                 if (now in before until fajr) return Moment(
                     "", if (ar) "على الفجر" else "to Fajr", near(before, fajr, now), fajr,
-                    (if (ar) "ليلة ${num(i)} من رمضان" else "Night $i of Ramadan") + place(city)
+                    (if (ar) "ليلة ${num(i)} من رمضان" else "Night $i of Ramadan") + place(city),
+                    if (ar) "للفجر" else "Fajr"
                 )
                 if (now in fajr until maghrib) return Moment(
                     "", if (ar) "على الإفطار" else "to iftar", near(fajr, maghrib, now), maghrib,
-                    (if (ar) "${num(i)} رمضان" else "Day $i of Ramadan") + place(city)
+                    (if (ar) "${num(i)} رمضان" else "Day $i of Ramadan") + place(city),
+                    if (ar) "للإفطار" else "iftar"
                 )
             }
         }

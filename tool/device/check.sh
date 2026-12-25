@@ -20,12 +20,12 @@ adb shell dumpsys notification --noredact | grep -E "pkg=$P|android.title|androi
 adb shell cmd statusbar expand-notifications; sleep 3; shot notifications
 adb shell cmd statusbar collapse; sleep 1
 sleep 17; shot reader-playing
-adb shell cmd statusbar expand-notifications; sleep 2.5; shot player-shade
+adb shell cmd statusbar expand-notifications; sleep 4; shot player-shade
 adb shell dumpsys media_session | grep -A25 -i taahad | head -60 > $O/media.txt
-adb shell cmd statusbar collapse; sleep 5; shot reader-paused
+adb shell cmd statusbar collapse; sleep 3.5; shot reader-paused
 # Swipe through pages while the app records its frame times.
 for i in $(seq 1 60); do adb logcat -d | grep -q "CHECK swipe-now" && break; sleep 1; done
-for i in $(seq 1 14); do adb shell input swipe 250 1100 850 1100 120; sleep 1; done
+for i in $(seq 1 14); do adb shell input swipe 250 1100 850 1100 120; sleep 2; done
 for i in $(seq 1 6); do adb shell input swipe 850 1100 250 1100 90; sleep 0.3; done
 sleep 2; shot reader-after-swipes
 adb shell input swipe 250 1100 850 1100 2500 & S=$!; sleep 1.3; shot reader-mid-swipe; wait $S; sleep 2

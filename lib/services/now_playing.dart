@@ -175,7 +175,7 @@ class NowPlaying extends BaseAudioHandler with SeekHandler {
     try {
       final dir = Directory(
           '${(await getApplicationSupportDirectory()).path}/covers');
-      final file = File('${dir.path}/1-$surah.png');
+      final file = File('${dir.path}/2-$surah.png');
       if (!await file.exists()) {
         await dir.create(recursive: true);
         await file.writeAsBytes(await cover(surah), flush: true);
@@ -187,8 +187,9 @@ class NowPlaying extends BaseAudioHandler with SeekHandler {
     }
   }
 
-  /// The cover of a surah: its name in the Mushaf's calligraphy under the two
-  /// dots, on the brand's green field.
+  /// The cover of a surah: its name in the Mushaf's calligraphy, signed with
+  /// the two dots, on the brand's green field. Android's own player shows only
+  /// the middle band of it, so the name is there.
   static Future<Uint8List> cover(int surah, {int side = 800}) async {
     final rec = ui.PictureRecorder();
     final canvas = Canvas(rec);
@@ -209,12 +210,12 @@ class NowPlaying extends BaseAudioHandler with SeekHandler {
     final trial = name(100);
     final tp = name((100 * w * 0.98 / trial.width).clamp(60, w * 0.42));
     trial.dispose();
-    tp.paint(canvas, Offset((w - tp.width) / 2, w * 0.70 - tp.height / 2));
+    tp.paint(canvas, Offset((w - tp.width) / 2, w * 0.46 - tp.height / 2));
     tp.dispose();
 
     canvas.save();
-    canvas.translate(w / 2, w * 0.28);
-    canvas.scale(w * 0.28 / 620);
+    canvas.translate(w / 2, w * 0.80);
+    canvas.scale(w * 0.20 / 620);
     paintMark(canvas, MarkInk.reverse);
     canvas.restore();
 

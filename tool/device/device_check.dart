@@ -16,6 +16,7 @@ import 'package:taahad/pages/settings_page.dart';
 import 'package:taahad/pages/shell_page.dart';
 import 'package:taahad/services/reader_player.dart';
 import 'package:taahad/services/now_playing.dart';
+import 'package:taahad/services/page_fonts.dart';
 import 'package:taahad/services/reminder_service.dart';
 import 'package:taahad/state/app_state.dart';
 
@@ -88,10 +89,20 @@ class _TourState extends State<_Tour> {
       // Frame times while the script swipes through pages.
       final build = <int>[], raster = <int>[];
       final restBuild = <int>[], restRaster = <int>[];
+      final work = <(int, String)>[], heavy = <String>[];
       void timings(List<FrameTiming> l) {
         for (final f in l) {
           final at = f.timestampInMicroseconds(FramePhase.buildStart);
           final moving = _moves.any((m) => at >= m.$1 && at <= m.$2);
+          if (moving && f.buildDuration.inMilliseconds > 16) {
+            final end = f.timestampInMicroseconds(FramePhase.buildFinish);
+            final start = _moves.lastWhere((m) => at >= m.$1).$1;
+            heavy.add('${f.buildDuration.inMilliseconds}ms at +${(at - start) ~/ 1000}: '
+                '${[
+              for (final w in work)
+                if (w.$1 >= at - 40000 && w.$1 <= end) w.$2
+            ].join(', ')}');
+          }
           (moving ? build : restBuild).add(f.buildDuration.inMicroseconds);
           (moving ? raster : restRaster).add(f.rasterDuration.inMicroseconds);
         }
@@ -99,10 +110,11 @@ class _TourState extends State<_Tour> {
 
       Timer(const Duration(seconds: 34), () {
         ReaderPlayer.instance.stop();
+        PageFonts.trace = (what) => work.add((Timeline.now, what));
         WidgetsBinding.instance.addTimingsCallback(timings);
         debugPrint('CHECK swipe-now');
       });
-      Timer(const Duration(seconds: 64), () {
+      Timer(const Duration(seconds: 84), () {
         WidgetsBinding.instance.removeTimingsCallback(timings);
         String line(String n, List<int> v) {
           v.sort();
@@ -114,7 +126,10 @@ class _TourState extends State<_Tour> {
               'total=${v.fold(0, (a, b) => a + b) ~/ 1000}ms';
         }
 
-        debugPrint('CHECK ${line('build', build)}');
+        for (final h in heavy) {
+          debugPrint('CHECK heavy $h');
+        }
+        debugPrint('CHECK moves=${_moves.length} ${line('build', build)}');
         debugPrint('CHECK rest ${line('build', restBuild)}');
         debugPrint('CHECK rest ${line('raster', restRaster)}');
         debugPrint('CHECK ${line('raster', raster)}');

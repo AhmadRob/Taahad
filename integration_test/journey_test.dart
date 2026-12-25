@@ -572,14 +572,17 @@ void main() {
       expect(find.textContaining(t().verseRef(const VerseRef(67, 1))),
           findsWidgets);
       final rtl = t().isAr ? 1.0 : -1.0;
-      await tester.fling(
-          find.byType(BottomSheet), Offset(260 * rtl, 0), 1400);
+      // On the verse itself: the row of tafsirs scrolls by itself.
+      final on = tester.getTopLeft(find.byType(BottomSheet)) +
+          Offset(size().width / 2, 90);
+      await tester.flingFrom(
+          on, Offset(260 * rtl, 0), 1400);
       await wait(900);
       expect(find.textContaining(t().verseRef(const VerseRef(67, 2))),
           findsWidgets);
       await shot('29b-verse-swiped');
-      await tester.fling(
-          find.byType(BottomSheet), Offset(-260 * rtl, 0), 1400);
+      await tester.flingFrom(
+          on, Offset(-260 * rtl, 0), 1400);
       await wait(900);
       await tap(t().bookmark);
       expect(st().isBookmarked(const VerseRef(67, 1)), isTrue);

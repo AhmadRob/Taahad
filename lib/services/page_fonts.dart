@@ -28,6 +28,28 @@ class PageFonts {
 
   static bool isLoaded(int page) => _loaded.contains(page);
 
+  /// Set by the reader from the first touch of a swipe until the page has
+  /// come to rest. A font that arrives meanwhile waits: every new font makes
+  /// Flutter measure all the text on screen again, and in the middle of a
+  /// quick flick that was a visible stutter.
+  static final moving = ValueNotifier<bool>(false);
+
+  static Future<void> _still() {
+    if (!moving.value) return Future.value();
+    final done = Completer<void>();
+    void look() {
+      if (moving.value) return;
+      moving.removeListener(look);
+      done.complete();
+    }
+
+    moving.addListener(look);
+    return done.future;
+  }
+
+  /// For the check on the emulator: what work was done, and when.
+  static void Function(String what)? trace;
+
   /// Loads a page font (from the phone, or downloads it). False if offline.
   static Future<bool> ensure(int page) {
     if (_loaded.contains(page)) return Future.value(true);
@@ -70,6 +92,8 @@ class PageFonts {
       }
       final loader = FontLoader(family(page))
         ..addFont(Future.value(ByteData.sublistView(bytes)));
+      await _still();
+      trace?.call('font $page');
       await loader.load();
       // One frame later the engine has it everywhere.
       await WidgetsBinding.instance.endOfFrame;

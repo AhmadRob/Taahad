@@ -163,7 +163,7 @@ class _MushafPageState extends State<MushafPage> with WidgetsBindingObserver {
     if (n is ScrollStartNotification) {
       // A new swipe before the last one rested: its page must be ready.
       if (_moving) _allowAround(_page - 1);
-      _moving = true;
+      _moving = PageFonts.moving.value = true;
       if (n.dragDetails != null) _slider.value = false; // turned by hand
       _restTimer?.cancel();
     } else if (n is ScrollUpdateNotification) {
@@ -186,10 +186,17 @@ class _MushafPageState extends State<MushafPage> with WidgetsBindingObserver {
 
   Future<void> _rest() async {
     if (!_still()) return;
-    _allowAround(_page - 1);
+    PageFonts.moving.value = false;
     _state.setLastPage(_page);
     _saveRead();
-    await PageFonts.prefetch(_page, _still, near: true);
+    // The fonts of the pages beside this one first (they are usually on the
+    // phone), so those pages are built once and not twice.
+    final fonts = PageFonts.prefetch(_page, _still, near: true);
+    await Future.any(
+        [fonts, Future<void>.delayed(const Duration(milliseconds: 300))]);
+    if (!_still()) return;
+    _allowAround(_page - 1);
+    await fonts;
     if (!_still()) return;
     await PageFonts.prefetch(_page, _still);
   }
@@ -211,6 +218,7 @@ class _MushafPageState extends State<MushafPage> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _restTimer?.cancel();
+    PageFonts.moving.value = false;
     _logPage(_page);
     final state = _state, read = [..._read], page = _page;
     // After this frame: other screens may not be told in the middle of one.
@@ -1192,6 +1200,7 @@ class _ExactPageState extends State<_ExactPage> {
   @override
   Widget build(BuildContext context) {
     if (_shown == 0) return const SizedBox.expand();
+    PageFonts.trace?.call('lines ${widget.page} $_shown');
     final lines = _lines;
     final opening = widget.page <= 2;
     final style = _style;
@@ -1275,6 +1284,7 @@ class _ApproxPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!MushafData.isLoaded) return const SizedBox();
+    PageFonts.trace?.call('approx $page');
     final lines = MushafData.page(page);
     final opening = page <= 2;
     return LayoutBuilder(builder: (context, c) {
@@ -1628,7 +1638,12 @@ class _VersePager extends StatefulWidget {
 class _VersePagerState extends State<_VersePager> {
   static bool _nudged = false;
   late int _at = QuranSource.indexOf(widget.first.surah, widget.first.ayah);
-  late final _pages = PageController(initialPage: _at);
+
+  // Three hundred verses to each side: far more than anyone swipes, and a
+  // strip of all 6236 is too long for exact scrolling.
+  late final _from = math.max(0, _at - 300);
+  late final _count = math.min(QuranSource.verseTotal, _at + 301) - _from;
+  late final _pages = PageController(initialPage: _at - _from);
 
   @override
   void initState() {
@@ -1643,7 +1658,7 @@ class _VersePagerState extends State<_VersePager> {
     if (!mounted || !_pages.hasClients) return;
     if (MediaQuery.disableAnimationsOf(context)) return;
     final home = _pages.position.pixels;
-    if (_pages.page != _at.toDouble()) return; // already moving
+    if (_pages.page != (_at - _from).toDouble()) return; // already moving
     _nudged = true;
     await _pages.animateTo(home + 34,
         duration: const Duration(milliseconds: 260), curve: Curves.easeOut);
@@ -1672,18 +1687,19 @@ class _VersePagerState extends State<_VersePager> {
   @override
   Widget build(BuildContext context) => PageView.builder(
         controller: _pages,
-        itemCount: 6236,
-        onPageChanged: (i) {
+        itemCount: _count,
+        onPageChanged: (k) {
+          final i = _from + k;
           HapticFeedback.selectionClick();
           setState(() => _at = i);
           widget.onVerse?.call(_verse(i));
         },
-        itemBuilder: (_, i) => _VersePanel(
-            key: ValueKey(i),
+        itemBuilder: (_, k) => _VersePanel(
+            key: ValueKey(_from + k),
             host: widget.host,
-            verse: _verse(i),
+            verse: _verse(_from + k),
             // Only the verse in view moves the sheet up and down.
-            scroll: i == _at ? widget.scroll : null),
+            scroll: _from + k == _at ? widget.scroll : null),
       );
 }
 
