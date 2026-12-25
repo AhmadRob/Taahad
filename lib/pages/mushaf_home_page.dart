@@ -316,6 +316,10 @@ class _MushafIndexState extends State<MushafIndex>
   }
 }
 
+/// Room for what a row of the index starts with, so the names line up in all
+/// its tabs.
+const _lead = 36.0;
+
 class _IndexRow extends StatelessWidget {
   const _IndexRow({
     required this.number,
@@ -344,8 +348,13 @@ class _IndexRow extends StatelessWidget {
         child: Row(
           children: [
             // The number in the verse-end circle, as the Mushaf numbers.
-            SizedBox(width: 36, child: Center(child: VerseNumber(number, size: 24))),
-            const SizedBox(width: Gap.l),
+            // Its edge is as far from the side as the page number's is.
+            SizedBox(
+                width: _lead,
+                child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: VerseNumber(number, size: 24))),
+            const SizedBox(width: Gap.m),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -389,8 +398,14 @@ class _BookmarkRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: Gap.m, horizontal: 4),
         child: Row(
           children: [
-            Icon(Icons.bookmark_rounded, color: p.accent),
-            const SizedBox(width: Gap.l),
+            SizedBox(
+                width: _lead,
+                child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TowardsEnd(
+                        by: -5,
+                        child: Icon(Icons.bookmark_rounded, color: p.accent)))),
+            const SizedBox(width: Gap.m),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -470,7 +485,7 @@ class _KhatmaCard extends StatelessWidget {
                 ],
               ),
             ),
-            Icon(Icons.chevron_right_rounded, color: p.muted),
+            const EndIcon.arrow(inset: 2),
           ],
         ),
       );
@@ -499,7 +514,7 @@ class _KhatmaCard extends StatelessWidget {
                     done ? t.khatmaDone : t.khatmaDayOf(state.khatmaDay, state.khatmaDays),
                     style: theme.textTheme.titleMedium),
               ),
-              PopupMenuButton<int>(
+              TowardsEnd(by: 16, child: PopupMenuButton<int>(
                 icon: Icon(Icons.more_horiz_rounded, color: p.muted),
                 tooltip: t.khatmaStop,
                 onSelected: (_) async {
@@ -515,7 +530,7 @@ class _KhatmaCard extends StatelessWidget {
                 itemBuilder: (_) => [
                   PopupMenuItem(value: 0, child: Text(t.khatmaStop)),
                 ],
-              ),
+              )),
             ],
           ),
           Text(
@@ -576,7 +591,8 @@ class _HizbRowState extends State<_HizbRow> {
         borderRadius: BorderRadius.circular(Gap.radiusSmall),
         onTap: () => widget.onOpen(pg, v),
         child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(46, Gap.s, 4, Gap.s),
+          padding: const EdgeInsetsDirectional.fromSTEB(
+              4 + _lead + Gap.m, Gap.s, 4, Gap.s),
           child: Row(
             children: [
               _QuarterMark(k: k, color: p.accent),
@@ -612,11 +628,13 @@ class _HizbRowState extends State<_HizbRow> {
             padding: const EdgeInsets.symmetric(vertical: Gap.m, horizontal: 4),
             child: Row(
               children: [
-                Transform.rotate(
+                SizedBox(
+                  width: _lead,
+                  child: Center(child: Transform.rotate(
                   angle: 0.785,
                   child: Container(
-                    width: 30,
-                    height: 30,
+                    width: 27,
+                    height: 27,
                     decoration: BoxDecoration(
                       color: p.accentSoft,
                       borderRadius: BorderRadius.circular(7),
@@ -630,8 +648,9 @@ class _HizbRowState extends State<_HizbRow> {
                       ),
                     ),
                   ),
+                  )),
                 ),
-                const SizedBox(width: Gap.l),
+                const SizedBox(width: Gap.m),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -647,7 +666,7 @@ class _HizbRowState extends State<_HizbRow> {
                   ),
                 ),
                 Text(t.pageShort(page), style: theme.textTheme.bodySmall),
-                IconButton(
+                TowardsEnd(by: 14, child: IconButton(
                   visualDensity: VisualDensity.compact,
                   tooltip: t.quartersTitle,
                   onPressed: () => setState(() => _open = !_open),
@@ -656,7 +675,7 @@ class _HizbRowState extends State<_HizbRow> {
                     duration: const Duration(milliseconds: 200),
                     child: Icon(Icons.expand_more_rounded, color: p.muted),
                   ),
-                ),
+                )),
               ],
             ),
           ),

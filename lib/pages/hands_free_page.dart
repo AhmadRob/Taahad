@@ -55,6 +55,7 @@ class _HandsFreePageState extends State<HandsFreePage> {
   @override
   void dispose() {
     _runId++;
+    _endSession();
     Recitation.stop();
     super.dispose();
   }
@@ -70,6 +71,8 @@ class _HandsFreePageState extends State<HandsFreePage> {
   Future<void> _run() async {
     final id = ++_runId;
     setState(() => _running = true);
+    Recitation.session = (play: _run, pause: _hold);
+    Recitation.sessionPlaying.value = true;
     while (mounted && id == _runId && _index < _items.length) {
       final v = _items[_index];
       setState(() => _phase = _Phase.prompt);
@@ -91,6 +94,8 @@ class _HandsFreePageState extends State<HandsFreePage> {
       setState(() => _index++);
     }
     if (mounted && id == _runId) {
+      _endSession();
+      Recitation.stop();
       setState(() {
         _running = false;
         _phase = _Phase.idle;
@@ -98,8 +103,27 @@ class _HandsFreePageState extends State<HandsFreePage> {
     }
   }
 
+  static void _endSession() {
+    Recitation.session = null;
+    Recitation.sessionPlaying.value = false;
+  }
+
+  /// Held from the lock screen or the headphones: this verse starts again
+  /// when it goes on.
+  void _hold() {
+    _runId++;
+    Recitation.sessionPlaying.value = false;
+    Recitation.pause();
+    if (!mounted) return;
+    setState(() {
+      _running = false;
+      _phase = _Phase.idle;
+    });
+  }
+
   void _stop() {
     _runId++;
+    _endSession();
     Recitation.stop();
     setState(() {
       _running = false;

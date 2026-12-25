@@ -299,12 +299,12 @@ class _Row extends StatelessWidget {
         child: Row(
           children: [
             SizedBox(
-              width: 32,
+              width: 28,
               child: Text(t.number(number),
-                  textAlign: TextAlign.center,
+                  textAlign: TextAlign.start,
                   style: theme.textTheme.labelMedium),
             ),
-            const SizedBox(width: Gap.m),
+            const SizedBox(width: Gap.s),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

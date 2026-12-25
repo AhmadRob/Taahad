@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
@@ -149,12 +150,30 @@ class _MushafPageState extends State<MushafPage> with WidgetsBindingObserver {
   bool _moving = false;
   Timer? _restTimer;
 
+  /// The pages (first, last) that may be built. The page view asks for the
+  /// page after next in the very first frame of a swipe; building it there
+  /// made a quick flick stutter, while a held finger outlasted the work. So
+  /// it waits: until the page rests, is about to, or is needed.
+  late final _mayBuild = ValueNotifier<(int, int)>((_page - 2, _page));
+
+  void _allowAround(int index) => _mayBuild.value = (index - 1, index + 1);
+
   bool _onScroll(ScrollNotification n) {
     if (n.depth != 0) return false;
     if (n is ScrollStartNotification) {
+      // A new swipe before the last one rested: its page must be ready.
+      if (_moving) _allowAround(_page - 1);
       _moving = true;
       if (n.dragDetails != null) _slider.value = false; // turned by hand
       _restTimer?.cancel();
+    } else if (n is ScrollUpdateNotification) {
+      final at = _controller.page;
+      if (at != null) {
+        final (first, last) = _mayBuild.value;
+        if (at.floor() < first || at.ceil() > last) {
+          _allowAround(at.round());
+        }
+      }
     } else if (n is ScrollEndNotification) {
       _moving = false;
       _restTimer?.cancel();
@@ -167,6 +186,7 @@ class _MushafPageState extends State<MushafPage> with WidgetsBindingObserver {
 
   Future<void> _rest() async {
     if (!_still()) return;
+    _allowAround(_page - 1);
     _state.setLastPage(_page);
     _saveRead();
     await PageFonts.prefetch(_page, _still, near: true);
@@ -201,6 +221,7 @@ class _MushafPageState extends State<MushafPage> with WidgetsBindingObserver {
       }
     });
     _slider.dispose();
+    _mayBuild.dispose();
     _mark.dispose();
     _player.removeListener(_followPlayer);
     _player.stop();
@@ -220,12 +241,30 @@ class _MushafPageState extends State<MushafPage> with WidgetsBindingObserver {
     }
   }
 
+  bool _jumping = false;
+
   void _jump(int page, [VerseRef? mark]) {
+    _allowAround(page - 1);
+    _jumping = true; // the page is shown whole, not a few lines a frame
+    WidgetsBinding.instance.addPostFrameCallback((_) => _jumping = false);
     if (_controller.hasClients) _controller.jumpToPage(page - 1);
     if (mark != null) {
       _mark.value = mark;
       _clearHighlightLater();
     }
+  }
+
+  /// The verse's services. The page behind marks the verse, and follows when
+  /// the panel is swiped on to another one.
+  Future<void> _openVerse(VerseRef v) async {
+    _mark.value = v;
+    await verseSheet(context, v, onVerse: (now) {
+      if (!mounted) return;
+      _mark.value = now;
+      final page = QuranSource.page(now.surah, now.ayah);
+      if (page != _page) _jump(page);
+    });
+    if (mounted) _mark.value = null;
   }
 
   Future<void> _openGoTo(int surah) async {
@@ -351,7 +390,7 @@ class _MushafPageState extends State<MushafPage> with WidgetsBindingObserver {
                 child: Stack(
                 fit: StackFit.expand,
                 children: [
-                PageView.builder(
+                PageView.custom(
                   controller: _controller,
                   // Keeps the pages on either side built and ready, so a
                   // swipe never waits for a page to be laid out.
@@ -359,20 +398,27 @@ class _MushafPageState extends State<MushafPage> with WidgetsBindingObserver {
                   physics: pinching
                       ? const NeverScrollableScrollPhysics()
                       : const _TurnPhysics(),
-                  itemCount: MushafPage.pageCount,
                   onPageChanged: (i) {
                     _logPage(_page);
                     _page = i + 1;
                   },
-                  itemBuilder: (context, i) => ColoredBox(
+                  childrenDelegate: SliverChildBuilderDelegate(
+                    childCount: MushafPage.pageCount,
+                    addRepaintBoundaries: false, // inside _WholePixels
+                    (context, i) => _WholePixels(
+                    child: RepaintBoundary(
+                    child: ColoredBox(
                     color: p.surface,
-                    child: ListenableBuilder(
+                    child: _WhenAllowed(
+                    index: i,
+                    allowed: _mayBuild,
+                    builder: (context) => ListenableBuilder(
                       listenable:
                           Listenable.merge([state.lens, _player, _mark]),
                       builder: (context, _) => MushafPageView(
                         page: i + 1,
                         // Not on screen yet: build it a few lines a frame.
-                        bitByBit: _moving && i + 1 != _page,
+                        bitByBit: i + 1 != _page && !_jumping,
                         colours: state.mushafColours,
                         playing: _player.active ? _player.current : null,
                         highlight: _mark.value,
@@ -394,9 +440,13 @@ class _MushafPageState extends State<MushafPage> with WidgetsBindingObserver {
                         ),
                         onWordLong: (v) {
                           HapticFeedback.mediumImpact();
-                          verseSheet(context, v);
+                          _openVerse(v);
                         },
                       ),
+                    ),
+                    ),
+                    ),
+                    ),
                     ),
                   ),
                 ),
@@ -470,6 +520,90 @@ class _MushafPageState extends State<MushafPage> with WidgetsBindingObserver {
 }
 
 /// The page follows the finger as usual, then closes a little quicker.
+/// An empty page until its place comes within the allowed pages, and from
+/// then on the page itself.
+class _WhenAllowed extends StatefulWidget {
+  const _WhenAllowed(
+      {required this.index, required this.allowed, required this.builder});
+  final int index;
+  final ValueNotifier<(int, int)> allowed;
+  final WidgetBuilder builder;
+
+  @override
+  State<_WhenAllowed> createState() => _WhenAllowedState();
+}
+
+class _WhenAllowedState extends State<_WhenAllowed> {
+  late bool _in = _inside();
+
+  bool _inside() {
+    final (first, last) = widget.allowed.value;
+    return widget.index >= first && widget.index <= last;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    if (!_in) widget.allowed.addListener(_look);
+  }
+
+  void _look() {
+    if (!_inside()) return;
+    widget.allowed.removeListener(_look);
+    if (!mounted) return;
+    if (SchedulerBinding.instance.schedulerPhase == SchedulerPhase.idle) {
+      setState(() => _in = true);
+    } else {
+      // Told while the pages are being laid out: in the next frame.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) setState(() => _in = true);
+      });
+      WidgetsBinding.instance.scheduleFrame();
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.allowed.removeListener(_look);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      _in ? widget.builder(context) : const SizedBox.expand();
+}
+
+/// Draws a page on whole screen pixels while it moves. Letters placed between
+/// two pixels are drawn anew for every such place, thousands in a swipe.
+class _WholePixels extends SingleChildRenderObjectWidget {
+  const _WholePixels({required super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderWholePixels(MediaQuery.devicePixelRatioOf(context));
+
+  @override
+  void updateRenderObject(
+          BuildContext context, _RenderWholePixels renderObject) =>
+      renderObject.ratio = MediaQuery.devicePixelRatioOf(context);
+}
+
+class _RenderWholePixels extends RenderProxyBox {
+  _RenderWholePixels(this._ratio);
+  double _ratio;
+  set ratio(double v) {
+    if (v == _ratio) return;
+    _ratio = v;
+    markNeedsPaint();
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) => super.paint(
+      context,
+      Offset((offset.dx * _ratio).roundToDouble() / _ratio,
+          (offset.dy * _ratio).roundToDouble() / _ratio));
+}
+
 class _TurnPhysics extends PageScrollPhysics {
   const _TurnPhysics({super.parent});
 
@@ -1459,129 +1593,217 @@ class _TextLineState extends State<_TextLine> {
   }
 }
 
-/// A verse: its level, actions and tafsir.
-void verseSheet(BuildContext context, VerseRef v) {
-  final state = context.read<AppState>();
-  final t = state.t;
-  showModalBottomSheet(
-    context: context,
-    showDragHandle: true,
-    isScrollControlled: true,
-    builder: (ctx) => DraggableScrollableSheet(
-      expand: false,
-      initialChildSize: 0.6,
-      maxChildSize: 0.92,
-      builder: (ctx, controller) => ListenableBuilder(
-        listenable: state,
-        builder: (ctx, _) {
-          final p = Palette.of(ctx);
-          final theme = Theme.of(ctx);
-          final level = state.levelOf(v);
-          final inPortion = state.portionVerses.contains(v);
-          final levelText = !inPortion
-              ? t.outsidePortion
-              : switch (level) {
-                  MemoryLevel.fresh => t.legendNew,
-                  MemoryLevel.weak => t.legendWeak,
-                  MemoryLevel.steady => t.legendSteady,
-                  MemoryLevel.mastered => t.legendStrong,
-                };
-          return ListView(
-            controller: controller,
-            padding: const EdgeInsets.fromLTRB(Gap.page, 0, Gap.page, Gap.xl),
-            children: [
-              Text(
-                QuranSource.verse(v.surah, v.ayah) +
-                    QuranSource.verseEndSymbol(v.ayah),
-                textDirection: TextDirection.rtl,
-                textAlign: TextAlign.start,
-                style: AppTheme.quran(ctx,
-                    size: 22, scale: state.settings.quranFontScale),
-              ),
-              if (!t.isAr) ...[
-                const SizedBox(height: Gap.s),
-                FutureBuilder(
-                  future: TafsirData.read(TafsirData.saheeh, v),
-                  builder: (_, snap) => Text(snap.data?.text ?? '',
-                      style: theme.textTheme.bodyLarge),
-                ),
-              ],
-              const SizedBox(height: Gap.s),
-              Row(
-                children: [
-                  DiamondDot(strengthColor(level, p)),
-                  const SizedBox(width: Gap.s),
-                  Expanded(
-                    child: Text('${t.verseRef(v)} · $levelText',
-                        style: theme.textTheme.bodySmall),
-                  ),
-                ],
-              ),
-              const SizedBox(height: Gap.l),
-              // One row of small actions, so the meaning is in view at once.
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _VerseAction(
-                    icon: SoundIcon(playing: false, size: 20, color: p.onAction),
-                    label: t.reciteFromHere,
-                    strong: true,
-                    onTap: () {
-                      Navigator.pop(ctx);
-                      ReaderPlayer.instance.start(v);
-                    },
-                  ),
-                  _VerseAction(
-                    icon: Icon(Icons.repeat_rounded, size: 22, color: p.accent),
-                    label: t.repeatRange,
-                    onTap: () {
-                      Navigator.pop(ctx);
-                      _rangeSheet(context, v);
-                    },
-                  ),
-                  _VerseAction(
-                    icon: BrandGlyph(BrandIcon.practice, color: p.accent),
-                    label: t.revisePage,
-                    onTap: () {
-                      Navigator.pop(ctx);
-                      final page = QuranSource.page(v.surah, v.ayah);
-                      HomePage.startSession(context, only: [
-                        for (final x in QuranSource.versesOnPage(page))
-                          VerseRef(x[0], x[1])
-                      ]);
-                    },
-                  ),
-                  _VerseAction(
-                    icon: Icon(
-                        state.isBookmarked(v)
-                            ? Icons.bookmark_rounded
-                            : Icons.bookmark_outline_rounded,
-                        size: 22,
-                        color: p.accent),
-                    label: state.isBookmarked(v) ? t.bookmarked : t.bookmark,
-                    onTap: () => state.toggleBookmark(v),
-                  ),
-                  _VerseAction(
-                    icon: Icon(Icons.copy_rounded, size: 21, color: p.accent),
-                    label: t.copy,
-                    onTap: () {
-                      Clipboard.setData(ClipboardData(
-                          text:
-                              '${QuranSource.verse(v.surah, v.ayah)} ﴿${t.surahName(v.surah)}: ${v.ayah}﴾'));
-                      notify(ScaffoldMessenger.of(context), t.copied);
-                    },
-                  ),
-                ],
-              ),
-              _LookAlikes(verse: v),
-              const SizedBox(height: Gap.xl),
-              TafsirSection(verse: v),
-            ],
-          );
-        },
+/// A verse: its level, actions and tafsir. A swipe goes on to the next verse
+/// or back, the way the pages turn; [onVerse] hears where it is.
+Future<void> verseSheet(BuildContext context, VerseRef v,
+        {ValueChanged<VerseRef>? onVerse}) =>
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (ctx) => DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: 0.6,
+        maxChildSize: 0.92,
+        builder: (ctx, controller) => _VersePager(
+            host: context, first: v, scroll: controller, onVerse: onVerse),
       ),
-    ),
-  );
+    );
+
+class _VersePager extends StatefulWidget {
+  const _VersePager(
+      {required this.host,
+      required this.first,
+      required this.scroll,
+      this.onVerse});
+  final BuildContext host;
+  final VerseRef first;
+  final ScrollController scroll;
+  final ValueChanged<VerseRef>? onVerse;
+
+  @override
+  State<_VersePager> createState() => _VersePagerState();
+}
+
+class _VersePagerState extends State<_VersePager> {
+  static bool _nudged = false;
+  late int _at = QuranSource.indexOf(widget.first.surah, widget.first.ayah);
+  late final _pages = PageController(initialPage: _at);
+
+  @override
+  void initState() {
+    super.initState();
+    if (!_nudged) _nudge();
+  }
+
+  /// Once each time the app is opened: the verse leans aside and returns, to
+  /// show that another waits beside it.
+  Future<void> _nudge() async {
+    await Future<void>.delayed(const Duration(milliseconds: 650));
+    if (!mounted || !_pages.hasClients) return;
+    if (MediaQuery.disableAnimationsOf(context)) return;
+    final home = _pages.position.pixels;
+    if (_pages.page != _at.toDouble()) return; // already moving
+    _nudged = true;
+    await _pages.animateTo(home + 34,
+        duration: const Duration(milliseconds: 260), curve: Curves.easeOut);
+    if (!mounted || !_pages.hasClients) return;
+    if ((_pages.position.pixels - home).abs() > 35) return; // taken by hand
+    await _pages.animateTo(home,
+        duration: const Duration(milliseconds: 320), curve: Curves.easeInOut);
+  }
+
+  static VerseRef _verse(int index) {
+    var i = index;
+    for (var s = 1; s <= 114; s++) {
+      final n = QuranSource.verseCount(s);
+      if (i < n) return VerseRef(s, i + 1);
+      i -= n;
+    }
+    return const VerseRef(114, 6);
+  }
+
+  @override
+  void dispose() {
+    _pages.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => PageView.builder(
+        controller: _pages,
+        itemCount: 6236,
+        onPageChanged: (i) {
+          HapticFeedback.selectionClick();
+          setState(() => _at = i);
+          widget.onVerse?.call(_verse(i));
+        },
+        itemBuilder: (_, i) => _VersePanel(
+            key: ValueKey(i),
+            host: widget.host,
+            verse: _verse(i),
+            // Only the verse in view moves the sheet up and down.
+            scroll: i == _at ? widget.scroll : null),
+      );
+}
+
+class _VersePanel extends StatelessWidget {
+  const _VersePanel(
+      {super.key, required this.host, required this.verse, this.scroll});
+  final BuildContext host;
+  final VerseRef verse;
+  final ScrollController? scroll;
+
+  @override
+  Widget build(BuildContext ctx) {
+    final state = ctx.watch<AppState>();
+    final t = state.t, v = verse, context = host;
+    final p = Palette.of(ctx);
+    final theme = Theme.of(ctx);
+    final level = state.levelOf(v);
+    final inPortion = state.portionVerses.contains(v);
+    final levelText = !inPortion
+        ? t.outsidePortion
+        : switch (level) {
+            MemoryLevel.fresh => t.legendNew,
+            MemoryLevel.weak => t.legendWeak,
+            MemoryLevel.steady => t.legendSteady,
+            MemoryLevel.mastered => t.legendStrong,
+          };
+    return ListView(
+      controller: scroll,
+      primary: false,
+      padding: const EdgeInsets.fromLTRB(Gap.page, 0, Gap.page, Gap.xl),
+      children: [
+        Text(
+          QuranSource.verse(v.surah, v.ayah) +
+              QuranSource.verseEndSymbol(v.ayah),
+          textDirection: TextDirection.rtl,
+          textAlign: TextAlign.start,
+          style: AppTheme.quran(ctx,
+              size: 22, scale: state.settings.quranFontScale),
+        ),
+        if (!t.isAr) ...[
+          const SizedBox(height: Gap.s),
+          FutureBuilder(
+            future: TafsirData.read(TafsirData.saheeh, v),
+            builder: (_, snap) => Text(snap.data?.text ?? '',
+                style: theme.textTheme.bodyLarge),
+          ),
+        ],
+        const SizedBox(height: Gap.s),
+        Row(
+          children: [
+            DiamondDot(strengthColor(level, p)),
+            const SizedBox(width: Gap.s),
+            Expanded(
+              child: Text('${t.verseRef(v)} · $levelText',
+                  style: theme.textTheme.bodySmall),
+            ),
+          ],
+        ),
+        const SizedBox(height: Gap.l),
+        // One row of small actions, so the meaning is in view at once.
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _VerseAction(
+              icon: SoundIcon(playing: false, size: 20, color: p.onAction),
+              label: t.reciteFromHere,
+              strong: true,
+              onTap: () {
+                Navigator.pop(ctx);
+                ReaderPlayer.instance.start(v);
+              },
+            ),
+            _VerseAction(
+              icon: Icon(Icons.repeat_rounded, size: 22, color: p.accent),
+              label: t.repeatRange,
+              onTap: () {
+                Navigator.pop(ctx);
+                _rangeSheet(context, v);
+              },
+            ),
+            _VerseAction(
+              icon: BrandGlyph(BrandIcon.practice, color: p.accent),
+              label: t.revisePage,
+              onTap: () {
+                Navigator.pop(ctx);
+                final page = QuranSource.page(v.surah, v.ayah);
+                HomePage.startSession(context, only: [
+                  for (final x in QuranSource.versesOnPage(page))
+                    VerseRef(x[0], x[1])
+                ]);
+              },
+            ),
+            _VerseAction(
+              icon: Icon(
+                  state.isBookmarked(v)
+                      ? Icons.bookmark_rounded
+                      : Icons.bookmark_outline_rounded,
+                  size: 22,
+                  color: p.accent),
+              label: state.isBookmarked(v) ? t.bookmarked : t.bookmark,
+              onTap: () => state.toggleBookmark(v),
+            ),
+            _VerseAction(
+              icon: Icon(Icons.copy_rounded, size: 21, color: p.accent),
+              label: t.copy,
+              onTap: () {
+                Clipboard.setData(ClipboardData(
+                    text:
+                        '${QuranSource.verse(v.surah, v.ayah)} ﴿${t.surahName(v.surah)}: ${v.ayah}﴾'));
+                notify(ScaffoldMessenger.of(context), t.copied);
+              },
+            ),
+          ],
+        ),
+        _LookAlikes(verse: v),
+        const SizedBox(height: Gap.xl),
+        TafsirSection(verse: v),
+      ],
+    );
+  }
 }
 
 class _VerseAction extends StatelessWidget {

@@ -11,10 +11,15 @@ class Recitation {
   static AudioPlayer? _player;
   static AudioPlayer get player => _player ??= AudioPlayer();
 
-  static String? _current;
-
   /// What is playing: 'v:2:255' for a verse, 's:18' for a surah.
-  static String? get current => _current;
+  static final nowPlaying = ValueNotifier<String?>(null);
+  static String? get current => nowPlaying.value;
+
+  /// A drill that plays by itself, verse after verse with silences between
+  /// (hands-free): how to go on with it and how to hold it. The phone's
+  /// controls act on the drill, and it stays "playing" through a silence.
+  static ({VoidCallback play, VoidCallback pause})? session;
+  static final sessionPlaying = ValueNotifier<bool>(false);
 
   static String verseKey(VerseRef v) => 'v:${v.surah}:${v.ayah}';
   static String surahKey(int s) => 's:$s';
@@ -50,7 +55,7 @@ class Recitation {
 
   static Future<void> _play(String key, String url, {bool cache = false}) async {
     try {
-      _current = key;
+      nowPlaying.value = key;
       _hold = false;
       if (cache && !kIsWeb) {
         // Kept on the phone after the first listen, so it plays offline.
@@ -65,7 +70,7 @@ class Recitation {
         await player.setUrl(url);
       }
       // Stopped, paused or replaced while it was loading.
-      if (_current != key || _hold) return;
+      if (current != key || _hold) return;
       player.play(); // completes when playback ends; don't wait for it
     } catch (e) {
       debugPrint('Recitation failed: $e');
@@ -73,7 +78,7 @@ class Recitation {
   }
 
   static Future<void> stop() async {
-    _current = null;
+    nowPlaying.value = null;
     try {
       await _player?.stop();
     } catch (_) {}
@@ -81,7 +86,7 @@ class Recitation {
 
   /// True while [key] is loading or playing.
   static bool isActive(String key, PlayerState? st) =>
-      _current == key &&
+      current == key &&
       st != null &&
       st.playing &&
       st.processingState != ProcessingState.completed;

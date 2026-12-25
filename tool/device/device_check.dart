@@ -15,6 +15,7 @@ import 'package:taahad/pages/mushaf_page.dart';
 import 'package:taahad/pages/settings_page.dart';
 import 'package:taahad/pages/shell_page.dart';
 import 'package:taahad/services/reader_player.dart';
+import 'package:taahad/services/now_playing.dart';
 import 'package:taahad/services/reminder_service.dart';
 import 'package:taahad/state/app_state.dart';
 
@@ -38,8 +39,10 @@ Future<void> main() async {
   debugPrint('CHECK pending=${await ReminderService.pending()} '
       'error=${ReminderService.lastError} next=${state.nextDailyReminder}');
   debugPrint('CHECK shown=${await ReminderService.test(state.t.reminderTitle, 'NOW')}');
+  await state.setPrayer(city: 6);
   runApp(ChangeNotifierProvider.value(
       value: state, child: const TaahadApp(demoHome: _Tour())));
+  await NowPlaying.init(state);
 }
 
 class _Tour extends StatefulWidget {

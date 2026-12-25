@@ -389,6 +389,15 @@ void main() {
       await wait(4500);
       await home();
     });
+    await step('page to page', () async {
+      await tap(t().pageJoins, 1500);
+      await shot('15b-joins');
+      await tap(t().pageJoinsReveal, 700);
+      await shot('15c-joins-shown');
+      await tap(t().iKnewIt, 500);
+      expect(find.text(t().pageJoinsReveal), findsOneWidget);
+      await home();
+    });
     await step('listening', () async {
       await tap(t().listening, 1500);
       await tap(t().reveal);
@@ -559,6 +568,19 @@ void main() {
         if (text.text.isEmpty) throw 'no text in ${b.id}';
       }
       await tap(t().copy, 600);
+      // On to the next verse, over a page's end, and back.
+      expect(find.textContaining(t().verseRef(const VerseRef(67, 1))),
+          findsWidgets);
+      final rtl = t().isAr ? 1.0 : -1.0;
+      await tester.fling(
+          find.byType(BottomSheet), Offset(260 * rtl, 0), 1400);
+      await wait(900);
+      expect(find.textContaining(t().verseRef(const VerseRef(67, 2))),
+          findsWidgets);
+      await shot('29b-verse-swiped');
+      await tester.fling(
+          find.byType(BottomSheet), Offset(-260 * rtl, 0), 1400);
+      await wait(900);
       await tap(t().bookmark);
       expect(st().isBookmarked(const VerseRef(67, 1)), isTrue);
       await tap(t().repeatRange, 1200);

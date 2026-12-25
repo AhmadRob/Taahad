@@ -135,6 +135,9 @@ class TaahadWidget : SizedWidget() {
             redraw(context, TodayWidget::class.java) { TodayWidget() }
             redraw(context, ChainWidget::class.java) { ChainWidget() }
             redraw(context, TaahadWidget::class.java) { TaahadWidget() }
+            redraw(context, RamadanWidget::class.java) {
+                RamadanWidget().also { it.again(context) }
+            }
         }
 
         private fun <T : SizedWidget> redraw(context: Context, cls: Class<T>, make: () -> T) {

@@ -103,7 +103,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
 
     Widget backButton() => Padding(
           padding: const EdgeInsetsDirectional.fromSTEB(
-              Gap.page - 8, Gap.s, Gap.page, 0),
+              Gap.page - 12, Gap.s, Gap.page, 0),
           child: SizedBox(
             width: 40,
             height: 40,
@@ -191,17 +191,14 @@ class _OnboardingPageState extends State<OnboardingPage> {
                     ),
                   if (ReminderService.isSupported) ...[
                     const SizedBox(height: Gap.m),
-                    Panel(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: Gap.l, vertical: Gap.s),
-                      child: SwitchListTile(
-                        contentPadding: EdgeInsets.zero,
+                    ListGroup(children: [
+                      SwitchRow(
+                        title: t.remindMeDaily,
+                        subtitle: t.reminderAt(20, 30),
                         value: _remind,
                         onChanged: (v) => setState(() => _remind = v),
-                        title: Text(t.remindMeDaily),
-                        subtitle: Text(t.reminderAt(20, 30)),
                       ),
-                    ),
+                    ]),
                   ],
                 ],
               ),

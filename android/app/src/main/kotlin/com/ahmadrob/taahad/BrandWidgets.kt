@@ -134,8 +134,9 @@ object Brand {
     }
 
     /** Days since 1970 in local time, as the app counts them. */
-    fun today(): Int {
-        val now = System.currentTimeMillis()
+    fun today(): Int = day(System.currentTimeMillis())
+
+    fun day(now: Long): Int {
         return Math.floorDiv(now + TimeZone.getDefault().getOffset(now), 86_400_000L).toInt()
     }
 }

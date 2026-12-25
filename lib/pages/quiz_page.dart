@@ -10,6 +10,7 @@ import '../models/question.dart';
 import '../models/verse_ref.dart';
 import '../services/recitation.dart';
 import '../data/quran_source.dart';
+import '../services/similar_verses.dart';
 import '../state/app_state.dart';
 import '../widgets/brand.dart';
 import '../widgets/common.dart';
@@ -174,11 +175,11 @@ class _QuizPageState extends State<QuizPage> {
       body: SafeArea(
         child: Column(
           children: [
-            // Top bar. The close icon sits 8px inside its tap area, so the
-            // row starts 8px early to line the icon up with the page margin.
+            // Top bar. The close icon sits 13px inside its tap area, so the
+            // row starts 13px early to line the icon up with the page margin.
             Padding(
               padding: const EdgeInsetsDirectional.fromSTEB(
-                  Gap.page - 8, Gap.s, Gap.page, Gap.s),
+                  Gap.page - 13, Gap.s, Gap.page, Gap.s),
               child: Row(
                 children: [
                   SizedBox(
@@ -217,7 +218,16 @@ class _QuizPageState extends State<QuizPage> {
                 children: [
                   Text(t.questionTitle(q.type), style: theme.textTheme.titleLarge),
                   if (showSurah)
-                    Text(t.surahName(q.anchor.surah),
+                    // Two look-alikes in one surah: the surah's name alone
+                    // would leave both endings right.
+                    Text(
+                        q.type == QuestionType.similarComplete &&
+                                SimilarVerses.partnersOf(q.anchor).any(
+                                    (e) =>
+                                        e.other(q.anchor).surah ==
+                                        q.anchor.surah)
+                            ? t.verseRef(q.anchor)
+                            : t.surahName(q.anchor.surah),
                         style: theme.textTheme.bodySmall),
                   const SizedBox(height: Gap.l),
                   // The question

@@ -9,6 +9,7 @@ import '../models/question.dart';
 import 'hands_free_page.dart';
 import 'listening_page.dart';
 import 'new_hifz_page.dart';
+import 'page_joins_page.dart';
 import 'settings_page.dart';
 import 'similar_page.dart';
 import 'tests_page.dart';
@@ -74,6 +75,13 @@ class PracticePage extends StatelessWidget {
                 .push(MaterialPageRoute(builder: (_) => const SimilarPage())),
           ),
           ListRow(
+            icon: Icons.link_rounded,
+            title: t.pageJoins,
+            subtitle: t.pageJoinsHint,
+            onTap: () => Navigator.of(context)
+                .push(MaterialPageRoute(builder: (_) => const PageJoinsPage())),
+          ),
+          ListRow(
             icon: Icons.auto_stories_outlined,
             title: t.pageToStart,
             subtitle: t.pageToStartHint,
@@ -84,7 +92,7 @@ class PracticePage extends StatelessWidget {
             icon: Icons.assignment_outlined,
             title: t.juzTest,
             subtitle: t.juzTestHint,
-            onTap: () => _juzTest(context),
+            onTap: () => juzTest(context),
           ),
         ]),
         SectionLabel(t.groupListen),
@@ -108,7 +116,7 @@ class PracticePage extends StatelessWidget {
     );
   }
 
-  static void _juzTest(BuildContext context) {
+  static void juzTest(BuildContext context) {
     final state = context.read<AppState>();
     final juz = state.portionJuz;
     void start(int j) => HomePage.startSession(context,

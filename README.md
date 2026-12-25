@@ -42,7 +42,7 @@ The two dots of ت stand apart in the morning. Every verse you revise brings the
 
 **More practice.** Look-alike verses, a juz test like the one in the halaqa, listening, and a hands-free mode for walking or driving.
 
-**Reminders and widgets.** Daily, before prayer, and Al-Kahf on Friday. Three Android widgets: today's two dots, the week as a chain, and your pages.
+**Reminders and widgets.** Daily, before prayer, and Al-Kahf on Friday. Four Android widgets: today's two dots, the week as a chain, your pages, and a Ramadan timer.
 
 **Yours alone.** No account, no ads, no analytics. Everything stays on your device, with a backup file whenever you want one.
 

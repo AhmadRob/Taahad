@@ -118,7 +118,7 @@ class _ListeningPageState extends State<ListeningPage> {
           children: [
             Padding(
               padding: const EdgeInsetsDirectional.fromSTEB(
-                  Gap.page - 8, Gap.s, Gap.page, Gap.s),
+                  Gap.page - 13, Gap.s, Gap.page, Gap.s),
               child: Row(
                 children: [
                   SizedBox(

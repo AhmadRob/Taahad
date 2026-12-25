@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/w_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_deep"
+    android:layoutDirection="rtl"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:padding="18dp">
+    <ImageView android:id="@+id/m_mark" android:layout_width="0dp" android:layout_height="match_parent" android:scaleType="fitCenter" android:contentDescription="@null" android:src="@drawable/w_mark_deep_preview" android:layout_weight="1.2" />
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="16dp" android:orientation="vertical" android:gravity="center_vertical">
+        <TextView android:id="@+id/m_big" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="٤٥" android:textSize="30sp" android:textColor="@color/w_on_deep" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:textStyle="bold"  />
+        <Chronometer android:id="@+id/m_clock" android:layout_width="wrap_content" android:layout_height="wrap_content" android:visibility="gone" android:textSize="30sp" android:textColor="@color/w_on_deep" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:textStyle="bold"  />
+        <TextView android:id="@+id/m_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="يومًا على رمضان" android:textSize="13sp" android:textColor="@color/w_on_deep_muted" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:layout_marginTop="4dp" />
+        <TextView android:id="@+id/m_note" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="بتقويم أم القرى" android:textSize="12sp" android:textColor="@color/w_on_deep_muted" android:maxLines="2" android:ellipsize="end" android:includeFontPadding="false" android:layout_marginTop="8dp" />
+    </LinearLayout>
+</LinearLayout>

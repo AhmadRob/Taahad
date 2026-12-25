@@ -15,6 +15,10 @@ import 'package:taahad/models/verse_ref.dart';
 import 'package:taahad/models/card_state.dart';
 import 'package:taahad/services/fsrs.dart';
 import 'package:taahad/services/similar_verses.dart';
+import 'package:taahad/services/page_joins.dart';
+import 'package:taahad/services/prayer.dart';
+import 'package:taahad/services/ramadan.dart';
+import 'package:taahad/data/mushaf_data.dart';
 import 'package:taahad/services/question_generator.dart';
 import 'package:taahad/state/app_state.dart';
 import 'package:taahad/data/hizb.dart';
@@ -24,7 +28,108 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(() async => QuranSource.init());
 
+  group('Page to page', () {
+    List<VerseRef> pages(Iterable<int> ps) => [
+          for (final p in ps)
+            for (final v in QuranSource.versesOnPage(p)) VerseRef(v[0], v[1])
+        ];
+
+    test('only turns with both sides memorized, inside one surah', () {
+      final joins = PageJoin.inside(pages([562, 563, 564, 566]));
+      for (final j in joins) {
+        expect(j.first.surah, j.last.surah);
+        expect(j.first.ayah, j.last.ayah + 1);
+      }
+      expect([for (final j in joins) j.page], contains(562));
+      expect([for (final j in joins) j.page], isNot(contains(564)));
+      expect(PageJoin.inside(pages([562, 564])), isEmpty);
+    });
+
+    test('the weakest beginnings come first', () {
+      final portion = pages([for (var p = 3; p <= 20; p++) p]);
+      final weak = {
+        for (final p in [9, 14])
+          VerseRef(QuranSource.versesOnPage(p).first[0],
+              QuranSource.versesOnPage(p).first[1])
+      };
+      final picked = PageJoin.pick(
+          portion,
+          (v) => weak.contains(v) ? MemoryLevel.weak : MemoryLevel.mastered,
+          Random(1));
+      expect(picked.length, 10);
+      expect({picked[0].page, picked[1].page}, {8, 13});
+    });
+
+    test('the lines shown are the words of the verses at the turn', () async {
+      await MushafData.load();
+      final all = PageJoin.inside(pages([for (var p = 1; p <= 604; p++) p]));
+      expect(all.length, greaterThan(400));
+      for (final j in all) {
+        final end = MushafData.words(j.last).join(' ');
+        final begin = MushafData.words(j.first).join(' ');
+        final a = PageJoin.line(j.page, last: true);
+        final b = PageJoin.line(j.page + 1, last: false);
+        expect(a.endsWith(end) || end.endsWith(a), isTrue, reason: '${j.page}');
+        expect(b.startsWith(begin) || begin.startsWith(b), isTrue,
+            reason: '${j.page + 1}');
+      }
+    });
+  });
+
+  group('Ramadan timer', () {
+    test('starts where Umm al-Qura has it', () {
+      final r = Ramadan.from(DateTime(2026, 12, 25));
+      expect([r[0].start.year, r[0].start.month, r[0].start.day], [2027, 2, 8]);
+      expect([r[1].start.year, r[1].start.month, r[1].start.day], [2028, 1, 28]);
+      expect(Ramadan.from(DateTime(2027, 2, 20))[0].start.year, 2027);
+      expect(Ramadan.from(DateTime(2027, 3, 12))[0].start.year, 2028);
+    });
+
+    test('a fast is one Fajr then one Maghrib, day after day', () {
+      final r = Ramadan.from(DateTime(2026, 12, 25)).first;
+      for (final city in prayerCities) {
+        final all = r
+            .timesIn(city)
+            .split(';')
+            .expand((e) => e.split(','))
+            .map(int.parse)
+            .toList();
+        expect(all.length, (r.days + 1) * 2);
+        for (var i = 1; i < all.length; i++) {
+          final hours = (all[i] - all[i - 1]) / 3600000;
+          expect(hours, inInclusiveRange(9, 15), reason: city.en);
+        }
+      }
+    });
+
+    test('Taraweeh begins the evening before the first fast', () {
+      expect(ramadanNight(DateTime(2027, 2, 6, 20)), isNull);
+      expect(ramadanNight(DateTime(2027, 2, 7, 20)), 1);
+      expect(ramadanNight(DateTime(2027, 2, 8, 1)), 1);
+      expect(ramadanNight(DateTime(2027, 2, 8, 20)), 2);
+    });
+  });
+
   group('FSRS memory engine', () {
+    test('no mistake ever makes a verse stronger, no right answer weaker', () {
+      final rng = Random(5);
+      for (var n = 0; n < 1500; n++) {
+        CardState? c;
+        var day = 100;
+        for (var i = 0; i < 30; i++) {
+          final right = rng.nextInt(10) < 6;
+          final next = Fsrs.review(c, right, day);
+          if (c != null) {
+            expect(next.stability,
+                right ? greaterThanOrEqualTo(c.stability) : lessThanOrEqualTo(c.stability));
+          }
+          expect(next.dueDay, greaterThanOrEqualTo(day));
+          c = next;
+          day += const [0, 1, 1, 2, 5, 20, 90][rng.nextInt(7)];
+        }
+      }
+    });
+
     test('a right answer on a new verse schedules it days ahead', () {
       final c = Fsrs.review(null, true, 100);
       expect(c.stability, closeTo(Fsrs.w[2], 1e-9));
@@ -146,6 +251,57 @@ void main() {
           .join(' ');
       expect('$head ${q.correctOption}', full);
     });
+  });
+
+  group('Every verse, every question', () {
+    String key(String s) => SimilarVerses.words(s).$2.join(' ');
+    late Set<String> whole;
+    setUpAll(() async {
+      whole = {
+        for (var i = 0; i < QuranSource.verseTotal; i++)
+          key(QuranSource.verseAt(i))
+      };
+      await SimilarVerses.load();
+    });
+
+    for (final type in QuestionType.values) {
+      test('$type: four different choices and one right answer', () {
+        final gen = QuestionGenerator(Random(11));
+        var asked = 0;
+        for (final v in [
+          for (var s = 1; s <= 114; s++)
+            for (var a = 1; a <= QuranSource.verseCount(s); a++) VerseRef(s, a)
+        ]) {
+          final q = gen.build(v, {type});
+          if (q == null) continue;
+          asked++;
+          final why = '$type ${v.key}';
+          expect(q.options.length, 4, reason: why);
+          final keys = q.optionsAreSurahs
+              ? q.options.toSet()
+              : q.options.map(key).toSet();
+          expect(keys.length, 4, reason: why);
+          if (type == QuestionType.completeVerse) {
+            for (final (k, o) in q.options.indexed) {
+              expect(whole.contains(key('${q.prompt.replaceAll('…', '')} $o')),
+                  k == q.correctIndex,
+                  reason: why);
+            }
+          }
+          if (type == QuestionType.nextVerse) {
+            expect(q.correctOption, QuranSource.verse(v.surah, v.ayah + 1));
+          }
+          if (q.optionsAreSurahs) {
+            final has = QuranSource.surahsContaining(
+                QuranSource.verse(v.surah, v.ayah));
+            expect(q.options.where((o) => has.contains(int.parse(o))),
+                [q.correctOption],
+                reason: why);
+          }
+        }
+        expect(asked, greaterThan(100));
+      }, timeout: const Timeout(Duration(minutes: 4)));
+    }
   });
 
   group('Verse text', () {

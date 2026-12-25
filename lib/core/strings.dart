@@ -651,6 +651,31 @@ class Strings {
       '20 questions from one juz, like a class test');
   String get chooseJuz => _p('اختر جزءًا', 'Choose a juz');
 
+  // page to page
+  String get pageJoins => _p('وصل الصفحات', 'Page to page');
+  String get pageJoinsHint => _p('آخر الصفحة أمامك، فاتلُ أول التي بعدها',
+      'See how a page ends, recite how the next one begins');
+  String get pageJoinsAsk =>
+      _p('كيف تبدأ الصفحة التالية؟', 'How does the next page begin?');
+  String get pageJoinsHow => _p('اتلُ أولها من حفظك، ثم اكشفه.',
+      'Recite its beginning from memory, then reveal it.');
+  String get pageJoinsReveal => _p('اكشف أول الصفحة', 'Reveal the next page');
+  String get pageJoinsNone => _p(
+      'يحتاج هذا التدريب إلى صفحتين متتاليتين من سورة واحدة في محفوظك.',
+      'This needs two pages in a row, from one surah, in what you know.');
+  String pageEnds(int p) =>
+      _p('آخر الصفحة ${number(p)}', 'Page ${number(p)} ends');
+  String pageBegins(int p) =>
+      _p('أول الصفحة ${number(p)}', 'Page ${number(p)} begins');
+
+  // in the phone's own player
+  String get recitationChannel => _p('التلاوة', 'Recitation');
+  String surahTitle(int s) =>
+      isAr ? 'سورة ${surahName(s)}' : 'Surah ${surahName(s)}';
+  String recitingTitle(VerseRef v) => isAr
+      ? '${surahTitle(v.surah)} · الآية ${number(v.ayah)}'
+      : '${surahTitle(v.surah)} · ${number(v.ayah)}';
+
   // listening
   String get listenTitle => _p('ما الآية التالية؟', 'What comes next?');
   String get listenInstruction => _p(
@@ -1135,7 +1160,7 @@ class Strings {
           'تكتمل مراجعة اليوم حين لا يبقى ما هو مستحق، أو حين تراجع عددًا كافيًا من الآيات المختلفة؛ تكرار سورة واحدة لا يكملها.',
         ]
       : const [
-          'Every exercise feeds the same memory: today\'s revision, mistakes, look-alikes, the juz test and listening.',
+          'Every exercise feeds the same memory: today\'s revision, mistakes, look-alikes, page to page, the juz test and listening.',
           'Repeating a verse on the same day adds nothing; getting it wrong always counts.',
           'Revising a verse before it is due counts only for the part of the gap you waited, so daily drilling can\'t fake mastery.',
           'A drill never brings the next revision earlier.',

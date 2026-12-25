@@ -9,6 +9,9 @@ import 'data/quran_source.dart';
 import 'models/card_state.dart';
 import 'models/parcel.dart';
 import 'models/question.dart';
+import 'pages/mushaf_home_page.dart';
+import 'pages/practice_page.dart';
+import 'pages/page_joins_page.dart';
 import 'pages/tests_page.dart';
 import 'services/parcel_builder.dart';
 import 'models/verse_ref.dart';
@@ -152,6 +155,13 @@ class Demo {
         return const ShellPage(initialIndex: ShellPage.mushaf);
       case 'search':
         return const _DemoSearch();
+      case 'joins':
+        return PageJoinsPage(demoRevealed: p['shown'] == '1');
+      case 'index':
+        await MushafData.load();
+        return _DemoIndex(int.tryParse(p['tab'] ?? '') ?? 1);
+      case 'juz-test':
+        return const _DemoJuzTest();
       case 'listening':
         return const ListeningPage(demoRevealed: true);
       case 'kahf':
@@ -280,6 +290,36 @@ class _DemoVerseState extends State<_DemoVerse> {
   @override
   Widget build(BuildContext context) => MushafPage(
       startPage: QuranSource.page(widget.verse.surah, widget.verse.ayah));
+}
+
+/// The list of surahs, juz or hizb by itself.
+class _DemoIndex extends StatelessWidget {
+  const _DemoIndex(this.tab);
+  final int tab;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+      body: SafeArea(child: MushafIndex(initialTab: tab, onOpen: (_, __) {})));
+}
+
+class _DemoJuzTest extends StatefulWidget {
+  const _DemoJuzTest();
+
+  @override
+  State<_DemoJuzTest> createState() => _DemoJuzTestState();
+}
+
+class _DemoJuzTestState extends State<_DemoJuzTest> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance
+        .addPostFrameCallback((_) => PracticePage.juzTest(context));
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      const ShellPage(initialIndex: ShellPage.practice);
 }
 
 /// Search screen with a query typed in, for screenshots.

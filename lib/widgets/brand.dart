@@ -270,6 +270,16 @@ class BrandPattern extends StatelessWidget {
       );
 }
 
+/// The pattern on a canvas of one's own (a picture, not a widget).
+void paintPattern(Canvas canvas, Size size,
+    {double scale = 0.4, double calm = 0.95}) {
+  const base = Color(0xFF004D40);
+  canvas.drawRect(Offset.zero & size, Paint()..color = base);
+  _PatternPainter(base, const Color(0xFF00574A), const Color(0xFF0B7363),
+          scale, calm)
+      .paint(canvas, size);
+}
+
 class _PatternPainter extends CustomPainter {
   _PatternPainter(this.base, this.link, this.meet, this.scale, this.calm);
   final Color base, link, meet;

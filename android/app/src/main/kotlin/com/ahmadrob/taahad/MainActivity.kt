@@ -6,11 +6,12 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.util.Log
-import io.flutter.embedding.android.FlutterActivity
+import com.ryanheise.audioservice.AudioServiceActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
-class MainActivity : FlutterActivity() {
+// Shares its engine with the recitation, which goes on without the screen.
+class MainActivity : AudioServiceActivity() {
     private var files: MethodChannel? = null
 
     /** Text of a file opened from another app, until the app asks for it. */

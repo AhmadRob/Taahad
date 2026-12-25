@@ -20,7 +20,9 @@ adb shell dumpsys notification --noredact | grep -E "pkg=$P|android.title|androi
 adb shell cmd statusbar expand-notifications; sleep 3; shot notifications
 adb shell cmd statusbar collapse; sleep 1
 sleep 17; shot reader-playing
-sleep 8; shot reader-paused
+adb shell cmd statusbar expand-notifications; sleep 2.5; shot player-shade
+adb shell dumpsys media_session | grep -A25 -i taahad | head -60 > $O/media.txt
+adb shell cmd statusbar collapse; sleep 5; shot reader-paused
 # Swipe through pages while the app records its frame times.
 for i in $(seq 1 60); do adb logcat -d | grep -q "CHECK swipe-now" && break; sleep 1; done
 for i in $(seq 1 14); do adb shell input swipe 250 1100 850 1100 120; sleep 1; done
@@ -33,6 +35,7 @@ adb shell input swipe 500 1800 500 300 300; sleep 1; adb shell input swipe 500 1
 adb shell input swipe 500 1800 500 300 300; sleep 2; shot settings-3
 adb shell am start -n $P/.WidgetPreviewActivity --ei y 0; sleep 4; shot widgets-1
 adb shell am force-stop $P; adb shell am start -n $P/.WidgetPreviewActivity --ei y 760; sleep 4; shot widgets-2
+for y in 1300 2050 2800; do adb shell am force-stop $P; adb shell am start -n $P/.WidgetPreviewActivity --ei y $y; sleep 4; shot widgets-ramadan-$y; done
 adb shell cmd uimode night yes; adb shell am force-stop $P
 adb shell am start -n $P/.WidgetPreviewActivity --ei y 0; sleep 4; shot widgets-1-dark
 adb shell am force-stop $P; adb shell am start -n $P/.WidgetPreviewActivity --ei y 760; sleep 4; shot widgets-2-dark

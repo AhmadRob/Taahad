@@ -117,11 +117,9 @@ class _TafsirSectionState extends State<TafsirSection> {
                             Expanded(
                                 child: Text(t.aboutSurah,
                                     style: theme.textTheme.titleMedium)),
-                            Icon(
-                                _intro
-                                    ? Icons.expand_less_rounded
-                                    : Icons.expand_more_rounded,
-                                color: p.muted),
+                            _intro
+                                ? const EndIcon.less()
+                                : const EndIcon.more(),
                           ],
                         ),
                         if (_intro) ...[
@@ -149,7 +147,10 @@ class _More extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Align(
         alignment: AlignmentDirectional.centerStart,
-        child: TextButton(onPressed: onTap, child: Text(label)),
+        child: TextButton(
+            style: TextButton.styleFrom(padding: EdgeInsets.zero),
+            onPressed: onTap,
+            child: Text(label)),
       );
 }
 

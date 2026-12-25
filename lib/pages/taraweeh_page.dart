@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:hijri/hijri_calendar.dart';
 import 'package:provider/provider.dart';
 
 import '../core/theme.dart';
@@ -7,16 +6,11 @@ import '../data/mushaf_data.dart';
 import '../data/qpc_data.dart';
 import '../data/quran_source.dart';
 import '../models/verse_ref.dart';
+import '../services/ramadan.dart';
 import '../state/app_state.dart';
 import '../widgets/common.dart';
 import 'home_page.dart';
 import 'mushaf_page.dart';
-
-/// Ramadan night today (1..30), or null outside Ramadan.
-int? ramadanNight() {
-  final h = HijriCalendar.now();
-  return h.hMonth == 9 ? h.hDay : null;
-}
 
 List<VerseRef> juzVerses(int j) => [
       for (final e in QuranSource.juzRanges(j).entries)

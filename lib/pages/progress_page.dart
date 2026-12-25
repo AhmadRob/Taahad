@@ -115,6 +115,7 @@ class ProgressPage extends StatelessWidget {
         if (weak.isNotEmpty) ...[
           SectionLabel(t.weakVerses,
               trailing: TextButton(
+                style: TextButton.styleFrom(padding: EdgeInsets.zero),
                 onPressed: () => HomePage.startSession(context, only: weak),
                 child: Text(t.revise),
               )),

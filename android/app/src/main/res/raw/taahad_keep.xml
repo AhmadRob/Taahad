@@ -1,3 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Looked up by name from Dart, so the release shrinker must not remove it. -->
-<resources xmlns:tools="http://schemas.android.com/tools" tools:keep="@drawable/ic_stat_taahad" />
+<!-- Icons named only in Dart: the release build must not drop them. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_stat_taahad,@drawable/audio_service_*" />

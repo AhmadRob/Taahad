@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'app.dart';
 import 'data/quran_source.dart';
 import 'demo.dart';
+import 'services/now_playing.dart';
 import 'services/reminder_service.dart';
 import 'state/app_state.dart';
 
@@ -19,5 +20,6 @@ Future<void> main() async {
   if (demoHome == null) state.refreshToday();
   runApp(ChangeNotifierProvider.value(
       value: state, child: TaahadApp(demoHome: demoHome)));
+  if (demoHome == null) await NowPlaying.init(state);
 }
 

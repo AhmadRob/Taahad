@@ -4,6 +4,51 @@ import '../core/theme.dart';
 import 'aura.dart';
 import 'brand.dart';
 
+/// The last icon of a row, with its drawing (not its empty box) on the
+/// row's margin. Icons carry blank space around the drawing: an arrow has a
+/// third of its width empty, so its side of a card looked wider than the
+/// side where the text starts. [blank] is that space, out of 24.
+class EndIcon extends StatelessWidget {
+  const EndIcon.arrow({super.key, this.size = 22, this.inset = 0})
+      : icon = Icons.chevron_right_rounded,
+        blank = 8.2;
+  const EndIcon.more({super.key, this.size = 24, this.inset = 0})
+      : icon = Icons.expand_more_rounded,
+        blank = 6.4;
+  const EndIcon.less({super.key, this.size = 24, this.inset = 0})
+      : icon = Icons.expand_less_rounded,
+        blank = 6.4;
+
+  final IconData icon;
+  final double blank, size;
+
+  /// Space to keep: 2 where the row starts with an icon of its own.
+  final double inset;
+
+  @override
+  Widget build(BuildContext context) => Align(
+        alignment: AlignmentDirectional.centerStart,
+        widthFactor: 1 - blank / 24 + inset / size,
+        heightFactor: 1,
+        child: Icon(icon, size: size, color: Palette.of(context).muted),
+      );
+}
+
+/// Moves a button towards the end of its row by [by], to put its drawing on
+/// the margin while the area to touch stays large.
+class TowardsEnd extends StatelessWidget {
+  const TowardsEnd({super.key, required this.by, required this.child});
+  final double by;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Transform.translate(
+        offset: Offset(
+            Directionality.of(context) == TextDirection.rtl ? -by : by, 0),
+        child: child,
+      );
+}
+
 /// Base card: surface, hairline border, no shadow.
 class Panel extends StatelessWidget {
   const Panel({
@@ -97,7 +142,7 @@ class SectionLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsetsDirectional.only(
-          start: Gap.xs, top: Gap.xxl, bottom: Gap.s),
+          start: Gap.xs, end: Gap.xs, top: Gap.xxl, bottom: Gap.s),
       child: Row(
         children: [
           Expanded(
@@ -145,8 +190,12 @@ class ListRow extends StatelessWidget {
     this.trailing,
     this.onTap,
     this.titleColor,
+    this.end = Gap.l,
   });
 
+  /// Space after the last item; less when that is a button, whose drawing
+  /// sits inside its touch area.
+  final double end;
   final IconData? icon;
   final String title;
   final String? subtitle;
@@ -163,7 +212,7 @@ class ListRow extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 60),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Gap.l, vertical: Gap.m),
+          padding: EdgeInsetsDirectional.fromSTEB(Gap.l, Gap.m, end, Gap.m),
           child: Row(
             children: [
               if (icon != null) ...[
@@ -186,13 +235,36 @@ class ListRow extends StatelessWidget {
               if (trailing != null)
                 trailing!
               else if (onTap != null)
-                Icon(Icons.chevron_right_rounded, size: 22, color: p.muted),
+                EndIcon.arrow(inset: icon == null ? 0 : 2),
             ],
           ),
         ),
       ),
     );
   }
+}
+
+/// A row with a switch, its track on the same margin as the text.
+class SwitchRow extends StatelessWidget {
+  const SwitchRow(
+      {super.key,
+      required this.title,
+      this.subtitle,
+      required this.value,
+      this.onChanged});
+  final String title;
+  final String? subtitle;
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+
+  @override
+  Widget build(BuildContext context) => ListRow(
+        title: title,
+        subtitle: subtitle,
+        onTap: onChanged == null ? null : () => onChanged!(!value),
+        trailing: Switch(
+            value: value, onChanged: onChanged, padding: EdgeInsets.zero),
+      );
 }
 
 /// Numbers side by side in one card, split by hairlines.
@@ -397,9 +469,9 @@ class PageBack extends StatelessWidget {
         child: Align(
           alignment: AlignmentDirectional.centerStart,
           child: Transform.translate(
-            // The icon sits 8px inside its tap area; line it up.
+            // The arrow sits 12px inside its tap area; line it up.
             offset: Offset(
-                Directionality.of(context) == TextDirection.rtl ? 8 : -8, 0),
+                Directionality.of(context) == TextDirection.rtl ? 12 : -12, 0),
             child: SizedBox(
               width: 40,
               height: 40,

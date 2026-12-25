@@ -19,6 +19,7 @@ import '../services/fsrs.dart';
 import '../services/home_widget.dart';
 import '../services/prayer.dart';
 import '../services/question_generator.dart';
+import '../services/ramadan.dart';
 import '../services/recitation.dart';
 import '../services/reminder_service.dart';
 import '../services/similar_verses.dart';
@@ -386,7 +387,22 @@ class AppState extends ChangeNotifier {
         jsonEncode({'c': prayerCity, 'on': prayerReminder, 'm': prayerLead}));
     notifyListeners();
     await _schedulePrayer();
+    if (city != null) await HomeWidget.update(_prefs, _ramadanWidget());
     return true;
+  }
+
+  /// The Ramadan timer counts by itself: it gets the dates of two years and
+  /// the times of a whole Ramadan, so the app need not be opened for it.
+  Map<String, String> _ramadanWidget() {
+    final next = Ramadan.from(DateTime.now());
+    final c = city;
+    return {
+      'widget_lang': settings.lang,
+      'widget_ramadan':
+          next.map((r) => '${r.firstDay},${r.days}').join(';'),
+      'widget_ramadan_times': c == null ? '' : next.first.timesIn(c),
+      'widget_ramadan_city': c == null ? '' : (t.isAr ? c.ar : c.en),
+    };
   }
 
   /// Short "before prayer" revision reminders for the next three days.
@@ -694,6 +710,7 @@ class AppState extends ChangeNotifier {
       ..sort((a, b) => b.value.compareTo(a.value));
     final now = todayNumber();
     await HomeWidget.update(_prefs, {
+      ..._ramadanWidget(),
       'widget_day': '$now',
       'widget_share': todayShare.toStringAsFixed(3),
       'widget_count': t.widgetOf(versesToday, todayTotal),

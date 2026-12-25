@@ -150,6 +150,7 @@ class TestsPage extends StatelessWidget {
                     : result == null
                         ? t.questionsLine(parcel.questions.length)
                         : '${t.alreadySolved}: ${t.correctOf(result.right, result.total)}',
+                end: 2, // the cross sits 14px inside its button
                 trailing: SizedBox.square(
                   dimension: 40,
                   child: IconButton(
@@ -678,7 +679,7 @@ class _QuestionCard extends StatelessWidget {
           ),
         );
     return Panel(
-      padding: const EdgeInsetsDirectional.fromSTEB(Gap.l, Gap.s, Gap.s, Gap.l),
+      padding: const EdgeInsetsDirectional.fromSTEB(Gap.l, Gap.s, 2, Gap.l),
       onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -694,7 +695,7 @@ class _QuestionCard extends StatelessWidget {
             ],
           ),
           Padding(
-            padding: const EdgeInsetsDirectional.only(end: Gap.s),
+            padding: const EdgeInsetsDirectional.only(end: Gap.l - 2),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -951,7 +952,7 @@ class _CoverClose extends StatelessWidget {
   @override
   Widget build(BuildContext context) => PositionedDirectional(
         top: Gap.s,
-        start: Gap.page - 8,
+        start: Gap.page - 13,
         child: SizedBox.square(
           dimension: 40,
           child: InkResponse(

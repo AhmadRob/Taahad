@@ -137,18 +137,30 @@ class QuestionGenerator {
     final correct = words.sublist(cut).join(' ');
 
     final count = QuranSource.verseCount(v.surah);
+    // Two verses can open with the same words (56:90 and 56:92): then the
+    // other one's ending would be right too, so it is never a choice.
+    final opening = SimilarVerses.words(head).$2;
+    String? tailOf(String text) {
+      final (_, w) = SimilarVerses.words(text);
+      var same = w.length > opening.length;
+      for (var i = 0; same && i < opening.length; i++) {
+        same = w[i] == opening[i];
+      }
+      return same ? null : _tailOf(text);
+    }
+
     final candidates = <String>[];
     for (var i = 2; i < 22; i++) {
       final o = i.isEven ? i ~/ 2 : -(i ~/ 2);
       final a = v.ayah + o;
       if (a < 1 || a > count) continue;
-      final tail = _tailOf(QuranSource.verse(v.surah, a));
+      final tail = tailOf(QuranSource.verse(v.surah, a));
       if (tail != null) candidates.add(tail);
     }
     final distractors = _pickDistinct(
       candidates,
       exclude: {correct},
-      fallback: () => _tailOf(_nearbyVerseText(v)),
+      fallback: () => tailOf(_nearbyVerseText(v)),
     );
 
     return _assemble(
@@ -316,17 +328,19 @@ class QuestionGenerator {
     required Set<String> exclude,
     required String? Function() fallback,
   }) {
+    // By their words: two texts that differ only in a pause mark are the
+    // same choice.
+    String key(String s) => SimilarVerses.words(s).$2.join(' ');
+    final seen = {for (final e in exclude) key(e)};
     final picked = <String>[];
     for (final c in candidates) {
       if (picked.length == optionCount - 1) break;
-      if (!exclude.contains(c) && !picked.contains(c)) picked.add(c);
+      if (seen.add(key(c))) picked.add(c);
     }
     var guard = 0;
     while (picked.length < optionCount - 1 && guard++ < 50) {
       final c = fallback();
-      if (c != null && !exclude.contains(c) && !picked.contains(c)) {
-        picked.add(c);
-      }
+      if (c != null && seen.add(key(c))) picked.add(c);
     }
     return picked;
   }

@@ -67,12 +67,12 @@ class _ReaderGoToPageState extends State<ReaderGoToPage> {
         backgroundColor: p.bg,
         title: Text(t.goToTitle),
         actions: [
-          IconButton(
+          Padding(padding: const EdgeInsetsDirectional.only(end: 5), child: IconButton(
             tooltip: t.settingsTitle,
             icon: const Icon(Icons.tune_rounded),
             onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute(builder: (_) => const SettingsPage())),
-          ),
+          )),
         ],
       ),
       body: Column(

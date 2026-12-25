@@ -52,8 +52,11 @@ class Fsrs {
               (g == 4 ? w[16] : 1) +
           1);
 
-  static double _forgetS(double d, double s, double r) =>
-      w[11] * pow(d, -w[12]) * (pow(s + 1, w[13]) - 1) * exp(w[14] * (1 - r));
+  /// Never above [s]: on a very weak verse the plain formula could give more
+  /// than there was, and a mistake must not make a verse stronger.
+  static double _forgetS(double d, double s, double r) => min(
+      s,
+      w[11] * pow(d, -w[12]) * (pow(s + 1, w[13]) - 1) * exp(w[14] * (1 - r)));
 
   /// Updates a verse after one answer on [today] (a day number).
   static CardState review(CardState? card, bool correct, int today) {
@@ -71,7 +74,7 @@ class Fsrs {
         // build memory); a wrong one still counts.
         s = correct
             ? card.stability
-            : min(card.stability, _forgetS(d, card.stability, r));
+            : _forgetS(d, card.stability, r);
       } else if (correct) {
         // Reviewed before it was due (a drill, a surah test): it counts only
         // for the part of the gap you actually waited. On or after the due

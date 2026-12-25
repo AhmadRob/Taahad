@@ -206,7 +206,7 @@ class SettingsPage extends StatelessWidget {
         const SizedBox(height: Gap.m),
         ListGroup(children: [
           for (final type in QuestionType.daily)
-            _SwitchRow(
+            SwitchRow(
               title: t.questionTitle(type),
               value: s.questionTypes.contains(type),
               onChanged: (on) {
@@ -244,7 +244,7 @@ class SettingsPage extends StatelessWidget {
         // Reminders
         SectionLabel(t.reminders),
         ListGroup(children: [
-          _SwitchRow(
+          SwitchRow(
             title: t.dailyReminder,
             subtitle: ReminderService.isSupported ? t.dailyReminderHint : t.reminderPhoneOnly,
             value: s.reminderOn,
@@ -277,7 +277,7 @@ class SettingsPage extends StatelessWidget {
                 }
               },
             ),
-          _SwitchRow(
+          SwitchRow(
             title: t.fridayReminder,
             subtitle: ReminderService.isSupported ? t.fridayReminderHint : t.reminderPhoneOnly,
             value: s.fridayReminder,
@@ -308,7 +308,7 @@ class SettingsPage extends StatelessWidget {
             onTap: () => _pickCity(context),
           ),
           if (state.city != null && ReminderService.isSupported)
-            _SwitchRow(
+            SwitchRow(
               title: t.beforePrayerReminder(state.prayerLead),
               subtitle: t.beforePrayerReminderHint,
               value: state.prayerReminder,
@@ -369,7 +369,7 @@ class SettingsPage extends StatelessWidget {
               const SizedBox(height: Gap.s),
               Wordmark(width: t.isAr ? 92 : 112, latin: !t.isAr),
               const SizedBox(height: Gap.xs),
-              Text('${t.version} 1.4.1',
+              Text('${t.version} 1.4.2',
                   style: theme.textTheme.labelMedium),
             ],
           ),
@@ -479,25 +479,6 @@ class _ReminderHealthState extends State<ReminderHealth>
           ),
         ],
       ]),
-    );
-  }
-}
-
-class _SwitchRow extends StatelessWidget {
-  const _SwitchRow(
-      {required this.title, this.subtitle, required this.value, this.onChanged});
-  final String title;
-  final String? subtitle;
-  final bool value;
-  final ValueChanged<bool>? onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return ListRow(
-      title: title,
-      subtitle: subtitle,
-      onTap: onChanged == null ? null : () => onChanged!(!value),
-      trailing: Switch(value: value, onChanged: onChanged),
     );
   }
 }

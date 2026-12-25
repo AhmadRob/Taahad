@@ -6,4 +6,6 @@
     <string name="w_chain_desc">أيام مراجعتك هذا الأسبوع، حلقة لكل يوم</string>
     <string name="w_hifz_name">محفوظي</string>
     <string name="w_hifz_desc">صفحاتك بألوان الحفظ، والسور التي تحتاج مراجعة</string>
+    <string name="w_ramadan_name">مؤقّت رمضان</string>
+    <string name="w_ramadan_desc">كم بقي على رمضان، وفي رمضان كم بقي على الإفطار والفجر</string>
 </resources>
