@@ -27,6 +27,7 @@ jobs:
       - run: |
           pip install playwright && playwright install --with-deps chromium
           (cd /tmp/app/build/web && python3 -m http.server 8000 >/dev/null 2>&1 &)
+          sudo apt-get install -yq fonts-inter > /dev/null; mkdir -p ~/.config/fontconfig; printf '<fontconfig><match target="pattern"><test name="family"><string>sans-serif</string></test><edit name="family" mode="prepend" binding="strong"><string>Inter</string></edit></match><match target="pattern"><test name="family"><string>system-ui</string></test><edit name="family" mode="prepend" binding="strong"><string>Inter</string></edit></match></fontconfig>' > ~/.config/fontconfig/fonts.conf; fc-cache -f; fc-match sans-serif
           sleep 2; mkdir -p out; python3 shoot.py; python3 sites.py || true
           git config user.name shots; git config user.email shots@users.noreply.github.com
           git add out && git commit -qm "Screens [skip ci]" && git push
