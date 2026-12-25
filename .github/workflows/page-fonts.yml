@@ -1,0 +1,23 @@
+name: Page fonts
+# Checks the printed text of all 604 pages whenever the page text, the fonts
+# or the check itself change.
+on:
+  workflow_dispatch:
+  push:
+    branches: [next]
+    paths: [assets/quran/qpc2.json, lib/services/page_fonts.dart, tool/audit_page_fonts.py, .github/workflows/page-fonts.yml]
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install fonttools pillow numpy
+      - run: python tool/audit_page_fonts.py audit.txt
+      - name: Save the report
+        run: |
+          mkdir out && cp audit.txt out/ && cd out && git init -q && git add . 
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Page fonts ${{ github.sha }}"
+          git push -qf https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} HEAD:refs/heads/font-audit

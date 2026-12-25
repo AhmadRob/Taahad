@@ -40,7 +40,9 @@ tpl = (here / 'index.html').read_text()
 def cut(src, name, text=None, uni=None):
     subprocess.run(['pyftsubset', str(src), f'--output-file={out / name}', '--flavor=woff2',
         '--layout-features=*', *( [f'--text={text}'] if text else []), *([f'--unicodes={uni}'] if uni else [])], check=True)
-cut(pagefont, 'p294.woff2', text=''.join(w[2] for w in words))
+# The page font's kerning is stray (it pushes مَّا into لَهُم), so it is left out.
+subprocess.run(['pyftsubset', pagefont, f"--output-file={out / 'p294.woff2'}", '--flavor=woff2',
+    '--text=' + ''.join(w[2] for w in words), '--layout-features=', '--drop-tables+=GPOS,GSUB,GDEF,kern'], check=True)
 for w in ('Regular', 'SemiBold'):
     cut(root / f'assets/fonts/IBMPlexSansArabic-{w}.ttf', f'plex-{w}.woff2',
         uni='U+0020-007E,U+00A0-00FF,U+0600-06FF,U+2010-2026,U+FB50-FDFF,U+FE70-FEFF')

@@ -1047,6 +1047,10 @@ class _ExactPageState extends State<_ExactPage> {
 
   TextStyle _style(double s) => TextStyle(
       fontFamily: _family,
+      // The page fonts carry a stray kerning rule that pushes the first word
+      // of a page into the second (مَّا لَهُم, page 294). The printed spacing is
+      // in the letters themselves: tool/audit_page_fonts.py checks all pages.
+      fontFeatures: const [FontFeature.disable('kern')],
       fontSize: s,
       height: 1.0,
       color: Palette.of(context).quran);

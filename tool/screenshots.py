@@ -52,6 +52,7 @@ SCREENS = [
     ("listening", "screen=listening"),
     ("mushaf-home", "screen=mushaf-home"),
     ("mushaf", "screen=mushaf"),
+    ("mushaf-p294", "screen=mushaf&page=294"),
     ("lens", "screen=mushaf&lens=1"),
     ("mushaf-p1", "screen=mushaf&page=1"),
     ("mushaf-p2", "screen=mushaf&page=2"),
