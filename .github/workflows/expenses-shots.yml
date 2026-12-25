@@ -8,7 +8,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
-        with: { channel: stable, cache: true }
+        with: { channel: stable, flutter-version: '3.29.3', cache: true }
       - run: |
           git clone --depth 1 https://github.com/AhmadRob/expenses_tracker_app /tmp/app
           cd /tmp/app
@@ -27,6 +27,6 @@ jobs:
       - run: |
           pip install playwright && playwright install --with-deps chromium
           (cd /tmp/app/build/web && python3 -m http.server 8000 >/dev/null 2>&1 &)
-          sleep 2; mkdir -p out; python3 shoot.py
+          sleep 2; mkdir -p out; python3 shoot.py; python3 sites.py || true
           git config user.name shots; git config user.email shots@users.noreply.github.com
           git add out && git commit -qm "Screens [skip ci]" && git push
