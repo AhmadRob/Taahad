@@ -128,9 +128,15 @@ class PracticePage extends StatelessWidget {
       builder: (ctx) => SafeArea(
         child: ListView(
           shrinkWrap: true,
-          padding: const EdgeInsets.fromLTRB(Gap.page, 0, Gap.page, Gap.xl),
+          // The rows' words stand under the title's, not further in.
+          padding: const EdgeInsets.fromLTRB(
+              Gap.page - Gap.l, 0, Gap.page - Gap.l, Gap.xl),
           children: [
-            Text(state.t.chooseJuz, style: Theme.of(ctx).textTheme.titleLarge),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Gap.l),
+              child: Text(state.t.chooseJuz,
+                  style: Theme.of(ctx).textTheme.titleLarge),
+            ),
             const SizedBox(height: Gap.m),
             ListGroup(children: [
               for (final j in juz)

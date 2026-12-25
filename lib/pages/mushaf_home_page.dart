@@ -353,7 +353,9 @@ class _IndexRow extends StatelessWidget {
                 width: _lead,
                 child: Align(
                     alignment: AlignmentDirectional.centerStart,
-                    child: VerseNumber(number, size: 24))),
+                    // The glyph has blank room around its circle.
+                    child: TowardsEnd(
+                        by: -5, child: VerseNumber(number, size: 24)))),
             const SizedBox(width: Gap.m),
             Expanded(
               child: Column(
@@ -514,7 +516,7 @@ class _KhatmaCard extends StatelessWidget {
                     done ? t.khatmaDone : t.khatmaDayOf(state.khatmaDay, state.khatmaDays),
                     style: theme.textTheme.titleMedium),
               ),
-              TowardsEnd(by: 16, child: PopupMenuButton<int>(
+              TowardsEnd(by: 12, child: PopupMenuButton<int>(
                 icon: Icon(Icons.more_horiz_rounded, color: p.muted),
                 tooltip: t.khatmaStop,
                 onSelected: (_) async {
