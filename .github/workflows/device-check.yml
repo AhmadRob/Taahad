@@ -71,6 +71,9 @@ jobs:
         with:
           channel: stable
           cache: true
+      - name: Draw without Impeller (the emulator's own graphics crash with it)
+        run: |
+          sed -i 's#    </application>#        <meta-data android:name="io.flutter.embedding.android.EnableImpeller" android:value="false" />\n    </application>#' android/app/src/main/AndroidManifest.xml
       - run: flutter pub get
       - run: flutter build apk --release --target-platform android-x64 -t tool/device/device_check.dart --dart-define=LAG=true
       - name: Allow KVM
@@ -86,7 +89,7 @@ jobs:
           profile: pixel_6
           ram-size: 4096M
           disable-animations: false
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           script: |
             timeout 600 bash tool/device/lag.sh || true
       - name: Save the pictures
