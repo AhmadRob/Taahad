@@ -25,6 +25,7 @@ import 'package:taahad/services/now_playing.dart';
 import 'package:taahad/services/page_fonts.dart';
 import 'package:taahad/services/reminder_service.dart';
 import 'package:taahad/state/app_state.dart';
+import 'package:taahad/widgets/tafsir_section.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -189,7 +190,10 @@ class _TourState extends State<_Tour> {
         if (e.widget.runtimeType.toString() == kind) {
           final b = e.renderObject;
           // The last one is on the screen in front.
-          if (b is RenderBox && b.hasSize) box = b;
+          if (b is RenderBox && b.hasSize) {
+            final c = b.localToGlobal(b.size.center(Offset.zero));
+            if ((Offset.zero & MediaQuery.sizeOf(context)).contains(c)) box = b;
+          }
         }
         e.visitChildren(look);
       }
@@ -250,6 +254,14 @@ class _TourState extends State<_Tour> {
     await step('verse opens', () => press('MushafPageView', long: true), 2500);
     final view = View.of(context);
     final size = view.physicalSize / view.devicePixelRatio;
+    var panels = 0;
+    void count(Element e) {
+      if (e.widget is TafsirSection) panels++;
+      e.visitChildren(count);
+    }
+
+    WidgetsBinding.instance.rootElement!.visitChildren(count);
+    debugPrint('CHECK lag verse panels built: $panels');
     for (var i = 1; i <= 6; i++) {
       await step('verse swipe $i', () async {
         final id = ++pointer;
