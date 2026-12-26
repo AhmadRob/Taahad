@@ -109,28 +109,5 @@ class PageFonts {
   /// How many page fonts are saved on the phone.
   static Future<int> savedCount() => cache.count();
 
-  /// Downloads every page, a few at a time. [onProgress] gets 0..604.
-  static Future<int> downloadAll(void Function(int done) onProgress,
-      {bool Function()? cancelled}) async {
-    var done = 0;
-    final pages = List.generate(604, (i) => i + 1);
-    Future<void> worker() async {
-      while (pages.isNotEmpty) {
-        if (cancelled?.call() ?? false) return;
-        final p = pages.removeAt(0);
-        if (!await cache.exists(p)) {
-          try {
-            final r = await http.get(Uri.parse(url(p)));
-            if (r.statusCode == 200) await cache.write(p, r.bodyBytes);
-          } catch (_) {}
-        }
-        onProgress(++done);
-      }
-    }
-
-    await Future.wait([for (var i = 0; i < 4; i++) worker()]);
-    return done;
-  }
-
   static bool get canSaveOffline => cache.supported;
 }

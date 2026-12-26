@@ -106,6 +106,11 @@ class MainActivity : AudioServiceActivity() {
                     result.notImplemented()
                 }
             }
+        DownloadService.channel = MethodChannel(messenger, "taahad/download").also {
+            it.setMethodCallHandler { call, result ->
+                DownloadService.handle(applicationContext, call, result)
+            }
+        }
         files = MethodChannel(messenger, "taahad/files").also {
             it.setMethodCallHandler { call, result ->
                 if (call.method == "take") {

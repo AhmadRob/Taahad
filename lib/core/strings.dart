@@ -883,6 +883,29 @@ class Strings {
       : 'Each page downloads the first time you open it. Download all (~150 MB) to read offline. Saved: $saved of 604.';
   String offlineProgress(int n) =>
       isAr ? 'جارٍ التحميل: ${number(n)} من ٦٠٤' : 'Downloading: $n of 604';
+  String offlinePaused(int n) => isAr
+      ? 'متوقف مؤقتًا: ${number(n)} من ٦٠٤ محفوظة.'
+      : 'Paused: $n of 604 saved.';
+  String offlineWaiting(int n) => isAr
+      ? 'لا يوجد إنترنت. يتابع التحميل وحده حين يعود الاتصال. المحفوظ: ${number(n)} من ٦٠٤.'
+      : 'No internet. The download goes on by itself when it is back. Saved: $n of 604.';
+  String offlineOnMobile(int n) => isAr
+      ? 'انقطع الواي فاي، فتوقف التحميل حفاظًا على باقتك. يتابع وحده حين يعود. المحفوظ: ${number(n)} من ٦٠٤.'
+      : 'The Wi-Fi went, so the download stopped to save your mobile data. It goes on by itself when Wi-Fi is back. Saved: $n of 604.';
+  String offlineFull(int n) => isAr
+      ? 'لا توجد مساحة كافية على هاتفك. أفرغ بعض المساحة ثم تابع. المحفوظ: ${number(n)} من ٦٠٤.'
+      : 'Your phone has no room left. Free some space, then go on. Saved: $n of 604.';
+  String get offlineWaitingShort => _p('في انتظار الإنترنت', 'Waiting for the internet');
+  String get offlineOnMobileShort => _p('في انتظار الواي فاي', 'Waiting for Wi-Fi');
+  String get offlineUseMobile => _p('تابع ببيانات الهاتف', 'Use mobile data');
+  String get offlineChannel => _p('تحميل المصحف', 'Mushaf download');
+  String get offlinePause => _p('إيقاف مؤقت', 'Pause');
+  String get offlineResume => _p('متابعة', 'Continue');
+  String get offlineRemoveTitle =>
+      _p('حذف صفحات المصحف المحفوظة؟', 'Remove the saved Mushaf pages?');
+  String offlineRemoveBody(int mb) => isAr
+      ? 'يوفّر هذا نحو ${number(mb)} ميغابايت. حفظك وتقدمك يبقيان كما هما، وتُحمَّل كل صفحة من الإنترنت حين تفتحها.'
+      : 'This frees about $mb MB. Your hifz and progress stay as they are, and each page downloads again when you open it.';
   String get offlineDone => _p('المصحف كله محفوظ على هاتفك.', 'The whole Mushaf is on your phone.');
   String get download => _p('تحميل', 'Download');
 

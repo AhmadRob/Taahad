@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart'
     show
@@ -27,6 +28,7 @@ import 'package:taahad/core/theme.dart';
 import 'package:taahad/data/qpc_data.dart';
 import 'package:taahad/data/tafsir_data.dart';
 import 'package:taahad/models/parcel.dart';
+import 'package:taahad/services/mushaf_download.dart';
 import 'package:taahad/services/parcel_builder.dart';
 import 'package:taahad/core/strings.dart';
 import 'package:taahad/data/quran_source.dart';
@@ -151,6 +153,111 @@ void main() {
     expect(tester.getSize(find.byType(LoadingMark)), const Size(18, 18));
     await show(false);
     expect(find.byType(BrandLoader), findsNothing);
+  });
+
+  group('Saving the Mushaf on the phone', () {
+    const soon = Duration(milliseconds: 5);
+    Future<void> until(bool Function() ok) async {
+      for (var i = 0; i < 2000 && !ok(); i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 1));
+      }
+      expect(ok(), isTrue);
+    }
+
+    test('pauses, goes on where it stopped, and finishes', () async {
+      final store = _MemoryStore()..have.addAll([1, 2, 3]);
+      final d = MushafDownload(store, soon);
+      var once = true;
+      d.addListener(() {
+        if (once && d.saved == 100) {
+          once = false;
+          d.pause();
+        }
+      });
+      await d.start();
+      expect(d.state, DownloadState.paused);
+      expect(d.saved, 100);
+      expect(store.leftOn, isFalse);
+      await d.start();
+      expect(d.done, isTrue);
+      expect(d.state, DownloadState.idle);
+      expect(store.have.length, MushafDownload.pages);
+      expect(store.asked.where((p) => p <= 3), isEmpty);
+    });
+
+    test('a cut in the internet: waits, then goes on by itself', () async {
+      final store = _MemoryStore();
+      final d = MushafDownload(store, soon);
+      d.addListener(() {
+        if (d.saved == 200) store.online = false;
+      });
+      await d.start();
+      expect(d.state, DownloadState.waiting);
+      final kept = d.saved!;
+      expect(kept, inInclusiveRange(200, 204));
+      await Future<void>.delayed(const Duration(milliseconds: 30));
+      expect(d.state, DownloadState.waiting);
+      expect(d.saved, kept);
+      store.online = true;
+      await until(() => d.done && !d.running);
+      expect(d.state, DownloadState.idle);
+    });
+
+    test('the Wi-Fi goes: the mobile data is not used unasked', () async {
+      final store = _MemoryStore();
+      final d = MushafDownload(store, soon);
+      var once = true;
+      d.addListener(() {
+        if (once && d.saved == 200) {
+          once = false;
+          store.mobile = true;
+        }
+      });
+      await d.start();
+      expect(d.state, DownloadState.onMobile);
+      final asked = store.asked.length;
+      await Future<void>.delayed(const Duration(milliseconds: 30));
+      expect(store.asked.length, asked);
+      // The user says so.
+      await d.start();
+      expect(d.done, isTrue);
+    });
+
+    test('no room left stops it, and it can go on later', () async {
+      final store = _MemoryStore()..room = 50;
+      final d = MushafDownload(store, soon);
+      await d.start();
+      expect(d.state, DownloadState.full);
+      store.room = 1000;
+      await d.start();
+      expect(d.done, isTrue);
+    });
+
+    test('goes on after the app was closed, not after a pause', () async {
+      final store = _MemoryStore()
+        ..have.addAll([for (var p = 1; p < 300; p++) p])
+        ..leftOn = true;
+      final d = MushafDownload(store, soon);
+      await d.goOn();
+      expect(d.done, isTrue);
+      expect(store.leftOn, isFalse);
+      final other = _MemoryStore();
+      await MushafDownload(other, soon).goOn();
+      expect(other.asked, isEmpty);
+    });
+
+    test('removing stops the download and frees everything', () async {
+      final store = _MemoryStore();
+      final d = MushafDownload(store, soon);
+      final run = d.start();
+      await until(() => (d.saved ?? 0) >= 50);
+      await d.remove();
+      await run;
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(store.have, isEmpty);
+      expect(d.saved, 0);
+      expect(d.state, DownloadState.idle);
+    });
   });
 
   testWidgets('a page kept whole does not jump under a fast scroll',
@@ -985,4 +1092,41 @@ class _LateRowState extends State<_LateRow> {
 
   @override
   Widget build(BuildContext context) => SizedBox(height: _ready ? 260 : 0);
+}
+
+class _MemoryStore implements PageStore {
+  final have = <int>{};
+  final asked = <int>[];
+  bool online = true, mobile = false, leftOn = false;
+  int room = 1000;
+
+  @override
+  Future<int> count() async => have.length;
+  @override
+  Future<bool> exists(int page) async => have.contains(page);
+  @override
+  Future<void> write(int page, Uint8List bytes) async {
+    if (have.length >= room) throw const FileSystemException('full');
+    have.add(page);
+  }
+
+  @override
+  Future<void> clear() async => have.clear();
+  @override
+  Future<int> size() async => have.length * 250000;
+  @override
+  Future<Uint8List?> fetch(int page) async {
+    asked.add(page);
+    await Future<void>.delayed(Duration.zero);
+    return online ? Uint8List(2000) : null;
+  }
+
+  @override
+  void abort() {}
+  @override
+  Future<bool> metered() async => mobile;
+  @override
+  Future<bool> left() async => leftOn;
+  @override
+  Future<void> setLeft(bool on) async => leftOn = on;
 }

@@ -10,6 +10,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../core/strings.dart';
 import '../core/theme.dart';
 import '../data/mushaf_data.dart';
 import '../data/qpc_data.dart';
@@ -17,9 +18,11 @@ import '../data/reciters.dart';
 import '../data/quran_source.dart';
 import '../data/tafsir_data.dart';
 import '../models/verse_ref.dart';
+import '../services/mushaf_download.dart';
 import '../services/page_fonts.dart';
 import '../services/reader_player.dart';
 import '../services/recitation.dart';
+import '../services/reminder_service.dart';
 import '../services/similar_verses.dart';
 import '../state/app_state.dart';
 import '../widgets/ask.dart';
@@ -112,8 +115,9 @@ class _MushafPageState extends State<MushafPage> with WidgetsBindingObserver {
     final messenger = ScaffoldMessenger.of(context);
     notify(messenger, t.offlineOffer, action: t.download, seconds: 10,
         onAction: () async {
-      await PageFonts.downloadAll((_) {});
-      notify(messenger, t.offlineDone);
+      final d = MushafDownload.instance;
+      await d.start();
+      if (d.done) notify(messenger, t.offlineDone);
     });
   }
 
@@ -2028,99 +2032,121 @@ class _VerseAction extends StatelessWidget {
   }
 }
 
+/// Saving the Mushaf on the phone: how far it is, pause, and remove.
 class OfflineMushafRow extends StatefulWidget {
-  const OfflineMushafRow({required this.color});
+  const OfflineMushafRow({super.key, required this.color});
   final Color color;
   @override
   State<OfflineMushafRow> createState() => _OfflineRowState();
 }
 
 class _OfflineRowState extends State<OfflineMushafRow> {
-  int? _saved;
-  int? _progress;
-  bool _stop = false;
+  final _d = MushafDownload.instance;
 
   @override
   void initState() {
     super.initState();
-    PageFonts.savedCount().then((n) {
-      if (mounted) setState(() => _saved = n);
-    });
+    _d.look();
   }
 
-  @override
-  void dispose() {
-    _stop = true;
-    super.dispose();
+  void _start() {
+    _d.start();
+    // For the bar in the notifications; the download does not wait for it.
+    ReminderService.requestPermission();
+  }
+
+  Future<void> _remove(Strings t) async {
+    final mb = (await _d.size() / 1000000).ceil();
+    if (!mounted) return;
+    final yes = await ask(context,
+        title: t.offlineRemoveTitle,
+        body: t.offlineRemoveBody(mb),
+        yes: t.remove,
+        no: t.cancel,
+        danger: true);
+    if (yes) await _d.remove();
   }
 
   @override
   Widget build(BuildContext context) {
     final t = context.watch<AppState>().t;
     final theme = Theme.of(context);
-    final all = (_saved ?? 0) >= 604;
-    return Padding(
-      padding: const EdgeInsets.only(top: Gap.s),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(t.offlineTitle, style: theme.textTheme.titleMedium),
-                    Text(
-                        _progress != null
-                            ? t.offlineProgress(_progress!)
-                            : all
-                                ? t.offlineDone
-                                : t.offlineHint(_saved ?? 0),
-                        style: theme.textTheme.bodySmall),
-                  ],
-                ),
+    // The app's buttons are full width; in a row that breaks the layout.
+    final small = FilledButton.styleFrom(
+        minimumSize: const Size(0, 40),
+        padding: const EdgeInsets.symmetric(horizontal: Gap.l));
+    return ListenableBuilder(
+      listenable: _d,
+      builder: (context, _) {
+        final saved = _d.saved ?? 0;
+        final part = saved / MushafDownload.pages;
+        final midway = _d.state != DownloadState.idle;
+        final waits = _d.state == DownloadState.waiting ||
+            _d.state == DownloadState.onMobile;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(t.offlineTitle, style: theme.textTheme.titleMedium),
+            Text(
+                _d.done
+                    ? t.offlineDone
+                    : switch (_d.state) {
+                        DownloadState.idle => t.offlineHint(saved),
+                        DownloadState.running => t.offlineProgress(saved),
+                        DownloadState.paused => t.offlinePaused(saved),
+                        DownloadState.waiting => t.offlineWaiting(saved),
+                        DownloadState.onMobile => t.offlineOnMobile(saved),
+                        DownloadState.full => t.offlineFull(saved),
+                      },
+                style: theme.textTheme.bodySmall),
+            if (midway && !_d.done) ...[
+              const SizedBox(height: Gap.m),
+              // The two dots come together as the pages come in.
+              Row(
+                children: [
+                  TaahadMark(closeness: part, width: 30),
+                  const SizedBox(width: Gap.m),
+                  Expanded(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(99),
+                      child: LinearProgressIndicator(
+                          value: part, minHeight: 4, color: widget.color),
+                    ),
+                  ),
+                  const SizedBox(width: Gap.m),
+                  // Never 100% before the last page.
+                  Text(t.percent((part * 100).floor() / 100),
+                      style: theme.textTheme.labelLarge),
+                ],
               ),
-              if (!all && _progress == null)
-                FilledButton.tonal(
-                  // The app's buttons are full width; in a row that breaks
-                  // the layout (it showed as an empty card).
-                  style: FilledButton.styleFrom(
-                      minimumSize: const Size(0, 40),
-                      padding: const EdgeInsets.symmetric(horizontal: Gap.l)),
-                  onPressed: () async {
-                    setState(() => _progress = 0);
-                    await PageFonts.downloadAll(
-                        (d) { if (mounted) setState(() => _progress = d); },
-                        cancelled: () => _stop);
-                    final n = await PageFonts.savedCount();
-                    if (mounted) setState(() { _progress = null; _saved = n; });
-                  },
-                  child: Text(t.download),
-                ),
             ],
-          ),
-          if (_progress != null) ...[
-            const SizedBox(height: Gap.s),
-            // The two dots come together as the pages come in.
+            const SizedBox(height: Gap.m),
             Row(
               children: [
-                TaahadMark(closeness: _progress! / 604, width: 30),
-                const SizedBox(width: Gap.m),
-                Expanded(
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(99),
-                    child: LinearProgressIndicator(
-                        value: _progress! / 604,
-                        minHeight: 4,
-                        color: widget.color),
+                if (_d.running || waits)
+                  FilledButton.tonal(
+                      style: small,
+                      onPressed: _d.pause,
+                      child: Text(t.offlinePause))
+                else if (!_d.done)
+                  FilledButton.tonal(
+                      style: small,
+                      onPressed: _start,
+                      child: Text(midway ? t.offlineResume : t.download)),
+                if (_d.state == DownloadState.onMobile)
+                  Flexible(
+                    child: TextButton(
+                        onPressed: _start, child: Text(t.offlineUseMobile)),
                   ),
-                ),
+                const Spacer(),
+                if (saved > 0)
+                  TextButton(
+                      onPressed: () => _remove(t), child: Text(t.remove)),
               ],
             ),
           ],
-        ],
-      ),
+        );
+      },
     );
   }
 }

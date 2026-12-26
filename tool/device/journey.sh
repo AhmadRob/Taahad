@@ -8,6 +8,8 @@ adb shell settings put secure show_ime_with_hard_keyboard 0
 G=$!
 flutter test --reporter expanded integration_test/journey_test.dart -d emulator-5554 2>&1 | tee $O/journey.txt | while read -r line; do
   case "$line" in
+    # With the notifications pulled down.
+    *"SHOT 40d-notice"*) adb shell cmd statusbar expand-notifications < /dev/null; sleep 1.2; adb exec-out screencap -p < /dev/null > "$O/j-40d-notice.png"; adb shell cmd statusbar collapse < /dev/null;;
     *"SHOT "*) n=${line##*SHOT }; adb exec-out screencap -p < /dev/null > "$O/j-${n//[^a-zA-Z0-9-]/}.png";;
   esac
 done

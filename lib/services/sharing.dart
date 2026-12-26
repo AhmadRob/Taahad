@@ -33,6 +33,7 @@ class Sharing {
     final prefs = await SharedPreferences.getInstance();
     final data = <String, dynamic>{};
     for (final k in prefs.getKeys()) {
+      if (k == 'mushaf_download_on') continue; // about this phone only
       final v = prefs.get(k);
       data[k] = switch (v) {
         bool b => {'t': 'b', 'v': b},

@@ -19,6 +19,7 @@ import 'package:taahad/pages/onboarding_page.dart';
 import 'package:taahad/pages/quiz_page.dart';
 import 'package:taahad/pages/results_page.dart';
 import 'package:taahad/pages/shell_page.dart';
+import 'package:taahad/services/mushaf_download.dart';
 import 'package:taahad/pages/settings_page.dart' show openTaahadData;
 import 'package:taahad/pages/tests_page.dart';
 import 'package:taahad/services/incoming.dart';
@@ -678,6 +679,33 @@ void main() {
       await shot('41-city');
       nav().pop();
       await wait();
+    });
+    await step('settings: save the Mushaf, pause, go on, remove', () async {
+      final d = MushafDownload.instance;
+      await tap(t().download, 800);
+      expect(d.running || d.done, isTrue);
+      await shot('40b-saving');
+      // A fast line may have finished by now.
+      if (d.running) {
+        await tap(t().offlinePause, 600);
+        expect(d.state, DownloadState.paused);
+        final n = d.saved!;
+        expect(n, greaterThan(0));
+        await shot('40c-paused');
+        await tap(t().offlineResume, 1000);
+        expect(d.saved, greaterThan(n));
+        await shot('40d-notice');
+        await wait(2500);
+        d.pause();
+        await wait(600);
+      }
+      await tap(t().remove, 1200);
+      await shot('40e-remove');
+      await tap(find.descendant(
+          of: find.byType(BrandDialog), matching: find.text(t().remove)));
+      await wait(1500);
+      expect(d.saved, lessThan(5));
+      await shot('40f-removed');
     });
     await step('settings: file for a teacher', () async {
       await tap(t().teacherFile, 1200);

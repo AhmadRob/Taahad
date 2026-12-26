@@ -8,12 +8,14 @@ import 'core/theme.dart';
 import 'pages/onboarding_page.dart';
 import 'pages/opening_page.dart';
 import 'pages/shell_page.dart';
+import 'services/download_notice.dart';
 import 'state/app_state.dart';
 
 /// Starts the app again with freshly loaded data (after a restore).
 Future<void> restartApp() async {
   final state = await AppState.load();
   state.refreshToday();
+  DownloadNotice.init(state);
   runApp(ChangeNotifierProvider.value(value: state, child: const TaahadApp()));
 }
 
