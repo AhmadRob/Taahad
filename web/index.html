@@ -59,6 +59,33 @@
       to { transform: translate(10.03px, -21.14px); }
     }
   </style>
+  <style>
+    /* iPhone and iPad: how to keep the app on the Home Screen. */
+    @font-face { font-family: Plex; src: url(assets/assets/fonts/IBMPlexSansArabic-Regular.ttf); font-weight: 400; }
+    @font-face { font-family: Plex; src: url(assets/assets/fonts/IBMPlexSansArabic-SemiBold.ttf); font-weight: 600; }
+    #add { position: fixed; inset: 0; z-index: 10; display: flex; align-items: flex-end; justify-content: center;
+      background: rgba(0, 38, 32, .45); font: 400 16px/1.6 Plex, -apple-system, sans-serif; color: #12302B;
+      opacity: 0; transition: opacity .25s; -webkit-text-size-adjust: 100%; }
+    #add.on { opacity: 1; }
+    #add[hidden] { display: none; }
+    #add .card { box-sizing: border-box; width: 100%; max-width: 480px; max-height: 92%; overflow: auto; background: #fff;
+      border-radius: 28px 28px 0 0; padding: 28px 24px calc(20px + env(safe-area-inset-bottom));
+      transform: translateY(24px); transition: transform .25s ease-out; }
+    #add.on .card { transform: none; }
+    #add h2 { margin: 0 0 4px; font-size: 21px; line-height: 1.4; font-weight: 600; color: #004D40; }
+    #add p { margin: 0; color: #54706A; }
+    #add ol { list-style: none; margin: 20px 0; padding: 0; }
+    #add li { display: flex; gap: 14px; align-items: center; padding: 10px 0; }
+    #add li svg { flex: none; width: 26px; height: 26px; padding: 11px; border-radius: 16px; background: #E9F2F0;
+      fill: none; stroke: #0F6B5F; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    #add li b { display: block; font-weight: 600; line-height: 1.5; }
+    #add li span { display: block; font-size: 14px; line-height: 1.5; color: #54706A; }
+    #add .note { padding: 12px 16px; border-radius: 16px; background: #E9F2F0; color: #12302B; font-size: 14.5px; }
+    #add button { width: 100%; margin-top: 18px; padding: 14px; border: 0; border-radius: 18px;
+      background: #004D40; color: #fff; font: 600 16px/1.5 Plex, -apple-system, sans-serif; }
+    #add button:focus-visible { outline: 3px solid #3FA195; outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) { #add, #add .card { transition: none; } }
+  </style>
 </head>
 <body>
   <div id="wait" aria-hidden="true"><div class="mark">
@@ -69,6 +96,82 @@
       document.getElementById('wait').remove();
       document.documentElement.style.background = "none";
     }, { once: true });
+  </script>
+  <div id="add" role="dialog" aria-modal="true" aria-labelledby="add-title" hidden></div>
+  <script>
+    // Progress is kept in this browser. Ask that it never be cleared to save room.
+    try { navigator.storage.persist(); } catch (e) {}
+
+    // An iPhone lets no page install itself: only its owner can, from the
+    // Share menu. So the steps are shown, once by themselves, and again from
+    // the website (?add=1).
+    (function () {
+      var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      var ask = new URLSearchParams(location.search);
+      if (!ios || navigator.standalone || ask.has('demo')) return;
+      var keep = {
+        get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+        set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+      };
+      if (!ask.has('add') && keep.get('taahad-add') === 'seen') return;
+      var lang = null;
+      try { lang = JSON.parse(JSON.parse(keep.get('flutter.settings'))).lang; } catch (e) {}
+      var ar = (lang || ask.get('lang')) !== 'en';
+      var begun = !!keep.get('flutter.history');
+      var w = ar ? {
+        title: 'أضف تعاهَد إلى شاشتك الرئيسية',
+        lead: 'ليفتح كأي تطبيق على جهازك.',
+        share: 'اضغط زر المشاركة في المتصفح', share2: 'إن لم تره، فاضغط زر النقاط الثلاث أولًا.',
+        add: 'اختر «إضافة إلى الشاشة الرئيسية»', add2: 'إن لم تره، فمرّر القائمة إلى أسفل.',
+        open: 'اضغط «إضافة»، ثم افتح تعاهَد من شاشتك',
+        note: begun
+          ? 'تقدّمك محفوظ في هذا المتصفح، ولا ينتقل وحده. احفظ نسخة احتياطية من الإعدادات، ثم استعدها في التطبيق الجديد.'
+          : 'أضفه قبل أن تبدأ، فما تنجزه في المتصفح لا ينتقل إليه وحده.',
+        ok: 'فهمت'
+      } : {
+        title: 'Add Taahad to your Home Screen',
+        lead: 'It then opens like any app on your device.',
+        share: 'Tap the browser’s Share button', share2: 'Not there? Tap the three dots first.',
+        add: 'Choose “Add to Home Screen”', add2: 'Not there? Scroll down the list.',
+        open: 'Tap “Add”, then open Taahad from your Home Screen',
+        note: begun
+          ? 'Your progress is kept in this browser and does not move by itself. Back it up in Settings, then restore it in the new app.'
+          : 'Add it before you start: what you do in the browser does not move to it by itself.',
+        ok: 'Got it'
+      };
+      var icon = {
+        share: '<path d="M12 15V3.5M8 7l4-3.8L16 7M8.5 10.5H6.8A1.8 1.8 0 0 0 5 12.300v6.900A1.8 1.8 0 0 0 6.8 21h10.400a1.8 1.8 0 0 0 1.8-1.800v-6.900a1.8 1.8 0 0 0-1.8-1.800H15.5"/>',
+        add: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.500v7M8.5 12h7"/>',
+        open: '<g transform="rotate(45 9.3 13.2)"><rect x="5" y="8.9" width="8.6" height="8.6" rx="1"/></g><g transform="rotate(45 14.7 10.8)"><rect x="10.4" y="6.5" width="8.6" height="8.6" rx="1"/></g>'
+      };
+      function step(k, more) {
+        return '<li><svg viewBox="0 0 24 24" aria-hidden="true">' + icon[k] + '</svg><div><b>' +
+            w[k] + '</b>' + (more ? '<span>' + more + '</span>' : '') + '</div></li>';
+      }
+      var box = document.getElementById('add');
+      box.lang = ar ? 'ar' : 'en';
+      box.dir = ar ? 'rtl' : 'ltr';
+      box.innerHTML = '<div class="card"><h2 id="add-title">' + w.title + '</h2><p>' + w.lead + '</p><ol>' +
+          step('share', w.share2) + step('add', w.add2) + step('open') + '</ol><p class="note">' + w.note +
+          '</p><button type="button">' + w.ok + '</button></div>';
+      function close() {
+        keep.set('taahad-add', 'seen');
+        box.classList.remove('on');
+        setTimeout(function () { box.hidden = true; }, 260);
+      }
+      box.querySelector('button').onclick = close;
+      box.onclick = function (e) { if (e.target === box) close(); };
+      addEventListener('flutter-first-frame', function () {
+        // After the opening.
+        setTimeout(function () {
+          box.hidden = false;
+          box.offsetWidth;
+          box.classList.add('on');
+          box.querySelector('button').focus({ preventScroll: true });
+        }, 2300);
+      }, { once: true });
+    })();
   </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>

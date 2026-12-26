@@ -340,15 +340,19 @@ class _PatternPainter extends CustomPainter {
 /// A full dark green screen with the pattern; the phone's status icons turn
 /// light on it.
 class BrandCover extends StatelessWidget {
-  const BrandCover({super.key, required this.child});
+  const BrandCover({super.key, required this.child}) : pattern = true;
+
+  /// Without the pattern: the child draws its own ground.
+  const BrandCover.plain({super.key, required this.child}) : pattern = false;
   final Widget child;
+  final bool pattern;
 
   @override
   Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
         value: SystemUiOverlayStyle.light.copyWith(
             statusBarColor: Colors.transparent,
             systemNavigationBarColor: const Color(0xFF004D40)),
-        child: BrandPattern(child: child),
+        child: pattern ? BrandPattern(child: child) : child,
       );
 }
 

@@ -53,6 +53,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .btn{display:inline-block;padding:14px 26px;border-radius:18px;text-decoration:none;font-weight:600;line-height:1.6}
 .btn.a{background:var(--deep);color:#fff}.btn.a:hover{background:#00382F}
 .btn.b{background:#fff;color:var(--deep)}.btn.b:hover{background:var(--soft)}
+.ios,.on-ios .android{display:none}.on-ios .ios{display:inline-block}
 .small{font-size:.95rem;color:var(--muted);margin-top:18px}
 
 /* the live page */
@@ -150,7 +151,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
       <h1><span class="ar">ما حفظته من القرآن، يبقى معك</span><span class="en">Keep the Quran you memorized</span></h1>
       <p class="say"><span class="ar">دقائق كل يوم. يعرف تعاهَد ما بدأ يتفلّت منك، ويسألك عنه قبل أن يضيع.</span><span class="en">A few minutes a day. Taahad knows what is starting to slip, and asks you about it before it is lost.</span></p>
       <div class="go">
-        <a class="btn a" href="https://github.com/AhmadRob/Taahad/releases/latest/download/Taahad.apk"><span class="ar">نزّله على أندرويد</span><span class="en">Download for Android</span></a>
+        <a class="btn a ios" href="../?add=1"><span class="ar">أضفه إلى جهازك</span><span class="en">Add to your device</span></a>
+        <a class="btn a android" href="https://github.com/AhmadRob/Taahad/releases/latest/download/Taahad.apk"><span class="ar">نزّله على أندرويد</span><span class="en">Download for Android</span></a>
         <a class="btn b" href="../"><span class="ar">افتحه في المتصفح</span><span class="en">Open in the browser</span></a>
       </div>
       <p class="small"><span class="ar">نسخة تجريبية، مجانية، بلا حساب ولا إعلانات.</span><span class="en">A free preview. No account, no ads.</span></p>
@@ -270,7 +272,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
     <blockquote><span class="ar">«تعاهدوا القرآنَ؛ فوالذي نفسي بيده لَهو أشدُّ تفصِّيًا من الإبلِ في عُقُلِها»</span><span class="en">“Keep on reviewing the Quran, for by the One in whose hand is my soul, it slips away faster than camels from their ropes.”</span></blockquote>
     <cite><span class="ar">متفق عليه: البخاري (٥٠٣٣) ومسلم (٧٩١)</span><span class="en">Agreed upon: al-Bukhari 5033, Muslim 791</span></cite>
     <div class="go">
-      <a class="btn a" href="https://github.com/AhmadRob/Taahad/releases/latest/download/Taahad.apk"><span class="ar">نزّله على أندرويد</span><span class="en">Download for Android</span></a>
+      <a class="btn a ios" href="../?add=1"><span class="ar">أضفه إلى جهازك</span><span class="en">Add to your device</span></a>
+        <a class="btn a android" href="https://github.com/AhmadRob/Taahad/releases/latest/download/Taahad.apk"><span class="ar">نزّله على أندرويد</span><span class="en">Download for Android</span></a>
       <a class="btn b" href="../"><span class="ar">افتحه في المتصفح</span><span class="en">Open in the browser</span></a>
     </div>
     <div class="foot">
@@ -293,8 +296,11 @@ function setLang(l) {
   root.lang = l; root.dir = l === 'ar' ? 'rtl' : 'ltr';
   document.title = l === 'ar' ? 'تعاهَد: راجع ما حفظت من القرآن' : 'Taahad: keep the Quran you memorized';
   document.querySelectorAll('[data-n]').forEach(i => { i.src = `img/${l}-${i.dataset.n}.webp`; i.alt = alts[l][i.dataset.n]; });
+  document.querySelectorAll('a.ios').forEach(i => { i.href = `../?add=1&lang=${l}`; });
   try { localStorage.setItem('site-lang', l); } catch (e) {}
 }
+// An iPhone cannot take the Android file: it is shown how to keep the web app.
+if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) root.classList.add('on-ios');
 let saved; try { saved = localStorage.getItem('site-lang'); } catch (e) {}
 const asked = new URLSearchParams(location.search).get('lang');
 setLang(['ar', 'en'].includes(asked) ? asked : saved === 'en' ? 'en' : 'ar');

@@ -3,7 +3,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/material.dart'
-    show Brightness, Center, Directionality, Size, SizedBox, TextDirection;
+    show Brightness, Center, Directionality, Offset, Size, SizedBox, TextDirection;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quran/quran.dart' as q;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -28,6 +28,7 @@ import 'package:taahad/data/mushaf_data.dart';
 import 'package:taahad/services/question_generator.dart';
 import 'package:taahad/state/app_state.dart';
 import 'package:taahad/data/hizb.dart';
+import 'package:taahad/pages/opening_page.dart';
 import 'package:taahad/pages/quran_search_page.dart';
 import 'package:taahad/widgets/brand.dart';
 import 'package:taahad/widgets/mark.dart';
@@ -134,6 +135,20 @@ void main() {
     expect(tester.getSize(find.byType(LoadingMark)), const Size(18, 18));
     await show(false);
     expect(find.byType(BrandLoader), findsNothing);
+  });
+
+  test('the diamonds of the opening cover every screen, then leave it', () {
+    for (final size in const [Size(320, 568), Size(393, 873), Size(1440, 900)]) {
+      final cover = CurtainTiles(size);
+      expect(cover.tiles.length, lessThan(200));
+      final whole = cover.standing(0);
+      for (var x = 1.0; x < size.width; x += 13) {
+        for (var y = 1.0; y < size.height; y += 13) {
+          expect(whole.contains(Offset(x, y)), isTrue, reason: '$size $x $y');
+        }
+      }
+      expect(cover.standing(1).getBounds().isEmpty, isTrue);
+    }
   });
 
   group('No needless work', () {
