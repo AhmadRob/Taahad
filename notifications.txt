@@ -1,0 +1,40 @@
+    NotificationRecord(0x02c8a6fb: pkg=com.ahmadrob.taahad user=UserHandle{0} id=2147483647 tag=ranker_group importance=4 key=0|com.ahmadrob.taahad|2147483647|ranker_group|10192|ranker_group: Notification(channel=reminders shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x710 color=0xff004d40 groupKey=ranker_group vis=PRIVATE))
+      icon=Icon(typ=RESOURCE pkg=com.ahmadrob.taahad id=0x7f07006e)
+    NotificationRecord(0x02118b56: pkg=com.ahmadrob.taahad user=UserHandle{0} id=777 tag=null importance=4 key=0|com.ahmadrob.taahad|777|null|10192: Notification(channel=reminders shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x10 color=0xff004d40 vis=PRIVATE))
+      icon=Icon(typ=RESOURCE pkg=com.ahmadrob.taahad id=0x7f07006e)
+                android.title=String (حان وقت التعاهد)
+                android.text=String (SCHEDULED)
+    NotificationRecord(0x034bf8c4: pkg=com.ahmadrob.taahad user=UserHandle{0} id=999 tag=null importance=4 key=0|com.ahmadrob.taahad|999|null|10192: Notification(channel=reminders shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x10 color=0xff004d40 vis=PRIVATE))
+      icon=Icon(typ=RESOURCE pkg=com.ahmadrob.taahad id=0x7f07006e)
+                android.title=String (حان وقت التعاهد)
+                android.text=String (NOW)
+    NotificationRecord(0x0e1efa73: pkg=android user=UserHandle{-1} id=2147483647 tag=ranker_group importance=2 key=-1|android|2147483647|ranker_group|1000|ranker_group: Notification(channel=DEVELOPER shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x702 color=0x00000000 groupKey=ranker_group vis=PRIVATE))
+    NotificationRecord(0x03fffda9: pkg=android user=UserHandle{-1} id=55 tag=null importance=2 key=-1|android|55|null|1000: Notification(channel=DEVELOPER shortcut=null contentView=null vibrate=null sound=null tick defaults=0x0 flags=0x802 color=0x00000000 vis=PUBLIC))
+                android.title=String (Serial console enabled)
+                android.text=String (Performance is impacted. To disable, check bootloader.)
+    NotificationRecord(0x0cfeaf2e: pkg=android user=UserHandle{-1} id=19 tag=null importance=2 key=-1|android|19|null|1000: Notification(channel=PHYSICAL_KEYBOARD shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x810 color=0x00000000 vis=PRIVATE))
+                android.title=String (Configure AT Translated Set 2 keyboard)
+                android.text=String (Tap to select language and layout)
+      AppSettings: com.google.android.providers.media.module (10170) importance=DEFAULT userSet=false fixedImportance=true
+      AppSettings: com.google.android.apps.docs (10155) importance=NONE userSet=false
+      AppSettings: com.android.storagemanager (10163) importance=DEFAULT userSet=false fixedImportance=true
+      AppSettings: com.android.dynsystem (1000) importance=DEFAULT userSet=false fixedImportance=true
+      AppSettings: com.google.android.dialer (10130) importance=DEFAULT userSet=false defaultAppLocked=true
+      AppSettings: com.google.android.apps.customization.pixel (10144) importance=NONE userSet=false
+      AppSettings: com.google.android.captiveportallogin (10113) importance=DEFAULT userSet=false
+      AppSettings: com.google.android.apps.messaging (10131) importance=DEFAULT userSet=false
+      AppSettings: com.google.android.googlequicksearchbox (10132) importance=DEFAULT userSet=false
+      AppSettings: com.google.android.apps.youtube.music (10156) importance=NONE userSet=false
+      AppSettings: com.google.android.packageinstaller (10095) importance=DEFAULT userSet=false fixedImportance=true
+      AppSettings: android (1000) importance=DEFAULT userSet=false fixedImportance=true
+      AppSettings: com.google.android.marvin.talkback (10139) importance=NONE userSet=false
+      AppSettings: com.google.android.settings.intelligence (10117) importance=DEFAULT userSet=false
+      AppSettings: com.google.android.cellbroadcastreceiver (10173) importance=DEFAULT userSet=false fixedImportance=true
+      AppSettings: com.google.android.adservices.api (10177) importance=DEFAULT userSet=false
+      AppSettings: com.android.server.telecom (1000) importance=DEFAULT userSet=false fixedImportance=true
+      AppSettings: com.android.shell (2000) importance=DEFAULT userSet=false fixedImportance=true
+      AppSettings: com.ahmadrob.taahad (10192) importance=DEFAULT userSet=false
+      AppSettings: com.google.android.apps.restore (10119) importance=DEFAULT userSet=false
+      AppSettings: com.google.android.marvin.talkbackoverlay (10077) importance=NONE userSet=false
+      AppSettings: com.google.android.gms (10128) importance=DEFAULT userSet=false
+      AppSettings: com.google.android.bluetooth (1002) importance=DEFAULT userSet=false fixedImportance=true

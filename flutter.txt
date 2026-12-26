@@ -1,0 +1,40 @@
+--------- beginning of main
+12-26 14:32:00.985  4194  4254 I flutter : [IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(105)] Using the Impeller rendering backend (OpenGLES).
+12-26 14:32:02.039  4194  4194 I flutter : CHECK allowed=true exact=true
+12-26 14:32:02.725  4194  4194 I flutter : CHECK daily=true
+12-26 14:32:03.924  4194  4194 I flutter : CHECK pending=15 error=null next=2026-12-26 20:30:00.000
+12-26 14:32:03.953  4194  4194 I flutter : CHECK shown=true
+12-26 14:33:12.049  4194  4194 I flutter : CHECK playing=true verse=67:3
+12-26 14:33:12.049  4194  4194 I flutter : CHECK paused active=true playing=false
+12-26 14:33:20.032  4194  4194 I flutter : CHECK resumed same=true repeat=3
+12-26 14:33:28.032  4194  4194 I flutter : CHECK swipe-now
+12-26 14:34:18.032  4194  4194 I flutter : CHECK heavy 28ms at +9: 
+12-26 14:34:18.032  4194  4194 I flutter : CHECK heavy 17ms at +54: lines 564 9
+12-26 14:34:18.032  4194  4194 I flutter : CHECK heavy 18ms at +16: 
+12-26 14:34:18.032  4194  4194 I flutter : CHECK heavy 29ms at +561: lines 564 15
+12-26 14:34:18.032  4194  4194 I flutter : CHECK heavy 17ms at +339: lines 573 6
+12-26 14:34:18.032  4194  4194 I flutter : CHECK heavy 30ms at +513: lines 571 9
+12-26 14:34:18.032  4194  4194 I flutter : CHECK heavy 37ms at +74: lines 571 12
+12-26 14:34:18.032  4194  4194 I flutter : CHECK heavy 31ms at +92: lines 570 12
+12-26 14:34:18.032  4194  4194 I flutter : CHECK heavy 40ms at +231: lines 570 15
+12-26 14:34:18.032  4194  4194 I flutter : CHECK heavy 34ms at +430: lines 569 6
+12-26 14:34:18.032  4194  4194 I flutter : CHECK moves=21 build frames=248 median=0.2 p90=9.7 p99=34.6 worst=40.9ms over16=10 total=640ms
+12-26 14:34:18.032  4194  4194 I flutter : CHECK rest build frames=185 median=1.7 p90=42.0 p99=96.4 worst=103.0ms over16=29 total=1892ms
+12-26 14:34:18.032  4194  4194 I flutter : CHECK rest raster frames=185 median=63.0 p90=93.7 p99=183.6 worst=212.2ms over16=185 total=12682ms
+12-26 14:34:18.032  4194  4194 I flutter : CHECK raster frames=248 median=63.6 p90=90.0 p99=121.4 worst=143.8ms over16=247 total=16201ms
+12-26 14:35:02.899  6871  6894 I flutter : [IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(105)] Using the Impeller rendering backend (OpenGLES).
+12-26 14:35:03.291  6871  6871 I flutter : CHECK allowed=true exact=true
+12-26 14:35:03.371  6871  6871 I flutter : CHECK daily=true
+12-26 14:35:03.426  6871  6871 I flutter : CHECK pending=15 error=null next=2026-12-26 20:30:00.000
+12-26 14:35:03.429  6871  6871 I flutter : CHECK shown=true
+12-26 14:35:19.262  6871  6871 I flutter : Null check operator used on a null value
+12-26 14:35:19.262  6871  6871 I flutter : #0      _WidgetsAppState._onUnknownRoute (package:flutter/src/widgets/app.dart:1593)
+12-26 14:35:19.262  6871  6871 I flutter : #1      NavigatorState._routeNamed (package:flutter/src/widgets/navigator.dart:4714)
+12-26 14:35:19.262  6871  6871 I flutter : #2      NavigatorState.pushNamed (package:flutter/src/widgets/navigator.dart:4762)
+12-26 14:35:19.262  6871  6871 I flutter : #3      _WidgetsAppState.didPushRouteInformation (package:flutter/src/widgets/app.dart:1639)
+12-26 14:35:19.262  6871  6871 I flutter : #4      WidgetsBinding._handlePushRouteInformation (package:flutter/src/widgets/binding.dart:1300)
+12-26 14:35:19.262  6871  6871 I flutter : <asynchronous suspension>
+12-26 14:35:19.262  6871  6871 I flutter : #5      MethodChannel._handleAsMethodCall (package:flutter/src/services/platform_channel.dart:606)
+12-26 14:35:19.262  6871  6871 I flutter : <asynchronous suspension>
+12-26 14:35:19.262  6871  6871 I flutter : #6      _DefaultBinaryMessenger.setMessageHandler.<anonymous closure> (package:flutter/src/services/binding.dart:664)
+12-26 14:35:19.262  6871  6871 I flutter : <asynchronous suspension>

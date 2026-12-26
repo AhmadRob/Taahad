@@ -1,0 +1,39 @@
+  Last MediaButtonReceiver: MBR {pi=PendingIntent{932e553: PendingIntentRecord{dbd1e90 com.ahmadrob.taahad broadcastIntent}}, componentName=ComponentInfo{com.ahmadrob.taahad/com.ryanheise.audioservice.MediaButtonReceiver}, type=1, pkg=com.ahmadrob.taahad}
+  Media button session is com.ahmadrob.taahad/media-session (userId=0)
+  Sessions Stack - have 8 sessions:
+    media-session com.ahmadrob.taahad/media-session (userId=0)
+      ownerPid=4194, ownerUid=10192, userId=0
+      package=com.ahmadrob.taahad
+      launchIntent=PendingIntent{c361389: PendingIntentRecord{4e3bad9 com.ahmadrob.taahad startActivity (allowlist: a912528:+30s0ms/0/NOTIFICATION_SERVICE/NotificationManagerService)}}
+      mediaButtonReceiver=MBR {pi=PendingIntent{932e553: PendingIntentRecord{dbd1e90 com.ahmadrob.taahad broadcastIntent}}, componentName=ComponentInfo{com.ahmadrob.taahad/com.ryanheise.audioservice.MediaButtonReceiver}, type=1, pkg=com.ahmadrob.taahad}
+      active=true
+      flags=7
+      rating type=0
+      controllers: 9
+      state=PlaybackState {state=PAUSED(2), position=9203, buffered position=19043, speed=1.0, updated=129026, actions=3670015, custom actions=[], active item id=-1, error=null}
+      audioAttrs=AudioAttributes: usage=USAGE_MEDIA content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null
+      volumeType=LOCAL, controlType=ABSOLUTE, max=0, current=0, volumeControlId=null
+      metadata: size=10, description=سورة الملك · الآية ٣, مشاري العفاسي, تعاهَد
+      queueTitle=null, size=0
+    BluetoothMediaBrowserService com.google.android.bluetooth/BluetoothMediaBrowserService (userId=0)
+      ownerPid=1024, ownerUid=1002, userId=0
+      package=com.google.android.bluetooth
+      launchIntent=null
+      mediaButtonReceiver=null
+      active=false
+      flags=3
+      rating type=0
+      controllers: 0
+      state=PlaybackState {state=ERROR(7), position=0, buffered position=0, speed=0.0, updated=31639, actions=0, custom actions=[], active item id=-1, error=Bluetooth audio disconnected}
+      audioAttrs=AudioAttributes: usage=USAGE_MEDIA content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null
+      volumeType=LOCAL, controlType=ABSOLUTE, max=0, current=0, volumeControlId=null
+      metadata: null
+      queueTitle=Now Playing, size=0
+    BluetoothMediaBrowserService com.google.android.bluetooth/BluetoothMediaBrowserService (userId=0)
+      ownerPid=1024, ownerUid=1002, userId=0
+--
+  uid=10192 packages=com.ahmadrob.taahad 
+Media session config:
+  media_button_receiver_fgs_allowlist_duration_ms: [cur: 10000, def: 10000]
+  media_session_calback_fgs_allowlist_duration_ms: [cur: 10000, def: 10000]
+  media_session_callback_fgs_while_in_use_temp_allow_duration_ms: [cur: 10000, def: 10000]
