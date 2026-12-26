@@ -490,9 +490,18 @@ class PageBack extends StatelessWidget {
 /// A screen opened on top of the tabs: back button, title, scrolling body.
 class PushedPage extends StatelessWidget {
   const PushedPage(
-      {super.key, required this.title, this.subtitle, required this.children});
+      {super.key,
+      required this.title,
+      this.subtitle,
+      this.whole = false,
+      required this.children});
   final String title;
   final String? subtitle;
+
+  /// Keeps every row built. For a page whose rows look something up first: in
+  /// a list they are thrown away off the screen, come back empty, then grow,
+  /// and the page jumps under a fast scroll.
+  final bool whole;
   final List<Widget> children;
 
   @override
@@ -502,18 +511,28 @@ class PushedPage extends StatelessWidget {
       child: Scaffold(
       backgroundColor: Colors.transparent,
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(Gap.page, 0, Gap.page, Gap.xxl),
-          children: [
-            const PageBack(),
-            PageHeader(title: title, subtitle: subtitle),
-            ...children,
-          ],
-        ),
+        child: whole
+            ? SingleChildScrollView(
+                padding: _padding,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  // Each row is painted by itself, as in a list.
+                  children: [for (final w in _rows) RepaintBoundary(child: w)],
+                ),
+              )
+            : ListView(padding: _padding, children: _rows),
       ),
     ),
     );
   }
+
+  static const _padding = EdgeInsets.fromLTRB(Gap.page, 0, Gap.page, Gap.xxl);
+
+  List<Widget> get _rows => [
+        const PageBack(),
+        PageHeader(title: title, subtitle: subtitle),
+        ...children,
+      ];
 }
 
 /// Round icon button used in a tab header (Settings).

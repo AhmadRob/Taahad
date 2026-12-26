@@ -3,8 +3,23 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/material.dart'
-    show Brightness, Center, Directionality, Offset, Size, SizedBox, TextDirection;
+    show
+        Brightness,
+        BuildContext,
+        Center,
+        Directionality,
+        MaterialApp,
+        Offset,
+        Scrollable,
+        ScrollableState,
+        Size,
+        SizedBox,
+        State,
+        StatefulWidget,
+        TextDirection,
+        Widget;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
 import 'package:quran/quran.dart' as q;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:taahad/core/day.dart';
@@ -31,6 +46,7 @@ import 'package:taahad/data/hizb.dart';
 import 'package:taahad/pages/opening_page.dart';
 import 'package:taahad/pages/quran_search_page.dart';
 import 'package:taahad/widgets/brand.dart';
+import 'package:taahad/widgets/common.dart';
 import 'package:taahad/widgets/mark.dart';
 
 void main() {
@@ -135,6 +151,34 @@ void main() {
     expect(tester.getSize(find.byType(LoadingMark)), const Size(18, 18));
     await show(false);
     expect(find.byType(BrandLoader), findsNothing);
+  });
+
+  testWidgets('a page kept whole does not jump under a fast scroll',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final state = (await tester.runAsync(AppState.load))!;
+    _LateRowState.looked = 0;
+    await tester.pumpWidget(ChangeNotifierProvider.value(
+        value: state,
+        child: MaterialApp(
+            theme: AppTheme.build(AppStyle.teal, Brightness.light),
+            home: PushedPage(title: 'x', whole: true, children: [
+              for (var i = 0; i < 20; i++) SizedBox(height: 60.0 + i * 9),
+              const _LateRow(),
+              for (var i = 0; i < 20; i++) SizedBox(height: 60.0 + i * 9),
+            ]))));
+    await tester.pump(const Duration(seconds: 2));
+    final position =
+        tester.state<ScrollableState>(find.byType(Scrollable).first).position;
+    final length = position.maxScrollExtent;
+    for (final to in [length, 0.0, length / 2, length, 0.0]) {
+      position.jumpTo(to);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(position.maxScrollExtent, length);
+      expect(position.pixels, to);
+    }
+    expect(_LateRowState.looked, 1);
   });
 
   test('the diamonds of the opening cover every screen, then leave it', () {
@@ -917,4 +961,28 @@ void main() {
     expect(marked.length, QuranSource.verseTotal);
     expect(marked.toSet().length, QuranSource.verseTotal);
   });
+}
+
+/// A row that is empty until it has looked something up.
+class _LateRow extends StatefulWidget {
+  const _LateRow();
+  @override
+  State<_LateRow> createState() => _LateRowState();
+}
+
+class _LateRowState extends State<_LateRow> {
+  static int looked = 0;
+  bool _ready = false;
+
+  @override
+  void initState() {
+    super.initState();
+    looked++;
+    Future<void>.delayed(const Duration(milliseconds: 50), () {
+      if (mounted) setState(() => _ready = true);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => SizedBox(height: _ready ? 260 : 0);
 }

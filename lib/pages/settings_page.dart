@@ -38,6 +38,7 @@ class SettingsPage extends StatelessWidget {
 
     return PushedPage(
       title: t.settingsTitle,
+      whole: true,
       children: [
         ListGroup(children: [
           ListRow(
