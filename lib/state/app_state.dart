@@ -9,6 +9,7 @@ import '../core/strings.dart';
 import '../core/theme.dart';
 import '../data/hadiths.dart';
 import '../data/quran_source.dart';
+import '../data/tafsir_data.dart';
 import '../models/card_state.dart';
 import '../models/parcel.dart';
 import '../models/portion.dart';
@@ -396,9 +397,15 @@ class AppState extends ChangeNotifier {
   // ---- tafsir ---------------------------------------------------------------
 
   /// The book last chosen, kept apart for Arabic and English.
-  String get tafsirBook =>
-      _prefs.getString('$_kTafsir${settings.lang}') ??
-      (settings.lang == 'ar' ? 'muyassar' : 'enmukhtasar');
+  String get tafsirBook {
+    final last = _prefs.getString('$_kTafsir${settings.lang}');
+    // A book the app no longer has gives way to the first one.
+    return TafsirData.books.any((b) => b.id == last)
+        ? last!
+        : settings.lang == 'ar'
+            ? 'muyassar'
+            : 'enmukhtasar';
+  }
 
   Future<void> setTafsirBook(String id) {
     final saved = _prefs.setString('$_kTafsir${settings.lang}', id);

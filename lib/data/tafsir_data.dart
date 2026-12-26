@@ -38,7 +38,6 @@ class TafsirData {
     TafsirBook('muyassar', 'الميسر', 'Al-Muyassar', isAr: true),
     TafsirBook('saadi', 'السعدي', "As-Sa'di", isAr: true),
     TafsirBook('kathir', 'ابن كثير', 'Ibn Kathir (Arabic)', isAr: true),
-    TafsirBook('jalalayn', 'الجلالين', 'Al-Jalalayn', isAr: true),
     TafsirBook(saheeh, 'Saheeh International', 'Saheeh International',
         isAr: false),
     TafsirBook('enmukhtasar', 'Al-Mukhtasar', 'Al-Mukhtasar', isAr: false),

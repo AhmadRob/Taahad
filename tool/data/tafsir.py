@@ -15,7 +15,6 @@ EDITIONS = {
     'muyassar': 'ar-tafsir-muyassar',
     'saadi': 'ar-tafsir-as-saadi',
     'kathir': 'ar-tafsir-ibn-kathir',
-    'jalalayn': 'ar-tafsir-al-jalalayn',
     'enmukhtasar': 'en-tafsir-al-mukhtasar',
     'enkathir': 'en-tafisr-ibn-kathir',
 }

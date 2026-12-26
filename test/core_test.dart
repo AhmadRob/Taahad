@@ -155,6 +155,15 @@ void main() {
     expect(find.byType(BrandLoader), findsNothing);
   });
 
+  test('a tafsir the app no longer has gives way to the first', () async {
+    SharedPreferences.setMockInitialValues({'tafsir_ar': 'jalalayn'});
+    final state = await AppState.load();
+    expect(state.settings.lang, 'ar');
+    expect(state.tafsirBook, 'muyassar');
+    await state.setTafsirBook('saadi');
+    expect(state.tafsirBook, 'saadi');
+  });
+
   group('Saving the Mushaf on the phone', () {
     const soon = Duration(milliseconds: 5);
     Future<void> until(bool Function() ok) async {
