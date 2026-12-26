@@ -1,0 +1,30 @@
+12-26 14:31:40.100   194   194 I tombstoned: registered intercept for pid 1147 and type kDebuggerdNativeBacktrace
+12-26 14:31:40.280  3425  3425 I crash_dump64: obtaining output fd from tombstoned, type: kDebuggerdNativeBacktrace
+12-26 14:31:40.280   194   194 I tombstoned: received crash request for pid 1147
+12-26 14:31:40.280   194   194 I tombstoned: found intercept fd 512 for pid 1147 and type kDebuggerdNativeBacktrace
+12-26 14:31:40.566   194   194 W tombstoned: skipping tombstone file creation due to intercept
+12-26 14:31:40.570   194   194 I tombstoned: registered intercept for pid 1739 and type kDebuggerdJavaBacktrace
+12-26 14:31:41.321   194   194 I tombstoned: received crash request for pid 1739
+12-26 14:31:41.321   194   194 I tombstoned: found intercept fd 512 for pid 1739 and type kDebuggerdJavaBacktrace
+12-26 14:31:41.322   194   194 W tombstoned: skipping tombstone file creation due to intercept
+12-26 14:31:41.322  1739  1789 I earchbox:search: Wrote stack traces to tombstoned
+12-26 14:31:41.340   194   194 I tombstoned: registered intercept for pid 1426 and type kDebuggerdJavaBacktrace
+12-26 14:31:46.631   194   194 I tombstoned: received crash request for pid 1426
+12-26 14:31:46.631   194   194 I tombstoned: found intercept fd 512 for pid 1426 and type kDebuggerdJavaBacktrace
+12-26 14:31:46.632  1426  1430 I .gms.persistent: Wrote stack traces to tombstoned
+12-26 14:31:46.632   194   194 W tombstoned: skipping tombstone file creation due to intercept
+12-26 14:32:50.851   133   133 I lowmemorykiller: lmkd data connection established
+12-26 14:32:50.870   133   133 I lowmemorykiller: Using psi monitors for memory pressure detection
+12-26 14:32:50.870   133   133 I lowmemorykiller: Properties reinitilized
+12-26 14:32:50.870  5596  5596 I lowmemorykiller: lmkd updated properties successfully
+12-26 14:32:50.870   133   133 I lowmemorykiller: lmkd data connection dropped
+12-26 14:32:50.870   133   133 I lowmemorykiller: closing lmkd data connection
+12-26 14:33:15.185   522  1011 I ActivityManager: Process com.google.android.gms (pid 1477) has died: fg  BTOP
+12-26 14:33:15.233   522  2380 I ActivityManager: Process com.google.android.gms.persistent (pid 1426) has died: fg  BTOP
+12-26 14:33:19.606   522  2380 I ActivityManager: Process com.google.android.gms.ui (pid 4522) has died: fg  SVC 
+12-26 14:35:59.672   133   133 I lowmemorykiller: lmkd data connection established
+12-26 14:35:59.702   133   133 I lowmemorykiller: Using psi monitors for memory pressure detection
+12-26 14:35:59.702   133   133 I lowmemorykiller: Properties reinitilized
+12-26 14:35:59.702  7650  7650 I lowmemorykiller: lmkd updated properties successfully
+12-26 14:35:59.702   133   133 I lowmemorykiller: lmkd data connection dropped
+12-26 14:35:59.702   133   133 I lowmemorykiller: closing lmkd data connection
