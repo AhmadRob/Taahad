@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 
 import '../widgets/brand.dart';
 import '../widgets/mark.dart';
@@ -18,9 +19,34 @@ class Opening extends StatefulWidget {
 }
 
 class _OpeningState extends State<Opening>
-    with SingleTickerProviderStateMixin {
-  late final _c = AnimationController(
-      vsync: this, duration: const Duration(milliseconds: 1700));
+    with TickerProviderStateMixin {
+  static const _length = Duration(milliseconds: 2000);
+  late final _c = AnimationController(vsync: this);
+
+  /// Moves the opening on by hand. The app is being built underneath in its
+  /// first moments, and a phone can be busy for half a second: by the clock,
+  /// the opening would be over before it was ever seen. So it starts once the
+  /// first picture is on the screen, and no frame moves it more than 1/20 s.
+  Ticker? _ticker;
+  Duration _last = Duration.zero;
+
+  void _tick(Duration now) {
+    final step = now - _last;
+    _last = now;
+    final us = math.min(step.inMicroseconds, 50000);
+    _c.value += us / _length.inMicroseconds;
+    if (_c.value < 1) return;
+    _ticker?.stop();
+    setState(() => _over = true);
+    WidgetsBinding.instance
+        .addPostFrameCallback((_) => _CurtainPainter.release());
+  }
+
+  Future<void> _start() async {
+    await WidgetsBinding.instance.waitUntilFirstFrameRasterized
+        .timeout(const Duration(seconds: 2), onTimeout: () {});
+    if (mounted) _ticker = createTicker(_tick)..start();
+  }
   late final _meet = CurvedAnimation(
       parent: _c, curve: const Interval(0.04, 0.42, curve: Curves.easeInOutCubic));
   late final _name =
@@ -36,15 +62,12 @@ class _OpeningState extends State<Opening>
       _over = true;
       return;
     }
-    _c.forward().whenComplete(() {
-      if (mounted) setState(() => _over = true);
-      WidgetsBinding.instance
-          .addPostFrameCallback((_) => _CurtainPainter.release());
-    });
+    _start();
   }
 
   @override
   void dispose() {
+    _ticker?.dispose();
     _meet.dispose();
     _name.dispose();
     _c.dispose();
