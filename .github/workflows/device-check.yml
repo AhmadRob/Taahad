@@ -49,7 +49,7 @@ jobs:
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           script: |
-            timeout 900 bash tool/device/check.sh || true
+            timeout 1050 bash tool/device/check.sh || true
       - name: Save the pictures
         if: always()
         run: |

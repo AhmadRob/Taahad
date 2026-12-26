@@ -236,6 +236,41 @@ class _TourState extends State<_Tour> {
     await step('tafsir of al-Baqarah', () async {
       await TafsirData.read('kathir', const VerseRef(2, 255));
     });
+
+    // Swiping from verse to verse, on the long tafsir.
+    if (!mounted) return;
+    await context.read<AppState>().setTafsirBook('kathir');
+    await step('reader opens', () {
+      nav.push(MaterialPageRoute<void>(
+          builder: (_) => const MushafPage(startPage: 42)));
+    }, 3000);
+    await step('verse opens', () => press('MushafPageView', long: true), 2500);
+    final view = View.of(context);
+    final size = view.physicalSize / view.devicePixelRatio;
+    for (var i = 1; i <= 6; i++) {
+      await step('verse swipe $i', () async {
+        final id = ++pointer;
+        // High on the panel, on the verse itself; to the right is onward.
+        final from = Offset(size.width * 0.2, size.height * 0.5);
+        GestureBinding.instance.handlePointerEvent(PointerDownEvent(
+            pointer: id, position: from, viewId: view.viewId));
+        final clock = Stopwatch()..start();
+        for (var k = 1; k <= 12; k++) {
+          await Future<void>.delayed(const Duration(milliseconds: 10));
+          GestureBinding.instance.handlePointerEvent(PointerMoveEvent(
+              timeStamp: clock.elapsed,
+              pointer: id,
+              position: from + Offset(size.width * 0.05 * k, 0),
+              delta: Offset(size.width * 0.05, 0),
+              viewId: view.viewId));
+        }
+        GestureBinding.instance.handlePointerEvent(PointerUpEvent(
+            timeStamp: clock.elapsed,
+            pointer: id,
+            position: from + Offset(size.width * 0.6, 0),
+            viewId: view.viewId));
+      });
+    }
   }
 
   @override

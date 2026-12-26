@@ -24,17 +24,22 @@ class _TafsirSectionState extends State<TafsirSection> {
 
   void _choose(String id) {
     if (id == _id) return;
+    setState(() => _open(id));
     context.read<AppState>().setTafsirBook(id);
-    setState(() {
-      _id = id;
-      _whole = _long = _intro = false;
-      _text = TafsirData.read(id, widget.verse);
-    });
+  }
+
+  void _open(String id) {
+    _id = id;
+    _whole = _long = _intro = false;
+    _text = TafsirData.read(id, widget.verse);
   }
 
   @override
   Widget build(BuildContext context) {
-    final t = context.watch<AppState>().t;
+    final state = context.watch<AppState>();
+    final t = state.t;
+    // Chosen beside another verse, while this one stood ready.
+    if (state.tafsirBook != _id) _open(state.tafsirBook);
     final p = Palette.of(context);
     final theme = Theme.of(context);
     // The app's own language first.

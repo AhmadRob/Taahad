@@ -252,9 +252,9 @@ class _MushafPageState extends State<MushafPage> with WidgetsBindingObserver {
 
   bool _jumping = false;
 
-  void _jump(int page, [VerseRef? mark]) {
+  void _jump(int page, [VerseRef? mark, bool whole = true]) {
     _allowAround(page - 1);
-    _jumping = true; // the page is shown whole, not a few lines a frame
+    _jumping = whole; // the page is shown whole, not a few lines a frame
     WidgetsBinding.instance.addPostFrameCallback((_) => _jumping = false);
     if (_controller.hasClients) _controller.jumpToPage(page - 1);
     if (mark != null) {
@@ -271,7 +271,8 @@ class _MushafPageState extends State<MushafPage> with WidgetsBindingObserver {
       if (!mounted) return;
       _mark.value = now;
       final page = QuranSource.page(now.surah, now.ayah);
-      if (page != _page) _jump(page);
+      // A few lines a frame: the hand may already be on the next verse.
+      if (page != _page) _jump(page, null, false);
     });
     if (mounted) _mark.value = null;
   }
@@ -424,13 +425,24 @@ class _MushafPageState extends State<MushafPage> with WidgetsBindingObserver {
                     builder: (context) => ListenableBuilder(
                       listenable:
                           Listenable.merge([state.lens, _player, _mark]),
-                      builder: (context, _) => MushafPageView(
+                      builder: (context, _) => _SameUntil(
+                        // A mark or a recited verse concerns its own page:
+                        // the pages beside it are not drawn again.
+                        what: (
+                          state.mushafColours,
+                          _player.playing,
+                          _onPage(_player.active ? _player.current : null, i + 1),
+                          _onPage(_mark.value, i + 1),
+                          scale
+                        ),
+                        builder: (_) => MushafPageView(
                         page: i + 1,
                         // Not on screen yet: build it a few lines a frame.
                         bitByBit: i + 1 != _page && !_jumping,
                         colours: state.mushafColours,
-                        playing: _player.active ? _player.current : null,
-                        highlight: _mark.value,
+                        playing: _onPage(
+                            _player.active ? _player.current : null, i + 1),
+                        highlight: _onPage(_mark.value, i + 1),
                         textScale: scale,
                         onSurah: _openGoTo,
                         onJuz: _openIndex,
@@ -451,6 +463,7 @@ class _MushafPageState extends State<MushafPage> with WidgetsBindingObserver {
                           HapticFeedback.mediumImpact();
                           _openVerse(v);
                         },
+                      ),
                       ),
                     ),
                     ),
@@ -531,9 +544,38 @@ class _MushafPageState extends State<MushafPage> with WidgetsBindingObserver {
 /// The page follows the finger as usual, then closes a little quicker.
 /// An empty page until its place comes within the allowed pages, and from
 /// then on the page itself.
+VerseRef? _onPage(VerseRef? v, int page) =>
+    v != null && QuranSource.page(v.surah, v.ayah) == page ? v : null;
+
+/// Hands back the very same widget until [what] changes, so that Flutter
+/// leaves it alone.
+class _SameUntil extends StatefulWidget {
+  const _SameUntil({required this.what, required this.builder});
+  final Object what;
+  final WidgetBuilder builder;
+
+  @override
+  State<_SameUntil> createState() => _SameUntilState();
+}
+
+class _SameUntilState extends State<_SameUntil> {
+  Object? _what;
+  late Widget _child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (_what != widget.what) {
+      _what = widget.what;
+      _child = widget.builder(context);
+    }
+    return _child;
+  }
+}
+
 class _WhenAllowed extends StatefulWidget {
   const _WhenAllowed(
-      {required this.index, required this.allowed, required this.builder});
+      {super.key,
+      required this.index, required this.allowed, required this.builder});
   final int index;
   final ValueNotifier<(int, int)> allowed;
   final WidgetBuilder builder;
@@ -1686,18 +1728,70 @@ class _VersePager extends StatefulWidget {
 
 class _VersePagerState extends State<_VersePager> {
   static bool _nudged = false;
-  late int _at = QuranSource.indexOf(widget.first.surah, widget.first.ayah);
+  late final _first =
+      QuranSource.indexOf(widget.first.surah, widget.first.ayah);
+
+  /// The verse at rest. As in the reader, nothing is built and no other screen
+  /// is told while the panel moves, nor as it glides to its place.
+  late final _at = ValueNotifier<int>(_first);
+  late final _mayBuild = ValueNotifier<(int, int)>((_first, _first));
+  bool _moving = false;
+  Timer? _restTimer;
 
   // Three hundred verses to each side: far more than anyone swipes, and a
   // strip of all 6236 is too long for exact scrolling.
-  late final _from = math.max(0, _at - 300);
-  late final _count = math.min(QuranSource.verseTotal, _at + 301) - _from;
-  late final _pages = PageController(initialPage: _at - _from);
+  late final _from = math.max(0, _first - 300);
+  late final _count = math.min(QuranSource.verseTotal, _first + 301) - _from;
+  late final _pages = PageController(initialPage: _first - _from);
 
   @override
   void initState() {
     super.initState();
+    // The verses on either side once the panel has come up.
+    _restTimer = Timer(const Duration(milliseconds: 380), _around);
     if (!_nudged) _nudge();
+  }
+
+  void _around() {
+    if (mounted) _mayBuild.value = (_at.value - 1, _at.value + 1);
+  }
+
+  int get _here => _from + (_pages.page ?? 0).round();
+
+  bool _onScroll(ScrollNotification n) {
+    if (n.depth != 0) return false;
+    if (n is ScrollStartNotification) {
+      _restTimer?.cancel();
+      if (_moving) _mayBuild.value = (_here - 1, _here + 1); // swipe on swipe
+      _moving = PageFonts.moving.value = true;
+    } else if (n is ScrollUpdateNotification) {
+      final at = _from + (_pages.page ?? 0);
+      final (first, last) = _mayBuild.value;
+      if (at.floor() < first || at.ceil() > last) {
+        _mayBuild.value = (at.floor(), at.ceil());
+      }
+    } else if (n is ScrollEndNotification) {
+      _restTimer?.cancel();
+      _restTimer = Timer(const Duration(milliseconds: 160), _rest);
+    }
+    return false;
+  }
+
+  /// One thing after another, each in a frame of its own.
+  void _rest() {
+    if (!mounted) return;
+    _moving = PageFonts.moving.value = false;
+    final now = _here;
+    if (now != _at.value) {
+      _at.value = now;
+      _restTimer = Timer(const Duration(milliseconds: 40), () {
+        if (!mounted) return;
+        widget.onVerse?.call(_verse(now));
+        _restTimer = Timer(const Duration(milliseconds: 80), _around);
+      });
+    } else {
+      _around();
+    }
   }
 
   /// Once each time the app is opened: the verse leans aside and returns, to
@@ -1707,7 +1801,7 @@ class _VersePagerState extends State<_VersePager> {
     if (!mounted || !_pages.hasClients) return;
     if (MediaQuery.disableAnimationsOf(context)) return;
     final home = _pages.position.pixels;
-    if (_pages.page != (_at - _from).toDouble()) return; // already moving
+    if (_pages.page != (_at.value - _from).toDouble()) return; // already moving
     _nudged = true;
     await _pages.animateTo(home + 34,
         duration: const Duration(milliseconds: 260), curve: Curves.easeOut);
@@ -1729,35 +1823,51 @@ class _VersePagerState extends State<_VersePager> {
 
   @override
   void dispose() {
+    _restTimer?.cancel();
+    if (_moving) PageFonts.moving.value = false;
     _pages.dispose();
+    _at.dispose();
+    _mayBuild.dispose();
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) => PageView.builder(
-        controller: _pages,
-        itemCount: _count,
-        onPageChanged: (k) {
-          final i = _from + k;
-          HapticFeedback.selectionClick();
-          setState(() => _at = i);
-          widget.onVerse?.call(_verse(i));
-        },
-        itemBuilder: (_, k) => _VersePanel(
+  Widget build(BuildContext context) =>
+      NotificationListener<ScrollNotification>(
+        onNotification: _onScroll,
+        child: PageView.builder(
+          controller: _pages,
+          itemCount: _count,
+          // The verses on either side stand ready, so none is laid out under
+          // the finger.
+          allowImplicitScrolling: true,
+          onPageChanged: (_) => HapticFeedback.selectionClick(),
+          itemBuilder: (_, k) => _WhenAllowed(
             key: ValueKey(_from + k),
-            host: widget.host,
-            verse: _verse(_from + k),
-            // Only the verse in view moves the sheet up and down.
-            scroll: _from + k == _at ? widget.scroll : null),
+            index: _from + k,
+            allowed: _mayBuild,
+            builder: (_) => ValueListenableBuilder(
+              valueListenable: _at,
+              builder: (_, at, panel) => ListView(
+                // Only the verse in view moves the sheet up and down.
+                controller: _from + k == at ? widget.scroll : null,
+                primary: false,
+                padding:
+                    const EdgeInsets.fromLTRB(Gap.page, 0, Gap.page, Gap.xl),
+                children: [panel!],
+              ),
+              // Built once: coming into view changes nothing in it.
+              child: _VersePanel(host: widget.host, verse: _verse(_from + k)),
+            ),
+          ),
+        ),
       );
 }
 
 class _VersePanel extends StatelessWidget {
-  const _VersePanel(
-      {super.key, required this.host, required this.verse, this.scroll});
+  const _VersePanel({required this.host, required this.verse});
   final BuildContext host;
   final VerseRef verse;
-  final ScrollController? scroll;
 
   @override
   Widget build(BuildContext ctx) {
@@ -1766,7 +1876,7 @@ class _VersePanel extends StatelessWidget {
     final p = Palette.of(ctx);
     final theme = Theme.of(ctx);
     final level = state.levelOf(v);
-    final inPortion = state.portionVerses.contains(v);
+    final inPortion = state.inPortion(v);
     final levelText = !inPortion
         ? t.outsidePortion
         : switch (level) {
@@ -1775,10 +1885,8 @@ class _VersePanel extends StatelessWidget {
             MemoryLevel.steady => t.legendSteady,
             MemoryLevel.mastered => t.legendStrong,
           };
-    return ListView(
-      controller: scroll,
-      primary: false,
-      padding: const EdgeInsets.fromLTRB(Gap.page, 0, Gap.page, Gap.xl),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
           QuranSource.verse(v.surah, v.ayah) +

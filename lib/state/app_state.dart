@@ -390,7 +390,8 @@ class AppState extends ChangeNotifier {
   Future<void> removeParcel(String id) =>
       _saveParcels(parcels.where((e) => e.$1.id != id).toList());
 
-  bool inPortion(VerseRef v) => _portionVerses.contains(v);
+  bool inPortion(VerseRef v) =>
+      _kept('set', () => _portionVerses.toSet()).contains(v);
 
   // ---- tafsir ---------------------------------------------------------------
 
@@ -399,8 +400,11 @@ class AppState extends ChangeNotifier {
       _prefs.getString('$_kTafsir${settings.lang}') ??
       (settings.lang == 'ar' ? 'muyassar' : 'enmukhtasar');
 
-  Future<void> setTafsirBook(String id) =>
-      _prefs.setString('$_kTafsir${settings.lang}', id);
+  Future<void> setTafsirBook(String id) {
+    final saved = _prefs.setString('$_kTafsir${settings.lang}', id);
+    notifyListeners(); // the verses beside this one stand ready too
+    return saved;
+  }
 
   // ---- khatma ---------------------------------------------------------------
 
