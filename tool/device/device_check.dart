@@ -156,25 +156,27 @@ class _TourState extends State<_Tour> {
     final frames = <int>[];
     void note(List<FrameTiming> l) =>
         frames.addAll([for (final f in l) f.buildDuration.inMicroseconds]);
+    WidgetsBinding.instance.addTimingsCallback(note);
     Future<void> step(String name, FutureOr<void> Function() act,
         [int ms = 1600]) async {
       await Future<void>.delayed(const Duration(milliseconds: 1100));
       frames.clear();
       // Also what is done between frames: how late a clock of 4 ms rings.
-      var held = 0;
+      final holds = <(int, int)>[]; // how long, and when after the touch
       final clock = Stopwatch()..start();
       var last = 0;
       final tick = Timer.periodic(const Duration(milliseconds: 4), (_) {
         final now = clock.elapsedMilliseconds;
-        if (now - last - 4 > held) held = now - last - 4;
+        if (now - last > 12) holds.add((now - last - 4, last));
         last = now;
       });
       await act();
       await Future<void>.delayed(Duration(milliseconds: ms + 1100));
       tick.cancel();
       frames.sort();
+      holds.sort((a, b) => b.$1 - a.$1);
       debugPrint('CHECK lag $name: longest frame '
-          '${frames.isEmpty ? 0 : frames.last ~/ 100 / 10}ms, held $held ms, '
+          '${frames.isEmpty ? 0 : frames.last ~/ 100 / 10}ms, held ${holds.take(4).map((h) => '${h.$1}@${h.$2}').join(' ')}, '
           'over16=${frames.where((x) => x > 16000).length}/${frames.length}');
     }
 
@@ -186,7 +188,8 @@ class _TourState extends State<_Tour> {
         if (e.widget is Offstage && (e.widget as Offstage).offstage) return;
         if (e.widget.runtimeType.toString() == kind) {
           final b = e.renderObject;
-          if (b is RenderBox && b.hasSize) box ??= b;
+          // The last one is on the screen in front.
+          if (b is RenderBox && b.hasSize) box = b;
         }
         e.visitChildren(look);
       }

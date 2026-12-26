@@ -9,6 +9,7 @@ import '../models/verse_ref.dart';
 import '../state/app_state.dart';
 import 'mushaf_page.dart';
 import '../widgets/aura.dart';
+import '../widgets/brand.dart';
 
 /// Search helpers: Arabic text is compared without harakat, with the
 /// alef, ya and ta marbuta forms made the same.
@@ -31,6 +32,7 @@ class QuranSearch {
       .trim();
 
   static List<String>? _plainNorm;
+  static bool get ready => _plainNorm != null;
 
   static List<String> _normalizeAll(List<String> l) =>
       [for (final s in l) normalize(s)];
@@ -92,7 +94,9 @@ class _QuranSearchPageState extends State<QuranSearchPage> {
   @override
   void initState() {
     super.initState();
-    QuranSearch.warm();
+    QuranSearch.warm().then((_) {
+      if (mounted) setState(() {});
+    });
   }
 
   void _open(int page, VerseRef? v) {
@@ -112,7 +116,10 @@ class _QuranSearchPageState extends State<QuranSearchPage> {
     final theme = Theme.of(context);
     final pageNo = int.tryParse(_q.trim());
     final surahs = pageNo == null ? QuranSearch.surahs(_q) : const <int>[];
-    final verses = pageNo == null ? QuranSearch.verses(_q) : const <VerseRef>[];
+    // The text is being prepared aside: typing never waits for it.
+    final verses = pageNo == null && QuranSearch.ready
+        ? QuranSearch.verses(_q)
+        : const <VerseRef>[];
     final query = QuranSearch.normalize(_q);
 
     return Aura(
@@ -195,8 +202,13 @@ class _QuranSearchPageState extends State<QuranSearchPage> {
                         if (pageNo == null)
                           Padding(
                             padding: const EdgeInsets.only(bottom: Gap.s),
-                            child: Text(t.resultsCount(verses.length),
-                                style: theme.textTheme.labelMedium),
+                            child: QuranSearch.ready
+                                ? Text(t.resultsCount(verses.length),
+                                    style: theme.textTheme.labelMedium)
+                                : const Padding(
+                                    padding: EdgeInsets.all(Gap.xl),
+                                    child: Center(child: BrandLoader()),
+                                  ),
                           ),
                         for (final v in verses)
                           _VerseResult(
