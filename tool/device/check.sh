@@ -11,6 +11,8 @@ adb shell settings put global hide_error_dialogs 1
 adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS
 adb shell am force-stop com.google.android.apps.nexuslauncher
 adb logcat -c
+# The app's own lines, kept as they come: whatever happens, they are saved.
+( adb logcat -s flutter:V > $O/flutter.txt 2>&1 ) &
 adb shell am start -n $P/.MainActivity
 sleep 1.2; shot opening
 sleep 22; shot today
@@ -24,12 +26,12 @@ adb shell cmd statusbar expand-notifications; sleep 4; shot player-shade
 adb shell dumpsys media_session | grep -A25 -i taahad | head -60 > $O/media.txt
 adb shell cmd statusbar collapse; sleep 3.5; shot reader-paused
 # Swipe through pages while the app records its frame times.
-for i in $(seq 1 60); do adb logcat -d | grep -q "CHECK swipe-now" && break; sleep 1; done
+for i in $(seq 1 60); do grep -q "CHECK swipe-now" $O/flutter.txt && break; sleep 1; done
 for i in $(seq 1 14); do adb shell input swipe 250 1100 850 1100 120; sleep 2; done
 for i in $(seq 1 6); do adb shell input swipe 850 1100 250 1100 90; sleep 0.3; done
 sleep 2; shot reader-after-swipes
 adb shell input swipe 250 1100 850 1100 2500 & S=$!; sleep 1.3; shot reader-mid-swipe; wait $S; sleep 2
-for i in $(seq 1 220); do adb logcat -d | grep -q "CHECK raster" && break; sleep 1; done
+for i in $(seq 1 220); do grep -q "CHECK raster" $O/flutter.txt && break; sleep 1; done
 sleep 3; shot settings
 adb shell input swipe 500 1800 500 300 300; sleep 1; adb shell input swipe 500 1800 500 300 300; sleep 2; shot settings-2
 adb shell input swipe 500 1800 500 300 300; sleep 2; shot settings-3
