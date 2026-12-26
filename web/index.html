@@ -31,8 +31,45 @@
 
   <title>Taahad</title>
   <link rel="manifest" href="manifest.json">
+  <style>
+    /* Until the app is ready: the two dots of تعاهد, moving together and
+       apart, on the green that the app opens with. It lies under the app. */
+    html { background: #004D40; }
+    #wait { position: fixed; inset: 0; pointer-events: none; }
+    #wait div { position: absolute; box-sizing: border-box; }
+    #wait .mark { left: 50%; top: 50%; transform: scale(1.7); }
+    #wait .a, #wait .b, #wait .both, #wait .in {
+      width: 34px; height: 34px; border-radius: 3.1px;
+    }
+    #wait .a, #wait .b, #wait .both { left: -17px; top: -17px; }
+    #wait .a { background: #3C9A8E; animation: a .85s ease-in-out infinite alternate; }
+    #wait .b { background: #2C8A7E; animation: b .85s ease-in-out infinite alternate; }
+    #wait .both { overflow: hidden; animation: a .85s ease-in-out infinite alternate; }
+    #wait .in { left: 0; top: 0; background: #EAF6F4; animation: in .85s ease-in-out infinite alternate; }
+    @keyframes a {
+      from { transform: translate(-19.28px, 6.87px) rotate(45deg); }
+      to { transform: translate(-11.02px, 3.93px) rotate(45deg); }
+    }
+    @keyframes b {
+      from { transform: translate(19.28px, -6.87px) rotate(45deg); }
+      to { transform: translate(11.02px, -3.93px) rotate(45deg); }
+    }
+    @keyframes in {
+      from { transform: translate(17.55px, -36.98px); }
+      to { transform: translate(10.03px, -21.14px); }
+    }
+  </style>
 </head>
 <body>
+  <div id="wait" aria-hidden="true"><div class="mark">
+    <div class="a"></div><div class="b"></div><div class="both"><div class="in"></div></div>
+  </div></div>
+  <script>
+    addEventListener('flutter-first-frame', function () {
+      document.getElementById('wait').remove();
+      document.documentElement.style.background = "none";
+    }, { once: true });
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

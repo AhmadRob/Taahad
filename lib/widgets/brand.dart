@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -458,8 +459,9 @@ class _GlyphPainter extends CustomPainter {
 
 /// Waiting: the two dots move together and apart.
 class BrandLoader extends StatefulWidget {
-  const BrandLoader({super.key, this.width = 56});
+  const BrandLoader({super.key, this.width = 56, this.ink});
   final double width;
+  final MarkInk? ink;
 
   @override
   State<BrandLoader> createState() => _BrandLoaderState();
@@ -478,14 +480,86 @@ class _BrandLoaderState extends State<BrandLoader>
   }
 
   @override
-  Widget build(BuildContext context) => AnimatedBuilder(
-        animation: _c,
-        builder: (_, __) => TaahadMark(
-          closeness: Curves.easeInOut.transform(_c.value),
-          width: widget.width,
-          duration: Duration.zero,
+  Widget build(BuildContext context) => RepaintBoundary(
+        // On its own layer: only the two dots are drawn again as they move.
+        child: AnimatedBuilder(
+          animation: _c,
+          builder: (_, __) => TaahadMark(
+            closeness: Curves.easeInOut.transform(_c.value),
+            width: widget.width,
+            ink: widget.ink,
+            duration: Duration.zero,
+          ),
         ),
       );
+}
+
+/// Shows [child], and the two dots in its place while [loading]. A wait too
+/// short to notice shows nothing, so the button does not blink at each verse.
+class LoadingMark extends StatefulWidget {
+  const LoadingMark(
+      {super.key,
+      required this.loading,
+      required this.child,
+      this.size = 18,
+      this.ink,
+      this.after = const Duration(milliseconds: 300)});
+  final bool loading;
+  final Widget child;
+
+  /// The room it takes in its row; the dots may reach a little past it.
+  final double size;
+  final MarkInk? ink;
+  final Duration after;
+
+  @override
+  State<LoadingMark> createState() => _LoadingMarkState();
+}
+
+class _LoadingMarkState extends State<LoadingMark> {
+  Timer? _timer;
+  bool _show = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _follow();
+  }
+
+  @override
+  void didUpdateWidget(LoadingMark old) {
+    super.didUpdateWidget(old);
+    if (old.loading != widget.loading) _follow();
+  }
+
+  void _follow() {
+    _timer?.cancel();
+    _show = false;
+    if (!widget.loading) return;
+    _timer = Timer(widget.after, () {
+      if (mounted) setState(() => _show = true);
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_show) return widget.child;
+    final wide = widget.size * 1.4;
+    return SizedBox.square(
+      dimension: widget.size,
+      child: OverflowBox(
+        maxWidth: wide,
+        maxHeight: wide,
+        child: Center(child: BrandLoader(width: wide, ink: widget.ink)),
+      ),
+    );
+  }
 }
 
 /// A choice in a list: an empty diamond, filled when chosen.

@@ -2,7 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
-import 'package:flutter/material.dart' show Brightness;
+import 'package:flutter/material.dart'
+    show Brightness, Center, Directionality, Size, SizedBox, TextDirection;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quran/quran.dart' as q;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -28,6 +29,8 @@ import 'package:taahad/services/question_generator.dart';
 import 'package:taahad/state/app_state.dart';
 import 'package:taahad/data/hizb.dart';
 import 'package:taahad/pages/quran_search_page.dart';
+import 'package:taahad/widgets/brand.dart';
+import 'package:taahad/widgets/mark.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -108,6 +111,29 @@ void main() {
       await state.settle();
       expect(told, 1);
     });
+  });
+
+  testWidgets('the two dots show only for a wait long enough to notice',
+      (tester) async {
+    Future<void> show(bool loading) => tester.pumpWidget(Directionality(
+        textDirection: TextDirection.rtl,
+        child: Center(
+            child: LoadingMark(
+                loading: loading,
+                ink: MarkInk.reverse,
+                child: const SizedBox.square(dimension: 18)))));
+    await show(true);
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.byType(BrandLoader), findsNothing);
+    await show(false);
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byType(BrandLoader), findsNothing);
+    await show(true);
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byType(BrandLoader), findsOneWidget);
+    expect(tester.getSize(find.byType(LoadingMark)), const Size(18, 18));
+    await show(false);
+    expect(find.byType(BrandLoader), findsNothing);
   });
 
   group('No needless work', () {

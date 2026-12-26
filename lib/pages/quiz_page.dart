@@ -480,12 +480,9 @@ class _ListenButton extends StatelessWidget {
         final active = Recitation.isActive(key, snap.data);
         return TextButton.icon(
           onPressed: () => active ? Recitation.stop() : Recitation.play(verse),
-          icon: active && Recitation.isLoading(snap.data)
-              ? const SizedBox(
-                  width: 16,
-                  height: 16,
-                  child: CircularProgressIndicator(strokeWidth: 2))
-              : SoundIcon(playing: active, size: 18),
+          icon: LoadingMark(
+              loading: active && Recitation.isLoading(snap.data),
+              child: SoundIcon(playing: active, size: 18)),
           label: Text(label),
         );
       },

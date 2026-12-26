@@ -19,6 +19,7 @@ import '../data/tafsir_data.dart';
 import '../models/verse_ref.dart';
 import '../services/page_fonts.dart';
 import '../services/reader_player.dart';
+import '../services/recitation.dart';
 import '../services/similar_verses.dart';
 import '../state/app_state.dart';
 import '../widgets/ask.dart';
@@ -759,10 +760,16 @@ class _PlayerPill extends StatelessWidget {
                 width: 40,
                 height: 40,
                 child: Center(
-                    child: SoundIcon(
-                        playing: player.playing,
-                        color: p.onAccent,
-                        size: 18)),
+                    child: StreamBuilder(
+                        stream: Recitation.state,
+                        builder: (_, snap) => LoadingMark(
+                            loading: player.playing &&
+                                Recitation.isLoading(snap.data),
+                            ink: MarkInk.single(p.onAccent),
+                            child: SoundIcon(
+                                playing: player.playing,
+                                color: p.onAccent,
+                                size: 18)))),
               ),
             ),
           ),
@@ -971,7 +978,10 @@ class _MushafPageViewState extends State<MushafPageView> {
     QpcData.load().then((_) {
       if (mounted) setState(() {});
     });
-    PageFonts.ensure(widget.page).then((_) => _fontReady());
+    PageFonts.ensure(widget.page).then((ok) {
+      if (!ok && mounted) setState(() => _noFont = true); // offline
+      _fontReady();
+    });
     PageFonts.ready.addListener(_fontReady);
   }
 
@@ -984,6 +994,7 @@ class _MushafPageViewState extends State<MushafPageView> {
   // Redraw as soon as this page's font is in (one frame later, so the
   // engine has it registered and no line is laid out without it).
   late bool _wasLoaded = PageFonts.isLoaded(widget.page);
+  bool _noFont = false;
   void _fontReady() {
     if (!mounted || _wasLoaded || !PageFonts.isLoaded(widget.page)) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -1057,7 +1068,25 @@ class _MushafPageViewState extends State<MushafPageView> {
             height: 30,
             constraints: const BoxConstraints(minWidth: 56),
             alignment: Alignment.center,
-            child: _PageNumber(page: w.page, color: p.accent),
+            // The page can be read while its own font is on the way; the two
+            // dots beside the number say that it is coming.
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const SizedBox(width: 30),
+                _PageNumber(page: w.page, color: p.accent),
+                SizedBox(
+                  width: 30,
+                  child: Center(
+                    child: LoadingMark(
+                        loading: exact && !fontIn && !_noFont,
+                        after: const Duration(milliseconds: 500),
+                        size: 16,
+                        child: const SizedBox.square(dimension: 16)),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -1945,7 +1974,22 @@ class _OfflineRowState extends State<OfflineMushafRow> {
           ),
           if (_progress != null) ...[
             const SizedBox(height: Gap.s),
-            LinearProgressIndicator(value: _progress! / 604, color: widget.color),
+            // The two dots come together as the pages come in.
+            Row(
+              children: [
+                TaahadMark(closeness: _progress! / 604, width: 30),
+                const SizedBox(width: Gap.m),
+                Expanded(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(99),
+                    child: LinearProgressIndicator(
+                        value: _progress! / 604,
+                        minHeight: 4,
+                        color: widget.color),
+                  ),
+                ),
+              ],
+            ),
           ],
         ],
       ),

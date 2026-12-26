@@ -8,6 +8,7 @@ import '../data/hadiths.dart';
 import '../data/quran_source.dart';
 import '../services/recitation.dart';
 import '../state/app_state.dart';
+import '../widgets/brand.dart';
 import '../widgets/common.dart';
 
 /// Surat al-Kahf for Friday: the text in Mushaf script, with recitation.
@@ -52,12 +53,9 @@ class _KahfPageState extends State<KahfPage> {
                 child: TextButton.icon(
                   onPressed: () =>
                       active ? Recitation.stop() : Recitation.playSurah(s),
-                  icon: active && Recitation.isLoading(snap.data)
-                      ? const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2))
-                      : SoundIcon(playing: active, size: 18),
+                  icon: LoadingMark(
+              loading: active && Recitation.isLoading(snap.data),
+              child: SoundIcon(playing: active, size: 18)),
                   label: Text(active ? t.stopAudio : t.listen),
                 ),
               );
