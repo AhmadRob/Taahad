@@ -1,0 +1,609 @@
+AUDIT pages read: 604
+AUDIT pages where kerning moves words: 604 | places: 604
+AUDIT not on the first line: 0
+AUDIT words touching, kerning on: 457 | kerning off: 1
+AUDIT letters missing: 0 | other rules: []
+PAGE 1 kerned [(2, '1:1', -616)] touch_on [(2, '1:1', '0xfc41', '0xfc42', 25)] touch_off [] missing [] odd widths [6.684, 11.81, 12.023, 11.418, 5.279] median 9.31
+PAGE 2 kerned [(3, '2:1', -616)] touch_on [(3, '2:1', '0xfc41', '0xfc42', 43)] touch_off [] missing [] odd widths [9.124, 8.977, 5.389] median 11.621
+PAGE 3 kerned [(1, '2:6', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.603
+PAGE 4 kerned [(1, '2:17', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.6
+PAGE 5 kerned [(1, '2:25', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.532
+PAGE 6 kerned [(1, '2:30', -616)] touch_on [(1, '2:30', '0xfc41', '0xfc42', 32)] touch_off [] missing [] odd widths [] median 15.644
+PAGE 7 kerned [(1, '2:38', -616)] touch_on [(1, '2:38', '0xfc41', '0xfc42', 177)] touch_off [] missing [] odd widths [] median 15.698
+PAGE 8 kerned [(1, '2:49', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.618
+PAGE 9 kerned [(1, '2:58', -616)] touch_on [(1, '2:58', '0xfc41', '0xfc42', 80)] touch_off [] missing [] odd widths [] median 15.542
+PAGE 10 kerned [(1, '2:62', -616)] touch_on [(1, '2:62', '0xfc41', '0xfc42', 29)] touch_off [] missing [] odd widths [] median 15.554
+PAGE 11 kerned [(1, '2:70', -616)] touch_on [(1, '2:70', '0xfc41', '0xfc42', 45)] touch_off [] missing [] odd widths [] median 15.617
+PAGE 12 kerned [(1, '2:77', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.588
+PAGE 13 kerned [(1, '2:84', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.602
+PAGE 14 kerned [(1, '2:89', -616)] touch_on [(1, '2:89', '0xfc41', '0xfc42', 37)] touch_off [] missing [] odd widths [] median 15.467
+PAGE 15 kerned [(1, '2:94', -616)] touch_on [(1, '2:94', '0xfc41', '0xfc42', 98)] touch_off [] missing [] odd widths [] median 15.618
+PAGE 16 kerned [(1, '2:102', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.536
+PAGE 17 kerned [(1, '2:106', -616)] touch_on [(1, '2:106', '0xfc41', '0xfc42', 29)] touch_off [] missing [] odd widths [] median 15.523
+PAGE 18 kerned [(1, '2:113', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.57
+PAGE 19 kerned [(1, '2:120', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.557
+PAGE 20 kerned [(1, '2:127', -616)] touch_on [(1, '2:127', '0xfc41', '0xfc42', 26)] touch_off [] missing [] odd widths [] median 15.62
+PAGE 21 kerned [(1, '2:135', -616)] touch_on [(1, '2:135', '0xfc41', '0xfc42', 77)] touch_off [] missing [] odd widths [] median 15.6
+PAGE 22 kerned [(1, '2:142', -616)] touch_on [(1, '2:142', '0xfc41', '0xfc42', 29)] touch_off [] missing [] odd widths [] median 15.534
+PAGE 23 kerned [(1, '2:146', -616)] touch_on [(1, '2:146', '0xfc41', '0xfc42', 20)] touch_off [] missing [] odd widths [] median 15.562
+PAGE 24 kerned [(1, '2:154', -616)] touch_on [(1, '2:154', '0xfc41', '0xfc42', 58)] touch_off [] missing [] odd widths [] median 15.572
+PAGE 25 kerned [(1, '2:164', -616)] touch_on [(1, '2:164', '0xfc41', '0xfc42', 66)] touch_off [] missing [] odd widths [] median 15.58
+PAGE 26 kerned [(1, '2:170', -616)] touch_on [(1, '2:170', '0xfc41', '0xfc42', 131)] touch_off [] missing [] odd widths [] median 15.567
+PAGE 27 kerned [(1, '2:177', -616)] touch_on [(1, '2:177', '0xfc41', '0xfc42', 13)] touch_off [] missing [] odd widths [] median 15.612
+PAGE 28 kerned [(1, '2:182', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.526
+PAGE 29 kerned [(1, '2:187', -616)] touch_on [(1, '2:187', '0xfc41', '0xfc42', 31)] touch_off [] missing [] odd widths [] median 15.526
+PAGE 30 kerned [(1, '2:191', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.659
+PAGE 31 kerned [(1, '2:197', -616)] touch_on [(1, '2:197', '0xfc41', '0xfc42', 22)] touch_off [] missing [] odd widths [] median 15.488
+PAGE 32 kerned [(1, '2:203', -616)] touch_on [(1, '2:203', '0xfc41', '0xfc42', 69)] touch_off [] missing [] odd widths [] median 15.544
+PAGE 33 kerned [(1, '2:211', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.612
+PAGE 34 kerned [(1, '2:216', -616)] touch_on [(1, '2:216', '0xfc41', '0xfc42', 33)] touch_off [] missing [] odd widths [] median 15.644
+PAGE 35 kerned [(1, '2:220', -616)] touch_on [(1, '2:220', '0xfc41', '0xfc42', 13)] touch_off [] missing [] odd widths [] median 15.629
+PAGE 36 kerned [(1, '2:225', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.595
+PAGE 37 kerned [(1, '2:231', -616)] touch_on [(1, '2:231', '0xfc41', '0xfc42', 92)] touch_off [] missing [] odd widths [] median 15.606
+PAGE 38 kerned [(1, '2:234', -616)] touch_on [(1, '2:234', '0xfc41', '0xfc42', 45)] touch_off [] missing [] odd widths [] median 15.571
+PAGE 39 kerned [(1, '2:238', -616)] touch_on [(1, '2:238', '0xfc41', '0xfc42', 31)] touch_off [] missing [] odd widths [] median 15.606
+PAGE 40 kerned [(1, '2:246', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.562
+PAGE 41 kerned [(1, '2:249', -616)] touch_on [(1, '2:249', '0xfc41', '0xfc42', 87)] touch_off [] missing [] odd widths [] median 15.564
+PAGE 42 kerned [(1, '2:253', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.575
+PAGE 43 kerned [(1, '2:257', -616)] touch_on [(1, '2:257', '0xfc41', '0xfc42', 45)] touch_off [] missing [] odd widths [] median 15.535
+PAGE 44 kerned [(1, '2:260', -616)] touch_on [(1, '2:260', '0xfc41', '0xfc42', 17)] touch_off [] missing [] odd widths [] median 15.56
+PAGE 45 kerned [(1, '2:265', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.59
+PAGE 46 kerned [(1, '2:270', -616)] touch_on [(1, '2:270', '0xfc41', '0xfc42', 70)] touch_off [] missing [] odd widths [] median 15.565
+PAGE 47 kerned [(1, '2:275', -616)] touch_on [(1, '2:275', '0xfc41', '0xfc42', 47)] touch_off [] missing [] odd widths [] median 15.574
+PAGE 48 kerned [(1, '2:282', -616)] touch_on [(1, '2:282', '0xfc41', '0xfc42', 111)] touch_off [] missing [] odd widths [] median 15.569
+PAGE 49 kerned [(1, '2:283', -616)] touch_on [(1, '2:283', '0xfc41', '0xfc42', 17)] touch_off [] missing [] odd widths [] median 15.599
+PAGE 50 kerned [(3, '3:1', -616)] touch_on [(3, '3:1', '0xfc41', '0xfc42', 15)] touch_off [] missing [] odd widths [] median 15.592
+PAGE 51 kerned [(1, '3:10', -616)] touch_on [(1, '3:10', '0xfc41', '0xfc42', 56)] touch_off [] missing [] odd widths [] median 15.568
+PAGE 52 kerned [(1, '3:16', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.593
+PAGE 53 kerned [(1, '3:23', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.567
+PAGE 54 kerned [(1, '3:30', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.691
+PAGE 55 kerned [(1, '3:38', -616)] touch_on [(1, '3:38', '0xfc41', '0xfc42', 74)] touch_off [] missing [] odd widths [] median 15.586
+PAGE 56 kerned [(1, '3:46', -616)] touch_on [(1, '3:46', '0xfc41', '0xfc42', 22)] touch_off [] missing [] odd widths [] median 15.6
+PAGE 57 kerned [(1, '3:53', -616)] touch_on [(1, '3:53', '0xfc41', '0xfc42', 58)] touch_off [] missing [] odd widths [] median 15.568
+PAGE 58 kerned [(1, '3:62', -616)] touch_on [(1, '3:62', '0xfc41', '0xfc42', 28)] touch_off [] missing [] odd widths [] median 15.599
+PAGE 59 kerned [(1, '3:71', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.598
+PAGE 60 kerned [(1, '3:78', -616)] touch_on [(1, '3:78', '0xfc41', '0xfc42', 74)] touch_off [] missing [] odd widths [] median 15.56
+PAGE 61 kerned [(1, '3:84', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.589
+PAGE 62 kerned [(1, '3:92', -616)] touch_on [(1, '3:92', '0xfc41', '0xfc42', 15)] touch_off [] missing [] odd widths [] median 15.565
+PAGE 63 kerned [(1, '3:101', -616)] touch_on [(1, '3:101', '0xfc41', '0xfc42', 67)] touch_off [] missing [] odd widths [] median 15.586
+PAGE 64 kerned [(1, '3:109', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.606
+PAGE 65 kerned [(1, '3:116', -616)] touch_on [(1, '3:116', '0xfc41', '0xfc42', 19)] touch_off [] missing [] odd widths [] median 15.576
+PAGE 66 kerned [(1, '3:122', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.593
+PAGE 67 kerned [(1, '3:133', -616)] touch_on [(1, '3:133', '0xfc41', '0xfc42', 15)] touch_off [] missing [] odd widths [] median 15.578
+PAGE 68 kerned [(1, '3:141', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.604
+PAGE 69 kerned [(1, '3:149', -616)] touch_on [(1, '3:149', '0xfc41', '0xfc42', 31)] touch_off [] missing [] odd widths [] median 15.535
+PAGE 70 kerned [(1, '3:154', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.556
+PAGE 71 kerned [(1, '3:158', -616)] touch_on [(1, '3:158', '0xfc41', '0xfc42', 25)] touch_off [] missing [] odd widths [] median 15.538
+PAGE 72 kerned [(1, '3:166', -616)] touch_on [(1, '3:166', '0xfc41', '0xfc42', 41)] touch_off [] missing [] odd widths [] median 15.61
+PAGE 73 kerned [(1, '3:174', -616)] touch_on [(1, '3:174', '0xfc41', '0xfc42', 27)] touch_off [] missing [] odd widths [] median 15.404
+PAGE 74 kerned [(1, '3:181', -616)] touch_on [(1, '3:181', '0xfc41', '0xfc42', 43)] touch_off [] missing [] odd widths [] median 15.52
+PAGE 75 kerned [(1, '3:187', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.57
+PAGE 76 kerned [(1, '3:195', -616)] touch_on [(1, '3:195', '0xfc41', '0xfc42', 37)] touch_off [] missing [] odd widths [] median 15.516
+PAGE 77 kerned [(2, '4:1', -616)] touch_on [(2, '4:1', '0xfc41', '0xfc42', 200)] touch_off [] missing [] odd widths [] median 15.618
+PAGE 78 kerned [(1, '4:7', -616)] touch_on [(1, '4:7', '0xfc41', '0xfc42', 19)] touch_off [] missing [] odd widths [] median 15.53
+PAGE 79 kerned [(1, '4:12', -616)] touch_on [(1, '4:12', '0xfc41', '0xfc42', 53)] touch_off [] missing [] odd widths [] median 15.543
+PAGE 80 kerned [(1, '4:15', -616)] touch_on [(1, '4:15', '0xfc41', '0xfc42', 91)] touch_off [] missing [] odd widths [] median 15.57
+PAGE 81 kerned [(1, '4:20', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.535
+PAGE 82 kerned [(1, '4:24', -616)] touch_on [(1, '4:24', '0xfc41', '0xfc42', 45)] touch_off [] missing [] odd widths [] median 15.543
+PAGE 83 kerned [(1, '4:27', -616)] touch_on [(1, '4:27', '0xfc41', '0xfc42', 49)] touch_off [] missing [] odd widths [] median 15.558
+PAGE 84 kerned [(1, '4:34', -616)] touch_on [(1, '4:34', '0xfc41', '0xfc42', 22)] touch_off [] missing [] odd widths [] median 15.555
+PAGE 85 kerned [(1, '4:38', -616)] touch_on [(1, '4:38', '0xfc41', '0xfc42', 90)] touch_off [] missing [] odd widths [] median 15.579
+PAGE 86 kerned [(1, '4:45', -616)] touch_on [(1, '4:45', '0xfc41', '0xfc42', 57)] touch_off [] missing [] odd widths [] median 15.569
+PAGE 87 kerned [(1, '4:52', -616)] touch_on [(1, '4:52', '0xfc41', '0xfc42', 16)] touch_off [] missing [] odd widths [] median 15.634
+PAGE 88 kerned [(1, '4:60', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.522
+PAGE 89 kerned [(1, '4:66', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.542
+PAGE 90 kerned [(1, '4:75', -616)] touch_on [(1, '4:75', '0xfc41', '0xfc42', 226)] touch_off [] missing [] odd widths [] median 15.635
+PAGE 91 kerned [(1, '4:80', -616)] touch_on [(1, '4:80', '0xfc41', '0xfc42', 45)] touch_off [] missing [] odd widths [] median 15.576
+PAGE 92 kerned [(1, '4:87', -616)] touch_on [(1, '4:87', '0xfc41', '0xfc42', 20)] touch_off [] missing [] odd widths [] median 15.618
+PAGE 93 kerned [(1, '4:92', -616)] touch_on [(1, '4:92', '0xfc41', '0xfc42', 79)] touch_off [] missing [] odd widths [] median 15.488
+PAGE 94 kerned [(1, '4:95', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.603
+PAGE 95 kerned [(1, '4:102', -616)] touch_on [(1, '4:102', '0xfc41', '0xfc42', 76)] touch_off [] missing [] odd widths [] median 15.59
+PAGE 96 kerned [(1, '4:106', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.545
+PAGE 97 kerned [(1, '4:114', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.538
+PAGE 98 kerned [(1, '4:122', -616)] touch_on [(1, '4:122', '0xfc41', '0xfc42', 17)] touch_off [] missing [] odd widths [] median 15.568
+PAGE 99 kerned [(1, '4:128', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.564
+PAGE 100 kerned [(1, '4:135', -616)] touch_on [(1, '4:135', '0xfc41', '0xfc42', 64)] touch_off [] missing [] odd widths [] median 15.554
+PAGE 101 kerned [(1, '4:141', -616)] touch_on [(1, '4:141', '0xfc41', '0xfc42', 68)] touch_off [] missing [] odd widths [] median 15.558
+PAGE 102 kerned [(1, '4:148', -616)] touch_on [(1, '4:148', '0xfc41', '0xfc42', 14)] touch_off [] missing [] odd widths [] median 15.519
+PAGE 103 kerned [(1, '4:155', -616)] touch_on [(1, '4:155', '0xfc41', '0xfc42', 110)] touch_off [] missing [] odd widths [] median 15.595
+PAGE 104 kerned [(1, '4:163', -616)] touch_on [(1, '4:163', '0xfc41', '0xfc42', 23)] touch_off [] missing [] odd widths [] median 15.556
+PAGE 105 kerned [(1, '4:171', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.545
+PAGE 106 kerned [(1, '4:176', -616)] touch_on [(1, '4:176', '0xfc41', '0xfc42', 64)] touch_off [] missing [] odd widths [] median 15.553
+PAGE 107 kerned [(1, '5:3', -616)] touch_on [(1, '5:3', '0xfc41', '0xfc42', 47)] touch_off [] missing [] odd widths [] median 15.592
+PAGE 108 kerned [(1, '5:6', -616)] touch_on [(1, '5:6', '0xfc41', '0xfc42', 210)] touch_off [] missing [] odd widths [] median 15.569
+PAGE 109 kerned [(1, '5:10', -616)] touch_on [(1, '5:10', '0xfc41', '0xfc42', 23)] touch_off [] missing [] odd widths [] median 15.506
+PAGE 110 kerned [(1, '5:14', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.511
+PAGE 111 kerned [(1, '5:18', -616)] touch_on [(1, '5:18', '0xfc41', '0xfc42', 17)] touch_off [] missing [] odd widths [] median 15.545
+PAGE 112 kerned [(1, '5:24', -616)] touch_on [(1, '5:24', '0xfc41', '0xfc42', 106)] touch_off [] missing [] odd widths [] median 15.552
+PAGE 113 kerned [(1, '5:32', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.555
+PAGE 114 kerned [(1, '5:37', -616)] touch_on [(1, '5:37', '0xfc41', '0xfc42', 19)] touch_off [] missing [] odd widths [] median 15.546
+PAGE 115 kerned [(1, '5:42', -616)] touch_on [(1, '5:42', '0xfc41', '0xfc42', 63)] touch_off [] missing [] odd widths [] median 15.57
+PAGE 116 kerned [(1, '5:46', -616)] touch_on [(1, '5:46', '0xfc41', '0xfc42', 49)] touch_off [] missing [] odd widths [] median 15.596
+PAGE 117 kerned [(1, '5:51', -616)] touch_on [(1, '5:51', '0xfc41', '0xfc42', 58)] touch_off [] missing [] odd widths [] median 15.604
+PAGE 118 kerned [(1, '5:58', -616)] touch_on [(1, '5:58', '0xfc41', '0xfc42', 120)] touch_off [] missing [] odd widths [] median 15.617
+PAGE 119 kerned [(1, '5:65', -616)] touch_on [(1, '5:65', '0xfc41', '0xfc42', 20)] touch_off [] missing [] odd widths [] median 15.579
+PAGE 120 kerned [(1, '5:71', -616)] touch_on [(1, '5:71', '0xfc41', '0xfc42', 215)] touch_off [] missing [] odd widths [] median 15.583
+PAGE 121 kerned [(1, '5:78', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.528
+PAGE 122 kerned [(1, '5:84', -616)] touch_on [(1, '5:84', '0xfc41', '0xfc42', 261)] touch_off [] missing [] odd widths [] median 15.561
+PAGE 123 kerned [(1, '5:91', -616)] touch_on [(1, '5:91', '0xfc41', '0xfc42', 93)] touch_off [] missing [] odd widths [] median 15.525
+PAGE 124 kerned [(1, '5:96', -616)] touch_on [(1, '5:96', '0xfc41', '0xfc42', 26)] touch_off [] missing [] odd widths [] median 15.533
+PAGE 125 kerned [(1, '5:104', -616)] touch_on [(1, '5:104', '0xfc41', '0xfc42', 147)] touch_off [] missing [] odd widths [] median 15.58
+PAGE 126 kerned [(1, '5:109', -616)] touch_on [(1, '5:109', '0xfc41', '0xfc42', 29)] touch_off [] missing [] odd widths [] median 15.565
+PAGE 127 kerned [(1, '5:114', -616)] touch_on [(1, '5:114', '0xfc41', '0xfc42', 64)] touch_off [] missing [] odd widths [] median 15.608
+PAGE 128 kerned [(3, '6:1', -616)] touch_on [(3, '6:1', '0xfc41', '0xfc42', 69)] touch_off [] missing [] odd widths [] median 15.609
+PAGE 129 kerned [(1, '6:9', -616)] touch_on [(1, '6:9', '0xfc41', '0xfc42', 52)] touch_off [] missing [] odd widths [] median 15.581
+PAGE 130 kerned [(1, '6:19', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.606
+PAGE 131 kerned [(1, '6:28', -616)] touch_on [(1, '6:28', '0xfc41', '0xfc42', 106)] touch_off [] missing [] odd widths [] median 15.596
+PAGE 132 kerned [(1, '6:36', -616)] touch_on [(1, '6:36', '0xfc41', '0xfc42', 40)] touch_off [] missing [] odd widths [] median 15.608
+PAGE 133 kerned [(1, '6:45', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.615
+PAGE 134 kerned [(1, '6:53', -616)] touch_on [(1, '6:53', '0xfc41', '0xfc42', 87)] touch_off [] missing [] odd widths [] median 15.554
+PAGE 135 kerned [(1, '6:60', -616)] touch_on [(1, '6:60', '0xfc41', '0xfc42', 19)] touch_off [] missing [] odd widths [] median 15.642
+PAGE 136 kerned [(1, '6:69', -616)] touch_on [(1, '6:69', '0xfc41', '0xfc42', 38)] touch_off [] missing [] odd widths [] median 15.534
+PAGE 137 kerned [(1, '6:74', -616)] touch_on [(1, '6:74', '0xfc41', '0xfc42', 33)] touch_off [] missing [] odd widths [] median 15.531
+PAGE 138 kerned [(1, '6:82', -616)] touch_on [(1, '6:82', '0xfc41', '0xfc42', 17)] touch_off [] missing [] odd widths [] median 15.563
+PAGE 139 kerned [(1, '6:91', -616)] touch_on [(1, '6:91', '0xfc41', '0xfc42', 136)] touch_off [] missing [] odd widths [] median 15.573
+PAGE 140 kerned [(1, '6:95', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.573
+PAGE 141 kerned [(1, '6:102', -616)] touch_on [(1, '6:102', '0xfc41', '0xfc42', 25)] touch_off [] missing [] odd widths [] median 15.525
+PAGE 142 kerned [(1, '6:111', -616)] touch_on [(1, '6:111', '0xfc41', '0xfc42', 28)] touch_off [] missing [] odd widths [] median 15.566
+PAGE 143 kerned [(1, '6:119', -616)] touch_on [(1, '6:119', '0xfc41', '0xfc42', 202)] touch_off [] missing [] odd widths [] median 15.569
+PAGE 144 kerned [(1, '6:125', -616)] touch_on [(1, '6:125', '0xfc41', '0xfc42', 38)] touch_off [] missing [] odd widths [] median 15.556
+PAGE 145 kerned [(1, '6:131', -616)] touch_on [(1, '6:131', '0xfc41', '0xfc42', 58)] touch_off [] missing [] odd widths [] median 15.567
+PAGE 146 kerned [(1, '6:138', -616)] touch_on [(1, '6:138', '0xfc41', '0xfc42', 70)] touch_off [] missing [] odd widths [] median 15.554
+PAGE 147 kerned [(1, '6:143', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.511
+PAGE 148 kerned [(1, '6:147', -616)] touch_on [(1, '6:147', '0xfc41', '0xfc42', 22)] touch_off [] missing [] odd widths [] median 15.533
+PAGE 149 kerned [(1, '6:152', -616)] touch_on [(1, '6:152', '0xfc41', '0xfc42', 88)] touch_off [] missing [] odd widths [] median 15.558
+PAGE 150 kerned [(1, '6:158', -616)] touch_on [(1, '6:158', '0xfc41', '0xfc42', 87)] touch_off [] missing [] odd widths [] median 15.56
+PAGE 151 kerned [(3, '7:1', -616)] touch_on [(3, '7:1', '0xfc41', '0xfc42', 20)] touch_off [] missing [] odd widths [] median 15.564
+PAGE 152 kerned [(1, '7:12', -616)] touch_on [(1, '7:12', '0xfc41', '0xfc42', 42)] touch_off [] missing [] odd widths [] median 15.589
+PAGE 153 kerned [(1, '7:23', -616)] touch_on [(1, '7:23', '0xfc41', '0xfc42', 22)] touch_off [] missing [] odd widths [] median 15.566
+PAGE 154 kerned [(1, '7:31', -616)] touch_on [(1, '7:31', '0xfc41', '0xfc42', 29)] touch_off [] missing [] odd widths [] median 15.596
+PAGE 155 kerned [(1, '7:38', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.534
+PAGE 156 kerned [(1, '7:44', -616)] touch_on [(1, '7:44', '0xfc41', '0xfc42', 70)] touch_off [] missing [] odd widths [] median 15.581
+PAGE 157 kerned [(1, '7:52', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.554
+PAGE 158 kerned [(1, '7:58', -616)] touch_on [(1, '7:58', '0xfc41', '0xfc42', 14)] touch_off [] missing [] odd widths [] median 15.571
+PAGE 159 kerned [(1, '7:68', -616)] touch_on [(1, '7:68', '0xfc41', '0xfc42', 124)] touch_off [] missing [] odd widths [] median 15.479
+PAGE 160 kerned [(1, '7:74', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.487
+PAGE 161 kerned [(1, '7:82', -616)] touch_on [(1, '7:82', '0xfc41', '0xfc42', 74)] touch_off [] missing [] odd widths [] median 15.494
+PAGE 162 kerned [(1, '7:88', -616)] touch_on [(1, '7:88', '0xfc41', '0xfc42', 24)] touch_off [] missing [] odd widths [] median 15.52
+PAGE 163 kerned [(1, '7:96', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.522
+PAGE 164 kerned [(1, '7:105', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.601
+PAGE 165 kerned [(1, '7:121', -616)] touch_on [(1, '7:121', '0xfc41', '0xfc42', 33)] touch_off [] missing [] odd widths [] median 15.568
+PAGE 166 kerned [(1, '7:131', -616)] touch_on [(1, '7:131', '0xfc41', '0xfc42', 48)] touch_off [] missing [] odd widths [] median 15.458
+PAGE 167 kerned [(1, '7:138', -616)] touch_on [(1, '7:138', '0xfc41', '0xfc42', 71)] touch_off [] missing [] odd widths [] median 15.525
+PAGE 168 kerned [(1, '7:144', -616)] touch_on [(1, '7:144', '0xfc41', '0xfc42', 99)] touch_off [] missing [] odd widths [] median 15.473
+PAGE 169 kerned [(1, '7:150', -616)] touch_on [(1, '7:150', '0xfc41', '0xfc42', 94)] touch_off [] missing [] odd widths [] median 15.524
+PAGE 170 kerned [(1, '7:156', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.499
+PAGE 171 kerned [(1, '7:160', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.529
+PAGE 172 kerned [(1, '7:164', -616)] touch_on [(1, '7:164', '0xfc41', '0xfc42', 102)] touch_off [] missing [] odd widths [] median 15.518
+PAGE 173 kerned [(1, '7:171', -616)] touch_on [(1, '7:171', '0xfc41', '0xfc42', 82)] touch_off [] missing [] odd widths [] median 15.533
+PAGE 174 kerned [(1, '7:179', -616)] touch_on [(1, '7:179', '0xfc41', '0xfc42', 76)] touch_off [] missing [] odd widths [] median 15.603
+PAGE 175 kerned [(1, '7:188', -616)] touch_on [(1, '7:188', '0xfc41', '0xfc42', 29)] touch_off [] missing [] odd widths [] median 15.498
+PAGE 176 kerned [(1, '7:196', -616)] touch_on [(1, '7:196', '0xfc41', '0xfc42', 50)] touch_off [] missing [] odd widths [] median 15.504
+PAGE 177 kerned [(3, '8:1', -616)] touch_on [(3, '8:1', '0xfc41', '0xfc42', 18)] touch_off [] missing [] odd widths [] median 15.541
+PAGE 178 kerned [(1, '8:9', -616)] touch_on [(1, '8:9', '0xfc41', '0xfc42', 16)] touch_off [] missing [] odd widths [] median 15.513
+PAGE 179 kerned [(1, '8:17', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.498
+PAGE 180 kerned [(1, '8:26', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.47
+PAGE 181 kerned [(1, '8:34', -616)] touch_on [(1, '8:34', '0xfc41', '0xfc42', 105)] touch_off [] missing [] odd widths [] median 15.469
+PAGE 182 kerned [(1, '8:41', -616)] touch_on [(1, '8:41', '0xfc41', '0xfc42', 70)] touch_off [] missing [] odd widths [] median 15.442
+PAGE 183 kerned [(1, '8:46', -616)] touch_on [(1, '8:46', '0xfc41', '0xfc42', 66)] touch_off [] missing [] odd widths [] median 15.472
+PAGE 184 kerned [(1, '8:53', -616)] touch_on [(1, '8:53', '0xfc41', '0xfc42', 52)] touch_off [] missing [] odd widths [] median 15.522
+PAGE 185 kerned [(1, '8:62', -616)] touch_on [(1, '8:62', '0xfc41', '0xfc42', 82)] touch_off [] missing [] odd widths [] median 15.514
+PAGE 186 kerned [(1, '8:70', -616)] touch_on [(1, '8:70', '0xfc41', '0xfc42', 67)] touch_off [] missing [] odd widths [] median 15.522
+PAGE 187 kerned [(2, '9:1', -616)] touch_on [(2, '9:1', '0xfc41', '0xfc42', 61)] touch_off [] missing [] odd widths [] median 15.545
+PAGE 188 kerned [(1, '9:7', -616)] touch_on [(1, '9:7', '0xfc41', '0xfc42', 49)] touch_off [] missing [] odd widths [] median 15.52
+PAGE 189 kerned [(1, '9:14', -616)] touch_on [(1, '9:14', '0xfc41', '0xfc42', 65)] touch_off [] missing [] odd widths [] median 15.528
+PAGE 190 kerned [(1, '9:21', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.509
+PAGE 191 kerned [(1, '9:27', -616)] touch_on [(1, '9:27', '0xfc41', '0xfc42', 93)] touch_off [] missing [] odd widths [] median 15.51
+PAGE 192 kerned [(1, '9:32', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.469
+PAGE 193 kerned [(1, '9:37', -616)] touch_on [(1, '9:37', '0xfc41', '0xfc42', 31)] touch_off [] missing [] odd widths [] median 15.519
+PAGE 194 kerned [(1, '9:41', -616)] touch_on [(1, '9:41', '0xfc41', '0xfc42', 25)] touch_off [] missing [] odd widths [] median 15.554
+PAGE 195 kerned [(1, '9:48', -616)] touch_on [(1, '9:48', '0xfc41', '0xfc42', 22)] touch_off [] missing [] odd widths [] median 15.494
+PAGE 196 kerned [(1, '9:55', -616)] touch_on [(1, '9:55', '0xfc41', '0xfc42', 22)] touch_off [] missing [] odd widths [] median 15.486
+PAGE 197 kerned [(1, '9:62', -616)] touch_on [(1, '9:62', '0xfc41', '0xfc42', 41)] touch_off [] missing [] odd widths [] median 15.474
+PAGE 198 kerned [(1, '9:69', -616)] touch_on [(1, '9:69', '0xfc41', '0xfc42', 44)] touch_off [] missing [] odd widths [] median 15.506
+PAGE 199 kerned [(1, '9:73', -616)] touch_on [(1, '9:73', '0xfc41', '0xfc42', 110)] touch_off [] missing [] odd widths [] median 15.548
+PAGE 200 kerned [(1, '9:80', -616)] touch_on [(1, '9:80', '0xfc41', '0xfc42', 33)] touch_off [] missing [] odd widths [] median 15.583
+PAGE 201 kerned [(1, '9:87', -616)] touch_on [(1, '9:87', '0xfc41', '0xfc42', 13)] touch_off [] missing [] odd widths [] median 15.448
+PAGE 202 kerned [(1, '9:94', -616)] touch_on [(1, '9:94', '0xfc41', '0xfc42', 50)] touch_off [] missing [] odd widths [] median 15.513
+PAGE 203 kerned [(1, '9:100', -616)] touch_on [(1, '9:100', '0xfc41', '0xfc42', 47)] touch_off [] missing [] odd widths [] median 15.542
+PAGE 204 kerned [(1, '9:107', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.496
+PAGE 205 kerned [(1, '9:112', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.494
+PAGE 206 kerned [(1, '9:118', -616)] touch_on [(1, '9:118', '0xfc41', '0xfc42', 13)] touch_off [] missing [] odd widths [] median 15.584
+PAGE 207 kerned [(1, '9:123', -616)] touch_on [(1, '9:123', '0xfc41', '0xfc42', 71)] touch_off [] missing [] odd widths [] median 15.55
+PAGE 208 kerned [(2, '10:1', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.522
+PAGE 209 kerned [(1, '10:7', -616)] touch_on [(1, '10:7', '0xfc41', '0xfc42', 47)] touch_off [] missing [] odd widths [] median 15.5
+PAGE 210 kerned [(1, '10:15', -616)] touch_on [(1, '10:15', '0xfc41', '0xfc42', 115)] touch_off [] missing [] odd widths [] median 15.552
+PAGE 211 kerned [(1, '10:21', -616)] touch_on [(1, '10:21', '0xfc41', '0xfc42', 39)] touch_off [] missing [] odd widths [] median 15.537
+PAGE 212 kerned [(1, '10:26', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.566
+PAGE 213 kerned [(1, '10:34', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.604
+PAGE 214 kerned [(1, '10:43', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.538
+PAGE 215 kerned [(1, '10:54', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.561
+PAGE 216 kerned [(1, '10:62', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.59
+PAGE 217 kerned [(1, '10:71', -616)] touch_on [(1, '10:71', '0xfc41', '0xfc42', 30)] touch_off [] missing [] odd widths [] median 15.547
+PAGE 218 kerned [(1, '10:79', -616)] touch_on [(1, '10:79', '0xfc41', '0xfc42', 68)] touch_off [] missing [] odd widths [] median 15.544
+PAGE 219 kerned [(1, '10:89', -616)] touch_on [(1, '10:89', '0xfc41', '0xfc42', 45)] touch_off [] missing [] odd widths [] median 15.53
+PAGE 220 kerned [(1, '10:98', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.54
+PAGE 221 kerned [(1, '10:107', -616)] touch_on [(1, '10:107', '0xfc41', '0xfc42', 62)] touch_off [] missing [] odd widths [] median 15.577
+PAGE 222 kerned [(1, '11:6', -616)] touch_on [(1, '11:6', '0xfc41', '0xfc42', 42)] touch_off [] missing [] odd widths [] median 15.54
+PAGE 223 kerned [(1, '11:13', -616)] touch_on [(1, '11:13', '0xfc41', '0xfc42', 93)] touch_off [] missing [] odd widths [] median 15.554
+PAGE 224 kerned [(1, '11:20', -616)] touch_on [(1, '11:20', '0xfc41', '0xfc42', 39)] touch_off [] missing [] odd widths [] median 15.55
+PAGE 225 kerned [(1, '11:29', -616)] touch_on [(1, '11:29', '0xfc41', '0xfc42', 27)] touch_off [] missing [] odd widths [] median 15.578
+PAGE 226 kerned [(1, '11:38', -616)] touch_on [(1, '11:38', '0xfc41', '0xfc42', 34)] touch_off [] missing [] odd widths [] median 15.548
+PAGE 227 kerned [(1, '11:46', -616)] touch_on [(1, '11:46', '0xfc41', '0xfc42', 103)] touch_off [] missing [] odd widths [] median 15.52
+PAGE 228 kerned [(1, '11:54', -616)] touch_on [(1, '11:54', '0xfc41', '0xfc42', 37)] touch_off [] missing [] odd widths [] median 15.573
+PAGE 229 kerned [(1, '11:63', -616)] touch_on [(1, '11:63', '0xfc41', '0xfc42', 82)] touch_off [] missing [] odd widths [] median 15.547
+PAGE 230 kerned [(1, '11:72', -616)] touch_on [(1, '11:72', '0xfc41', '0xfc42', 44)] touch_off [] missing [] odd widths [] median 15.63
+PAGE 231 kerned [(1, '11:82', -616)] touch_on [(1, '11:82', '0xfc41', '0xfc42', 39)] touch_off [] missing [] odd widths [] median 15.499
+PAGE 232 kerned [(1, '11:89', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.578
+PAGE 233 kerned [(1, '11:98', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.563
+PAGE 234 kerned [(1, '11:109', -616)] touch_on [(1, '11:109', '0xfc41', '0xfc42', 50)] touch_off [] missing [] odd widths [] median 15.58
+PAGE 235 kerned [(1, '11:118', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.525
+PAGE 236 kerned [(1, '12:5', -616)] touch_on [(1, '12:5', '0xfc41', '0xfc42', 104)] touch_off [] missing [] odd widths [] median 15.523
+PAGE 237 kerned [(1, '12:15', -616)] touch_on [(1, '12:15', '0xfc41', '0xfc42', 86)] touch_off [] missing [] odd widths [] median 15.548
+PAGE 238 kerned [(1, '12:23', -616)] touch_on [(1, '12:23', '0xfc41', '0xfc42', 30)] touch_off [] missing [] odd widths [] median 15.509
+PAGE 239 kerned [(1, '12:31', -616)] touch_on [(1, '12:31', '0xfc41', '0xfc42', 55)] touch_off [] missing [] odd widths [] median 15.568
+PAGE 240 kerned [(1, '12:38', -616)] touch_on [(1, '12:38', '0xfc41', '0xfc42', 68)] touch_off [] missing [] odd widths [] median 15.535
+PAGE 241 kerned [(1, '12:44', -616)] touch_on [(1, '12:44', '0xfc41', '0xfc42', 15)] touch_off [] missing [] odd widths [] median 15.568
+PAGE 242 kerned [(1, '12:53', -616)] touch_on [(1, '12:53', '0xfc41', '0xfc42', 89)] touch_off [] missing [] odd widths [] median 15.536
+PAGE 243 kerned [(1, '12:64', -616)] touch_on [(1, '12:64', '0xfc41', '0xfc42', 34)] touch_off [] missing [] odd widths [] median 15.504
+PAGE 244 kerned [(1, '12:70', -616)] touch_on [(1, '12:70', '0xfc41', '0xfc42', 31)] touch_off [] missing [] odd widths [] median 15.536
+PAGE 245 kerned [(1, '12:79', -616)] touch_on [(1, '12:79', '0xfc41', '0xfc42', 32)] touch_off [] missing [] odd widths [] median 15.525
+PAGE 246 kerned [(1, '12:87', -616)] touch_on [(1, '12:87', '0xfc41', '0xfc42', 29)] touch_off [] missing [] odd widths [] median 15.533
+PAGE 247 kerned [(1, '12:96', -616)] touch_on [(1, '12:96', '0xfc41', '0xfc42', 27)] touch_off [] missing [] odd widths [] median 15.481
+PAGE 248 kerned [(1, '12:104', -616)] touch_on [(1, '12:104', '0xfc41', '0xfc42', 101)] touch_off [] missing [] odd widths [] median 15.532
+PAGE 249 kerned [(3, '13:1', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.554
+PAGE 250 kerned [(1, '13:6', -616)] touch_on [(1, '13:6', '0xfc41', '0xfc42', 47)] touch_off [(8, '13:10', '0xfc88', '0xfc89', 58)] missing [] odd widths [] median 15.488
+PAGE 251 kerned [(1, '13:14', -616)] touch_on [(1, '13:14', '0xfc41', '0xfc42', 49)] touch_off [] missing [] odd widths [] median 15.609
+PAGE 252 kerned [(1, '13:19', -616)] touch_on [(1, '13:19', '0xfc41', '0xfc42', 19)] touch_off [] missing [] odd widths [] median 15.607
+PAGE 253 kerned [(1, '13:29', -616)] touch_on [(1, '13:29', '0xfc41', '0xfc42', 16)] touch_off [] missing [] odd widths [] median 15.54
+PAGE 254 kerned [(1, '13:35', -616)] touch_on [(1, '13:35', '0xfc41', '0xfc42', 34)] touch_off [] missing [] odd widths [14.595, 16.364] median 15.512
+PAGE 255 kerned [(1, '13:43', -616)] touch_on [(1, '13:43', '0xfc41', '0xfc42', 13)] touch_off [] missing [] odd widths [12.173] median 15.514
+PAGE 256 kerned [(1, '14:6', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.518
+PAGE 257 kerned [(1, '14:11', -616)] touch_on [(1, '14:11', '0xfc41', '0xfc42', 23)] touch_off [] missing [] odd widths [] median 15.598
+PAGE 258 kerned [(1, '14:19', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.558
+PAGE 259 kerned [(1, '14:25', -616)] touch_on [(1, '14:25', '0xfc41', '0xfc42', 63)] touch_off [] missing [] odd widths [] median 15.555
+PAGE 260 kerned [(1, '14:34', -616)] touch_on [(1, '14:34', '0xfc41', '0xfc42', 20)] touch_off [] missing [] odd widths [] median 15.551
+PAGE 261 kerned [(1, '14:43', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.529
+PAGE 262 kerned [(3, '15:1', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.557
+PAGE 263 kerned [(1, '15:16', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.598
+PAGE 264 kerned [(1, '15:32', -616)] touch_on [(1, '15:32', '0xfc41', '0xfc42', 102)] touch_off [] missing [] odd widths [] median 15.544
+PAGE 265 kerned [(1, '15:52', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.574
+PAGE 266 kerned [(1, '15:71', -616)] touch_on [(1, '15:71', '0xfc41', '0xfc42', 22)] touch_off [] missing [] odd widths [] median 15.593
+PAGE 267 kerned [(1, '15:91', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.584
+PAGE 268 kerned [(1, '16:7', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.517
+PAGE 269 kerned [(1, '16:15', -616)] touch_on [(1, '16:15', '0xfc41', '0xfc42', 93)] touch_off [] missing [] odd widths [] median 15.605
+PAGE 270 kerned [(1, '16:27', -616)] touch_on [(1, '16:27', '0xfc41', '0xfc42', 38)] touch_off [] missing [] odd widths [] median 15.537
+PAGE 271 kerned [(1, '16:35', -616)] touch_on [(1, '16:35', '0xfc41', '0xfc42', 18)] touch_off [] missing [] odd widths [] median 15.541
+PAGE 272 kerned [(1, '16:43', -616)] touch_on [(1, '16:43', '0xfc41', '0xfc42', 18)] touch_off [] missing [] odd widths [] median 15.592
+PAGE 273 kerned [(1, '16:55', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.67
+PAGE 274 kerned [(1, '16:65', -616)] touch_on [(1, '16:65', '0xfc41', '0xfc42', 48)] touch_off [] missing [] odd widths [] median 15.615
+PAGE 275 kerned [(1, '16:73', -616)] touch_on [(1, '16:73', '0xfc41', '0xfc42', 48)] touch_off [] missing [] odd widths [] median 15.555
+PAGE 276 kerned [(1, '16:80', -616)] touch_on [(1, '16:80', '0xfc41', '0xfc42', 21)] touch_off [] missing [] odd widths [] median 15.598
+PAGE 277 kerned [(1, '16:88', -616)] touch_on [(1, '16:88', '0xfc41', '0xfc42', 25)] touch_off [] missing [] odd widths [] median 15.545
+PAGE 278 kerned [(1, '16:94', -616)] touch_on [(1, '16:94', '0xfc41', '0xfc42', 43)] touch_off [] missing [] odd widths [] median 15.578
+PAGE 279 kerned [(1, '16:103', -616)] touch_on [(1, '16:103', '0xfc41', '0xfc42', 33)] touch_off [] missing [] odd widths [] median 15.512
+PAGE 280 kerned [(1, '16:111', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.561
+PAGE 281 kerned [(1, '16:119', -616)] touch_on [(1, '16:119', '0xfc41', '0xfc42', 100)] touch_off [] missing [] odd widths [] median 15.559
+PAGE 282 kerned [(3, '17:1', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.498
+PAGE 283 kerned [(1, '17:8', -616)] touch_on [(1, '17:8', '0xfc41', '0xfc42', 34)] touch_off [] missing [] odd widths [] median 15.582
+PAGE 284 kerned [(1, '17:18', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.542
+PAGE 285 kerned [(1, '17:28', -616)] touch_on [(1, '17:28', '0xfc41', '0xfc42', 127)] touch_off [] missing [] odd widths [] median 15.558
+PAGE 286 kerned [(1, '17:39', -616)] touch_on [(1, '17:39', '0xfc41', '0xfc42', 79)] touch_off [] missing [] odd widths [] median 15.625
+PAGE 287 kerned [(1, '17:50', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.531
+PAGE 288 kerned [(1, '17:59', -616)] touch_on [(1, '17:59', '0xfc41', '0xfc42', 108)] touch_off [] missing [] odd widths [] median 15.492
+PAGE 289 kerned [(1, '17:67', -616)] touch_on [(1, '17:67', '0xfc41', '0xfc42', 99)] touch_off [] missing [] odd widths [] median 15.52
+PAGE 290 kerned [(1, '17:76', -616)] touch_on [(1, '17:76', '0xfc41', '0xfc42', 27)] touch_off [] missing [] odd widths [] median 15.566
+PAGE 291 kerned [(1, '17:87', -616)] touch_on [(1, '17:87', '0xfc41', '0xfc42', 19)] touch_off [] missing [] odd widths [] median 15.552
+PAGE 292 kerned [(1, '17:97', -616)] touch_on [(1, '17:97', '0xfc41', '0xfc42', 81)] touch_off [] missing [] odd widths [] median 15.568
+PAGE 293 kerned [(1, '17:105', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.582
+PAGE 294 kerned [(1, '18:5', -616)] touch_on [(1, '18:5', '0xfc41', '0xfc42', 92)] touch_off [] missing [] odd widths [] median 15.554
+PAGE 295 kerned [(1, '18:16', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.504
+PAGE 296 kerned [(1, '18:21', -616)] touch_on [(1, '18:21', '0xfc41', '0xfc42', 23)] touch_off [] missing [] odd widths [] median 15.551
+PAGE 297 kerned [(1, '18:28', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.554
+PAGE 298 kerned [(1, '18:35', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.576
+PAGE 299 kerned [(1, '18:46', -616)] touch_on [(1, '18:46', '0xfc41', '0xfc42', 63)] touch_off [] missing [] odd widths [] median 15.537
+PAGE 300 kerned [(1, '18:54', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.553
+PAGE 301 kerned [(1, '18:62', -616)] touch_on [(1, '18:62', '0xfc41', '0xfc42', 33)] touch_off [] missing [] odd widths [] median 15.517
+PAGE 302 kerned [(1, '18:75', -616)] touch_on [(1, '18:75', '0xfc41', '0xfc42', 59)] touch_off [] missing [] odd widths [] median 15.554
+PAGE 303 kerned [(1, '18:84', -616)] touch_on [(1, '18:84', '0xfc41', '0xfc42', 115)] touch_off [] missing [] odd widths [] median 15.638
+PAGE 304 kerned [(1, '18:98', -616)] touch_on [(1, '18:98', '0xfc41', '0xfc42', 21)] touch_off [] missing [] odd widths [] median 15.658
+PAGE 305 kerned [(3, '19:1', -616)] touch_on [(3, '19:1', '0xfc41', '0xfc42', 26)] touch_off [] missing [] odd widths [] median 15.494
+PAGE 306 kerned [(1, '19:12', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.543
+PAGE 307 kerned [(1, '19:26', -616)] touch_on [(1, '19:26', '0xfc41', '0xfc42', 41)] touch_off [] missing [] odd widths [] median 15.644
+PAGE 308 kerned [(1, '19:39', -616)] touch_on [(1, '19:39', '0xfc41', '0xfc42', 91)] touch_off [] missing [] odd widths [] median 15.525
+PAGE 309 kerned [(1, '19:52', -616)] touch_on [(1, '19:52', '0xfc41', '0xfc42', 30)] touch_off [] missing [] odd widths [] median 15.673
+PAGE 310 kerned [(1, '19:65', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.602
+PAGE 311 kerned [(1, '19:77', -616)] touch_on [(1, '19:77', '0xfc41', '0xfc42', 38)] touch_off [] missing [] odd widths [] median 15.607
+PAGE 312 kerned [(1, '19:96', -616)] touch_on [(1, '19:96', '0xfc41', '0xfc42', 34)] touch_off [] missing [] odd widths [] median 15.67
+PAGE 313 kerned [(1, '20:13', -616)] touch_on [(1, '20:13', '0xfc41', '0xfc42', 45)] touch_off [] missing [] odd widths [] median 15.642
+PAGE 314 kerned [(1, '20:38', -616)] touch_on [(1, '20:38', '0xfc41', '0xfc42', 59)] touch_off [] missing [] odd widths [] median 15.68
+PAGE 315 kerned [(1, '20:52', -616)] touch_on [(1, '20:52', '0xfc41', '0xfc42', 54)] touch_off [] missing [] odd widths [] median 15.635
+PAGE 316 kerned [(1, '20:65', -616)] touch_on [(1, '20:65', '0xfc41', '0xfc42', 60)] touch_off [] missing [] odd widths [] median 15.709
+PAGE 317 kerned [(1, '20:77', -616)] touch_on [(1, '20:77', '0xfc41', '0xfc42', 17)] touch_off [] missing [] odd widths [] median 15.578
+PAGE 318 kerned [(1, '20:88', -616)] touch_on [(1, '20:88', '0xfc41', '0xfc42', 21)] touch_off [] missing [] odd widths [] median 15.63
+PAGE 319 kerned [(1, '20:99', -616)] touch_on [(1, '20:99', '0xfc41', '0xfc42', 48)] touch_off [] missing [] odd widths [] median 15.576
+PAGE 320 kerned [(1, '20:114', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.54
+PAGE 321 kerned [(1, '20:126', -616)] touch_on [(1, '20:126', '0xfc41', '0xfc42', 36)] touch_off [] missing [] odd widths [] median 15.589
+PAGE 322 kerned [(3, '21:1', -616)] touch_on [(3, '21:1', '0xfc41', '0xfc42', 54)] touch_off [] missing [] odd widths [] median 15.569
+PAGE 323 kerned [(1, '21:11', -616)] touch_on [(1, '21:11', '0xfc41', '0xfc42', 34)] touch_off [] missing [] odd widths [] median 15.618
+PAGE 324 kerned [(1, '21:25', -616)] touch_on [(1, '21:25', '0xfc41', '0xfc42', 15)] touch_off [] missing [] odd widths [] median 15.564
+PAGE 325 kerned [(1, '21:36', -616)] touch_on [(1, '21:36', '0xfc41', '0xfc42', 90)] touch_off [] missing [] odd widths [] median 15.612
+PAGE 326 kerned [(1, '21:45', -616)] touch_on [(1, '21:45', '0xfc41', '0xfc42', 119)] touch_off [] missing [] odd widths [] median 15.614
+PAGE 327 kerned [(1, '21:58', -616)] touch_on [(1, '21:58', '0xfc41', '0xfc42', 37)] touch_off [] missing [] odd widths [] median 15.58
+PAGE 328 kerned [(1, '21:73', -616)] touch_on [(1, '21:73', '0xfc41', '0xfc42', 17)] touch_off [] missing [] odd widths [] median 15.588
+PAGE 329 kerned [(1, '21:82', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.578
+PAGE 330 kerned [(1, '21:91', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.606
+PAGE 331 kerned [(1, '21:102', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.614
+PAGE 332 kerned [(2, '22:1', -616)] touch_on [(2, '22:1', '0xfc41', '0xfc42', 194)] touch_off [] missing [] odd widths [] median 15.571
+PAGE 333 kerned [(1, '22:6', -616)] touch_on [(1, '22:6', '0xfc41', '0xfc42', 53)] touch_off [] missing [] odd widths [] median 15.665
+PAGE 334 kerned [(1, '22:16', -616)] touch_on [(1, '22:16', '0xfc41', '0xfc42', 29)] touch_off [] missing [] odd widths [] median 15.542
+PAGE 335 kerned [(1, '22:24', -616)] touch_on [(1, '22:24', '0xfc41', '0xfc42', 24)] touch_off [] missing [] odd widths [] median 15.49
+PAGE 336 kerned [(1, '22:31', -616)] touch_on [(1, '22:31', '0xfc41', '0xfc42', 39)] touch_off [] missing [] odd widths [] median 15.526
+PAGE 337 kerned [(1, '22:39', -616)] touch_on [(1, '22:39', '0xfc41', '0xfc42', 47)] touch_off [] missing [] odd widths [] median 15.496
+PAGE 338 kerned [(1, '22:47', -616)] touch_on [(1, '22:47', '0xfc41', '0xfc42', 54)] touch_off [] missing [] odd widths [] median 15.58
+PAGE 339 kerned [(1, '22:56', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.511
+PAGE 340 kerned [(1, '22:65', -616)] touch_on [(1, '22:65', '0xfc41', '0xfc42', 72)] touch_off [] missing [] odd widths [] median 15.53
+PAGE 341 kerned [(1, '22:73', -616)] touch_on [(1, '22:73', '0xfc41', '0xfc42', 66)] touch_off [] missing [] odd widths [] median 15.568
+PAGE 342 kerned [(2, '23:1', -616)] touch_on [(2, '23:1', '0xfc41', '0xfc42', 16)] touch_off [] missing [] odd widths [] median 15.541
+PAGE 343 kerned [(1, '23:18', -616)] touch_on [(1, '23:18', '0xfc41', '0xfc42', 115)] touch_off [] missing [] odd widths [] median 15.64
+PAGE 344 kerned [(1, '23:28', -616)] touch_on [(1, '23:28', '0xfc41', '0xfc42', 61)] touch_off [] missing [] odd widths [] median 15.692
+PAGE 345 kerned [(1, '23:43', -616)] touch_on [(1, '23:43', '0xfc41', '0xfc42', 113)] touch_off [] missing [] odd widths [] median 15.704
+PAGE 346 kerned [(1, '23:60', -616)] touch_on [(1, '23:60', '0xfc41', '0xfc42', 97)] touch_off [] missing [] odd widths [] median 15.621
+PAGE 347 kerned [(1, '23:75', -616)] touch_on [(1, '23:75', '0xfc41', '0xfc42', 28)] touch_off [] missing [] odd widths [] median 15.653
+PAGE 348 kerned [(1, '23:90', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.538
+PAGE 349 kerned [(1, '23:105', -616)] touch_on [(1, '23:105', '0xfc41', '0xfc42', 18)] touch_off [] missing [] odd widths [] median 15.636
+PAGE 350 kerned [(2, '24:1', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.666
+PAGE 351 kerned [(1, '24:11', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.614
+PAGE 352 kerned [(1, '24:21', -616)] touch_on [(1, '24:21', '0xfc41', '0xfc42', 21)] touch_off [] missing [] odd widths [] median 15.58
+PAGE 353 kerned [(1, '24:28', -616)] touch_on [(1, '24:28', '0xfc41', '0xfc42', 40)] touch_off [] missing [] odd widths [] median 15.495
+PAGE 354 kerned [(1, '24:32', -616)] touch_on [(1, '24:32', '0xfc41', '0xfc42', 255)] touch_off [] missing [] odd widths [] median 15.64
+PAGE 355 kerned [(1, '24:37', -616)] touch_on [(1, '24:37', '0xfc41', '0xfc42', 54)] touch_off [] missing [] odd widths [] median 15.607
+PAGE 356 kerned [(1, '24:44', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.64
+PAGE 357 kerned [(1, '24:54', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.556
+PAGE 358 kerned [(1, '24:59', -616)] touch_on [(1, '24:59', '0xfc41', '0xfc42', 81)] touch_off [] missing [] odd widths [] median 15.502
+PAGE 359 kerned [(1, '24:62', -616)] touch_on [(1, '24:62', '0xfc41', '0xfc42', 67)] touch_off [] missing [] odd widths [] median 15.558
+PAGE 360 kerned [(1, '25:3', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.601
+PAGE 361 kerned [(1, '25:12', -616)] touch_on [(1, '25:12', '0xfc41', '0xfc42', 63)] touch_off [] missing [] odd widths [] median 15.574
+PAGE 362 kerned [(1, '25:21', -616)] touch_on [(1, '25:21', '0xfc41', '0xfc42', 15)] touch_off [] missing [] odd widths [] median 15.554
+PAGE 363 kerned [(1, '25:33', -616)] touch_on [(1, '25:33', '0xfc41', '0xfc42', 35)] touch_off [] missing [] odd widths [] median 15.606
+PAGE 364 kerned [(1, '25:44', -616)] touch_on [(1, '25:44', '0xfc41', '0xfc42', 24)] touch_off [] missing [] odd widths [] median 15.631
+PAGE 365 kerned [(1, '25:56', -616)] touch_on [(1, '25:56', '0xfc41', '0xfc42', 189)] touch_off [] missing [] odd widths [] median 15.614
+PAGE 366 kerned [(1, '25:68', -616)] touch_on [(1, '25:68', '0xfc41', '0xfc42', 64)] touch_off [] missing [] odd widths [] median 15.573
+PAGE 367 kerned [(2, '26:1', -616)] touch_on [(2, '26:1', '0xfc41', '0xfc42', 59)] touch_off [] missing [] odd widths [] median 15.72
+PAGE 368 kerned [(1, '26:20', -616)] touch_on [(1, '26:20', '0xfc41', '0xfc42', 24)] touch_off [] missing [] odd widths [] median 15.714
+PAGE 369 kerned [(1, '26:40', -616)] touch_on [(1, '26:40', '0xfc41', '0xfc42', 96)] touch_off [] missing [] odd widths [] median 15.71
+PAGE 370 kerned [(1, '26:61', -616)] touch_on [(1, '26:61', '0xfc41', '0xfc42', 60)] touch_off [] missing [] odd widths [] median 15.683
+PAGE 371 kerned [(1, '26:84', -616)] touch_on [(1, '26:84', '0xfc41', '0xfc42', 87)] touch_off [] missing [] odd widths [] median 15.72
+PAGE 372 kerned [(1, '26:112', -616)] touch_on [(1, '26:112', '0xfc41', '0xfc42', 71)] touch_off [] missing [] odd widths [] median 15.703
+PAGE 373 kerned [(1, '26:137', -616)] touch_on [(1, '26:137', '0xfc41', '0xfc42', 39)] touch_off [] missing [] odd widths [] median 15.627
+PAGE 374 kerned [(1, '26:160', -616)] touch_on [(1, '26:160', '0xfc41', '0xfc42', 45)] touch_off [] missing [] odd widths [] median 15.705
+PAGE 375 kerned [(1, '26:184', -616)] touch_on [(1, '26:184', '0xfc41', '0xfc42', 139)] touch_off [] missing [] odd widths [] median 15.696
+PAGE 376 kerned [(1, '26:207', -616)] touch_on [(1, '26:207', '0xfc41', '0xfc42', 263)] touch_off [] missing [] odd widths [] median 15.704
+PAGE 377 kerned [(2, '27:1', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.702
+PAGE 378 kerned [(1, '27:14', -616)] touch_on [(1, '27:14', '0xfc41', '0xfc42', 87)] touch_off [] missing [] odd widths [] median 15.634
+PAGE 379 kerned [(1, '27:23', -616)] touch_on [(1, '27:23', '0xfc41', '0xfc42', 56)] touch_off [] missing [] odd widths [] median 15.635
+PAGE 380 kerned [(1, '27:36', -616)] touch_on [(1, '27:36', '0xfc41', '0xfc42', 64)] touch_off [] missing [] odd widths [] median 15.634
+PAGE 381 kerned [(1, '27:45', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.603
+PAGE 382 kerned [(1, '27:56', -616)] touch_on [(1, '27:56', '0xfc41', '0xfc42', 34)] touch_off [] missing [] odd widths [] median 15.49
+PAGE 383 kerned [(1, '27:64', -616)] touch_on [(1, '27:64', '0xfc41', '0xfc42', 103)] touch_off [] missing [] odd widths [] median 15.55
+PAGE 384 kerned [(1, '27:77', -616)] touch_on [(1, '27:77', '0xfc41', '0xfc42', 16)] touch_off [] missing [] odd widths [] median 15.594
+PAGE 385 kerned [(1, '27:89', -616)] touch_on [(1, '27:89', '0xfc41', '0xfc42', 13)] touch_off [] missing [] odd widths [] median 15.554
+PAGE 386 kerned [(1, '28:6', -616)] touch_on [(1, '28:6', '0xfc41', '0xfc42', 20)] touch_off [] missing [] odd widths [] median 15.558
+PAGE 387 kerned [(1, '28:14', -616)] touch_on [(1, '28:14', '0xfc41', '0xfc42', 79)] touch_off [] missing [] odd widths [] median 15.602
+PAGE 388 kerned [(1, '28:22', -616)] touch_on [(1, '28:22', '0xfc41', '0xfc42', 108)] touch_off [] missing [] odd widths [] median 15.557
+PAGE 389 kerned [(1, '28:29', -616)] touch_on [(1, '28:29', '0xfc41', '0xfc42', 41)] touch_off [] missing [] odd widths [] median 15.58
+PAGE 390 kerned [(1, '28:36', -616)] touch_on [(1, '28:36', '0xfc41', '0xfc42', 36)] touch_off [] missing [] odd widths [] median 15.548
+PAGE 391 kerned [(1, '28:44', -616)] touch_on [(1, '28:44', '0xfc41', '0xfc42', 13)] touch_off [] missing [] odd widths [] median 15.528
+PAGE 392 kerned [(1, '28:51', -616)] touch_on [(1, '28:51', '0xfc41', '0xfc42', 35)] touch_off [] missing [] odd widths [] median 15.542
+PAGE 393 kerned [(1, '28:60', -616)] touch_on [(1, '28:60', '0xfc41', '0xfc42', 177)] touch_off [] missing [] odd widths [] median 15.514
+PAGE 394 kerned [(1, '28:71', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.539
+PAGE 395 kerned [(1, '28:78', -616)] touch_on [(1, '28:78', '0xfc41', '0xfc42', 98)] touch_off [] missing [] odd widths [] median 15.509
+PAGE 396 kerned [(1, '28:85', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.533
+PAGE 397 kerned [(1, '29:7', -616)] touch_on [(1, '29:7', '0xfc41', '0xfc42', 22)] touch_off [] missing [] odd widths [] median 15.543
+PAGE 398 kerned [(1, '29:15', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.581
+PAGE 399 kerned [(1, '29:24', -616)] touch_on [(1, '29:24', '0xfc41', '0xfc42', 60)] touch_off [] missing [] odd widths [] median 15.584
+PAGE 400 kerned [(1, '29:31', -616)] touch_on [(1, '29:31', '0xfc41', '0xfc42', 39)] touch_off [] missing [] odd widths [] median 15.554
+PAGE 401 kerned [(1, '29:39', -616)] touch_on [(1, '29:39', '0xfc41', '0xfc42', 74)] touch_off [] missing [] odd widths [] median 15.552
+PAGE 402 kerned [(1, '29:46', -616)] touch_on [(1, '29:46', '0xfc41', '0xfc42', 16)] touch_off [] missing [] odd widths [] median 15.57
+PAGE 403 kerned [(1, '29:53', -616)] touch_on [(1, '29:53', '0xfc41', '0xfc42', 65)] touch_off [] missing [] odd widths [] median 15.597
+PAGE 404 kerned [(1, '29:64', -616)] touch_on [(1, '29:64', '0xfc41', '0xfc42', 79)] touch_off [] missing [] odd widths [] median 15.585
+PAGE 405 kerned [(1, '30:6', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.522
+PAGE 406 kerned [(1, '30:16', -616)] touch_on [(1, '30:16', '0xfc41', '0xfc42', 54)] touch_off [] missing [] odd widths [] median 15.59
+PAGE 407 kerned [(1, '30:25', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.567
+PAGE 408 kerned [(1, '30:33', -616)] touch_on [(1, '30:33', '0xfc41', '0xfc42', 58)] touch_off [] missing [] odd widths [] median 15.55
+PAGE 409 kerned [(1, '30:42', -616)] touch_on [(1, '30:42', '0xfc41', '0xfc42', 25)] touch_off [] missing [] odd widths [] median 15.636
+PAGE 410 kerned [(1, '30:51', -616)] touch_on [(1, '30:51', '0xfc41', '0xfc42', 13)] touch_off [] missing [] odd widths [] median 15.522
+PAGE 411 kerned [(3, '31:1', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.589
+PAGE 412 kerned [(1, '31:12', -616)] touch_on [(1, '31:12', '0xfc41', '0xfc42', 31)] touch_off [] missing [] odd widths [] median 15.543
+PAGE 413 kerned [(1, '31:20', -616)] touch_on [(1, '31:20', '0xfc41', '0xfc42', 21)] touch_off [] missing [] odd widths [] median 15.523
+PAGE 414 kerned [(1, '31:29', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.566
+PAGE 415 kerned [(2, '32:1', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.517
+PAGE 416 kerned [(1, '32:12', -616)] touch_on [(1, '32:12', '0xfc41', '0xfc42', 31)] touch_off [] missing [] odd widths [] median 15.588
+PAGE 417 kerned [(1, '32:21', -616)] touch_on [(1, '32:21', '0xfc41', '0xfc42', 21)] touch_off [] missing [] odd widths [] median 15.54
+PAGE 418 kerned [(2, '33:1', -616)] touch_on [(2, '33:1', '0xfc41', '0xfc42', 210)] touch_off [] missing [] odd widths [] median 15.592
+PAGE 419 kerned [(1, '33:7', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.653
+PAGE 420 kerned [(1, '33:16', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.637
+PAGE 421 kerned [(1, '33:23', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.583
+PAGE 422 kerned [(1, '33:31', -616)] touch_on [(1, '33:31', '0xfc41', '0xfc42', 15)] touch_off [] missing [] odd widths [] median 15.562
+PAGE 423 kerned [(1, '33:36', -616)] touch_on [(1, '33:36', '0xfc41', '0xfc42', 31)] touch_off [] missing [] odd widths [] median 15.58
+PAGE 424 kerned [(1, '33:44', -616)] touch_on [(1, '33:44', '0xfc41', '0xfc42', 70)] touch_off [] missing [] odd widths [] median 15.526
+PAGE 425 kerned [(1, '33:51', -616)] touch_on [(1, '33:51', '0xfc41', '0xfc42', 56)] touch_off [] missing [] odd widths [] median 15.573
+PAGE 426 kerned [(1, '33:55', -616)] touch_on [(1, '33:55', '0xfc41', '0xfc42', 27)] touch_off [] missing [] odd widths [] median 15.502
+PAGE 427 kerned [(1, '33:63', -616)] touch_on [(1, '33:63', '0xfc41', '0xfc42', 16)] touch_off [] missing [] odd widths [] median 15.577
+PAGE 428 kerned [(3, '34:1', -616)] touch_on [(3, '34:1', '0xfc41', '0xfc42', 65)] touch_off [] missing [] odd widths [] median 15.583
+PAGE 429 kerned [(1, '34:8', -616)] touch_on [(1, '34:8', '0xfc41', '0xfc42', 26)] touch_off [] missing [] odd widths [] median 15.567
+PAGE 430 kerned [(1, '34:15', -616)] touch_on [(1, '34:15', '0xfc41', '0xfc42', 70)] touch_off [] missing [] odd widths [] median 15.553
+PAGE 431 kerned [(1, '34:23', -616)] touch_on [(1, '34:23', '0xfc41', '0xfc42', 72)] touch_off [] missing [] odd widths [] median 15.589
+PAGE 432 kerned [(1, '34:32', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.576
+PAGE 433 kerned [(1, '34:40', -616)] touch_on [(1, '34:40', '0xfc41', '0xfc42', 71)] touch_off [] missing [] odd widths [] median 15.592
+PAGE 434 kerned [(1, '34:49', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.626
+PAGE 435 kerned [(1, '35:4', -616)] touch_on [(1, '35:4', '0xfc41', '0xfc42', 62)] touch_off [] missing [] odd widths [] median 15.663
+PAGE 436 kerned [(1, '35:12', -616)] touch_on [(1, '35:12', '0xfc41', '0xfc42', 95)] touch_off [] missing [] odd widths [] median 15.548
+PAGE 437 kerned [(1, '35:19', -616)] touch_on [(1, '35:19', '0xfc41', '0xfc42', 119)] touch_off [] missing [] odd widths [] median 15.552
+PAGE 438 kerned [(1, '35:31', -616)] touch_on [(1, '35:31', '0xfc41', '0xfc42', 34)] touch_off [] missing [] odd widths [] median 15.535
+PAGE 439 kerned [(1, '35:39', -616)] touch_on [(1, '35:39', '0xfc41', '0xfc42', 14)] touch_off [] missing [] odd widths [] median 15.57
+PAGE 440 kerned [(1, '35:45', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.572
+PAGE 441 kerned [(1, '36:13', -616)] touch_on [(1, '36:13', '0xfc41', '0xfc42', 44)] touch_off [] missing [] odd widths [] median 15.625
+PAGE 442 kerned [(1, '36:28', -616)] touch_on [(1, '36:28', '0xfc41', '0xfc42', 15)] touch_off [] missing [] odd widths [] median 15.55
+PAGE 443 kerned [(1, '36:41', -616)] touch_on [(1, '36:41', '0xfc41', '0xfc42', 48)] touch_off [] missing [] odd widths [] median 15.655
+PAGE 444 kerned [(1, '36:55', -616)] touch_on [(1, '36:55', '0xfc41', '0xfc42', 20)] touch_off [] missing [] odd widths [] median 15.667
+PAGE 445 kerned [(1, '36:71', -616)] touch_on [(1, '36:71', '0xfc41', '0xfc42', 36)] touch_off [] missing [] odd widths [] median 15.592
+PAGE 446 kerned [(2, '37:1', -616)] touch_on [(2, '37:1', '0xfc41', '0xfc42', 47)] touch_off [] missing [] odd widths [] median 15.629
+PAGE 447 kerned [(1, '37:25', -616)] touch_on [(1, '37:25', '0xfc41', '0xfc42', 165)] touch_off [] missing [] odd widths [] median 15.605
+PAGE 448 kerned [(1, '37:52', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.592
+PAGE 449 kerned [(1, '37:77', -616)] touch_on [(1, '37:77', '0xfc41', '0xfc42', 119)] touch_off [] missing [] odd widths [] median 15.581
+PAGE 450 kerned [(1, '37:103', -616)] touch_on [(1, '37:103', '0xfc41', '0xfc42', 116)] touch_off [] missing [] odd widths [] median 15.623
+PAGE 451 kerned [(1, '37:127', -616)] touch_on [(1, '37:127', '0xfc41', '0xfc42', 53)] touch_off [] missing [] odd widths [] median 15.595
+PAGE 452 kerned [(1, '37:154', -616)] touch_on [(1, '37:154', '0xfc41', '0xfc42', 196)] touch_off [] missing [] odd widths [] median 15.683
+PAGE 453 kerned [(2, '38:1', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.618
+PAGE 454 kerned [(1, '38:17', -616)] touch_on [(1, '38:17', '0xfc41', '0xfc42', 26)] touch_off [] missing [] odd widths [] median 15.611
+PAGE 455 kerned [(1, '38:27', -616)] touch_on [(1, '38:27', '0xfc41', '0xfc42', 45)] touch_off [] missing [] odd widths [] median 15.6
+PAGE 456 kerned [(1, '38:43', -616)] touch_on [(1, '38:43', '0xfc41', '0xfc42', 64)] touch_off [] missing [] odd widths [] median 15.611
+PAGE 457 kerned [(1, '38:62', -616)] touch_on [(1, '38:62', '0xfc41', '0xfc42', 79)] touch_off [] missing [] odd widths [] median 15.651
+PAGE 458 kerned [(1, '38:84', -616)] touch_on [(1, '38:84', '0xfc41', '0xfc42', 77)] touch_off [] missing [] odd widths [] median 15.55
+PAGE 459 kerned [(1, '39:6', -616)] touch_on [(1, '39:6', '0xfc41', '0xfc42', 19)] touch_off [] missing [] odd widths [] median 15.52
+PAGE 460 kerned [(1, '39:11', -616)] touch_on [(1, '39:11', '0xfc41', '0xfc42', 115)] touch_off [] missing [] odd widths [] median 15.59
+PAGE 461 kerned [(1, '39:22', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.562
+PAGE 462 kerned [(1, '39:32', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.531
+PAGE 463 kerned [(1, '39:41', -616)] touch_on [(1, '39:41', '0xfc41', '0xfc42', 140)] touch_off [] missing [] odd widths [] median 15.547
+PAGE 464 kerned [(1, '39:48', -616)] touch_on [(1, '39:48', '0xfc41', '0xfc42', 90)] touch_off [] missing [] odd widths [] median 15.492
+PAGE 465 kerned [(1, '39:57', -616)] touch_on [(1, '39:57', '0xfc41', '0xfc42', 36)] touch_off [] missing [] odd widths [] median 15.506
+PAGE 466 kerned [(1, '39:68', -616)] touch_on [(1, '39:68', '0xfc41', '0xfc42', 22)] touch_off [] missing [] odd widths [] median 15.558
+PAGE 467 kerned [(1, '39:75', -616)] touch_on [(1, '39:75', '0xfc41', '0xfc42', 63)] touch_off [] missing [] odd widths [] median 15.553
+PAGE 468 kerned [(1, '40:8', -616)] touch_on [(1, '40:8', '0xfc41', '0xfc42', 119)] touch_off [] missing [] odd widths [] median 15.544
+PAGE 469 kerned [(1, '40:17', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.557
+PAGE 470 kerned [(1, '40:26', -616)] touch_on [(1, '40:26', '0xfc41', '0xfc42', 66)] touch_off [] missing [] odd widths [] median 15.553
+PAGE 471 kerned [(1, '40:34', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.47
+PAGE 472 kerned [(1, '40:41', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.535
+PAGE 473 kerned [(1, '40:50', -616)] touch_on [(1, '40:50', '0xfc41', '0xfc42', 28)] touch_off [] missing [] odd widths [] median 15.523
+PAGE 474 kerned [(1, '40:59', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.509
+PAGE 475 kerned [(1, '40:67', -616)] touch_on [(1, '40:67', '0xfc41', '0xfc42', 13)] touch_off [] missing [] odd widths [] median 15.473
+PAGE 476 kerned [(1, '40:78', -616)] touch_on [(1, '40:78', '0xfc41', '0xfc42', 17)] touch_off [] missing [] odd widths [] median 15.524
+PAGE 477 kerned [(3, '41:1', -616)] touch_on [(3, '41:1', '0xfc41', '0xfc42', 20)] touch_off [] missing [] odd widths [] median 15.516
+PAGE 478 kerned [(1, '41:12', -616)] touch_on [(1, '41:12', '0xfc41', '0xfc42', 23)] touch_off [] missing [] odd widths [] median 15.502
+PAGE 479 kerned [(1, '41:21', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.521
+PAGE 480 kerned [(1, '41:30', -616)] touch_on [(1, '41:30', '0xfc41', '0xfc42', 13)] touch_off [] missing [] odd widths [] median 15.542
+PAGE 481 kerned [(1, '41:39', -616)] touch_on [(1, '41:39', '0xfc41', '0xfc42', 29)] touch_off [] missing [] odd widths [] median 15.562
+PAGE 482 kerned [(1, '41:47', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.496
+PAGE 483 kerned [(3, '42:1', -616)] touch_on [(3, '42:1', '0xfc41', '0xfc42', 32)] touch_off [] missing [] odd widths [] median 15.491
+PAGE 484 kerned [(1, '42:11', -616)] touch_on [(1, '42:11', '0xfc41', '0xfc42', 15)] touch_off [] missing [] odd widths [] median 15.576
+PAGE 485 kerned [(1, '42:16', -616)] touch_on [(1, '42:16', '0xfc41', '0xfc42', 54)] touch_off [] missing [] odd widths [] median 15.474
+PAGE 486 kerned [(1, '42:23', -616)] touch_on [(1, '42:23', '0xfc41', '0xfc42', 59)] touch_off [] missing [] odd widths [] median 15.561
+PAGE 487 kerned [(1, '42:32', -616)] touch_on [(1, '42:32', '0xfc41', '0xfc42', 31)] touch_off [] missing [] odd widths [] median 15.646
+PAGE 488 kerned [(1, '42:45', -616)] touch_on [(1, '42:45', '0xfc41', '0xfc42', 32)] touch_off [] missing [] odd widths [] median 15.517
+PAGE 489 kerned [(1, '42:52', -616)] touch_on [(1, '42:52', '0xfc41', '0xfc42', 33)] touch_off [] missing [] odd widths [] median 15.495
+PAGE 490 kerned [(1, '43:11', -616)] touch_on [(1, '43:11', '0xfc41', '0xfc42', 38)] touch_off [] missing [] odd widths [] median 15.468
+PAGE 491 kerned [(1, '43:23', -616)] touch_on [(1, '43:23', '0xfc41', '0xfc42', 68)] touch_off [] missing [] odd widths [] median 15.594
+PAGE 492 kerned [(1, '43:34', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.528
+PAGE 493 kerned [(1, '43:48', -616)] touch_on [(1, '43:48', '0xfc41', '0xfc42', 101)] touch_off [] missing [] odd widths [] median 15.539
+PAGE 494 kerned [(1, '43:61', -616)] touch_on [(1, '43:61', '0xfc41', '0xfc42', 61)] touch_off [] missing [] odd widths [] median 15.537
+PAGE 495 kerned [(1, '43:74', -616)] touch_on [(1, '43:74', '0xfc41', '0xfc42', 14)] touch_off [] missing [] odd widths [] median 15.575
+PAGE 496 kerned [(3, '44:1', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.573
+PAGE 497 kerned [(1, '44:19', -616)] touch_on [(1, '44:19', '0xfc41', '0xfc42', 37)] touch_off [] missing [] odd widths [] median 15.648
+PAGE 498 kerned [(1, '44:40', -616)] touch_on [(1, '44:40', '0xfc41', '0xfc42', 71)] touch_off [] missing [] odd widths [] median 15.544
+PAGE 499 kerned [(2, '45:1', -616)] touch_on [(2, '45:1', '0xfc41', '0xfc42', 60)] touch_off [] missing [] odd widths [] median 15.636
+PAGE 500 kerned [(1, '45:14', -616)] touch_on [(1, '45:14', '0xfc41', '0xfc42', 59)] touch_off [] missing [] odd widths [] median 15.503
+PAGE 501 kerned [(1, '45:23', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.588
+PAGE 502 kerned [(1, '45:33', -616)] touch_on [(1, '45:33', '0xfc41', '0xfc42', 93)] touch_off [] missing [] odd widths [] median 15.555
+PAGE 503 kerned [(1, '46:6', -616)] touch_on [(1, '46:6', '0xfc41', '0xfc42', 23)] touch_off [] missing [] odd widths [] median 15.594
+PAGE 504 kerned [(1, '46:15', -616)] touch_on [(1, '46:15', '0xfc41', '0xfc42', 190)] touch_off [] missing [] odd widths [] median 15.544
+PAGE 505 kerned [(1, '46:21', -616)] touch_on [(1, '46:21', '0xfc41', '0xfc42', 31)] touch_off [] missing [] odd widths [] median 15.579
+PAGE 506 kerned [(1, '46:29', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.534
+PAGE 507 kerned [(2, '47:1', -616)] touch_on [(2, '47:1', '0xfc41', '0xfc42', 29)] touch_off [] missing [] odd widths [] median 15.62
+PAGE 508 kerned [(1, '47:12', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.608
+PAGE 509 kerned [(1, '47:20', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.583
+PAGE 510 kerned [(1, '47:30', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.558
+PAGE 511 kerned [(3, '48:1', -616)] touch_on [(3, '48:1', '0xfc41', '0xfc42', 132)] touch_off [] missing [] odd widths [] median 15.597
+PAGE 512 kerned [(1, '48:10', -616)] touch_on [(1, '48:10', '0xfc41', '0xfc42', 17)] touch_off [] missing [] odd widths [] median 15.529
+PAGE 513 kerned [(1, '48:16', -616)] touch_on [(1, '48:16', '0xfc41', '0xfc42', 47)] touch_off [] missing [] odd widths [] median 15.528
+PAGE 514 kerned [(1, '48:24', -616)] touch_on [(1, '48:24', '0xfc41', '0xfc42', 26)] touch_off [] missing [] odd widths [] median 15.531
+PAGE 515 kerned [(1, '48:29', -616)] touch_on [(1, '48:29', '0xfc41', '0xfc42', 77)] touch_off [] missing [] odd widths [] median 15.597
+PAGE 516 kerned [(1, '49:5', -616)] touch_on [(1, '49:5', '0xfc41', '0xfc42', 16)] touch_off [] missing [] odd widths [] median 15.539
+PAGE 517 kerned [(1, '49:12', -616)] touch_on [(1, '49:12', '0xfc41', '0xfc42', 198)] touch_off [] missing [] odd widths [] median 15.535
+PAGE 518 kerned [(3, '50:1', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.569
+PAGE 519 kerned [(1, '50:16', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.71
+PAGE 520 kerned [(1, '50:36', -616)] touch_on [(1, '50:36', '0xfc41', '0xfc42', 48)] touch_off [] missing [] odd widths [] median 15.611
+PAGE 521 kerned [(1, '51:7', -616)] touch_on [(1, '51:7', '0xfc41', '0xfc42', 67)] touch_off [] missing [] odd widths [] median 15.595
+PAGE 522 kerned [(1, '51:31', -616)] touch_on [(1, '51:31', '0xfc41', '0xfc42', 37)] touch_off [] missing [] odd widths [] median 15.534
+PAGE 523 kerned [(1, '51:52', -616)] touch_on [(1, '51:52', '0xfc41', '0xfc42', 79)] touch_off [] missing [] odd widths [] median 15.526
+PAGE 524 kerned [(1, '52:15', -616)] touch_on [(1, '52:15', '0xfc41', '0xfc42', 13)] touch_off [] missing [] odd widths [] median 15.579
+PAGE 525 kerned [(1, '52:32', -616)] touch_on [(1, '52:32', '0xfc41', '0xfc42', 93)] touch_off [] missing [] odd widths [] median 15.568
+PAGE 526 kerned [(2, '53:1', -616)] touch_on [(2, '53:1', '0xfc41', '0xfc42', 96)] touch_off [] missing [] odd widths [] median 15.573
+PAGE 527 kerned [(1, '53:27', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.538
+PAGE 528 kerned [(1, '53:45', -616)] touch_on [] touch_off [] missing [] odd widths [9.028] median 15.543
+PAGE 529 kerned [(1, '54:7', -616)] touch_on [(1, '54:7', '0xfc41', '0xfc42', 102)] touch_off [] missing [] odd widths [] median 15.577
+PAGE 530 kerned [(1, '54:28', -616)] touch_on [(1, '54:28', '0xfc41', '0xfc42', 62)] touch_off [] missing [] odd widths [] median 15.59
+PAGE 531 kerned [(1, '54:50', -616)] touch_on [(1, '54:50', '0xfc41', '0xfc42', 87)] touch_off [] missing [] odd widths [] median 15.522
+PAGE 532 kerned [(1, '55:19', -616)] touch_on [(1, '55:19', '0xfc41', '0xfc42', 66)] touch_off [] missing [] odd widths [] median 15.527
+PAGE 533 kerned [(1, '55:42', -616)] touch_on [(1, '55:42', '0xfc41', '0xfc42', 39)] touch_off [] missing [] odd widths [] median 15.56
+PAGE 534 kerned [(1, '55:70', -616)] touch_on [] touch_off [] missing [] odd widths [11.758] median 15.516
+PAGE 535 kerned [(1, '56:17', -616)] touch_on [(1, '56:17', '0xfc41', '0xfc42', 43)] touch_off [] missing [] odd widths [] median 15.602
+PAGE 536 kerned [(1, '56:51', -616)] touch_on [(1, '56:51', '0xfc41', '0xfc42', 107)] touch_off [] missing [] odd widths [] median 15.557
+PAGE 537 kerned [(1, '56:77', -616)] touch_on [(1, '56:77', '0xfc41', '0xfc42', 29)] touch_off [] missing [] odd widths [] median 15.609
+PAGE 538 kerned [(1, '57:4', -616)] touch_on [(1, '57:4', '0xfc41', '0xfc42', 48)] touch_off [] missing [] odd widths [] median 15.508
+PAGE 539 kerned [(1, '57:12', -616)] touch_on [(1, '57:12', '0xfc41', '0xfc42', 25)] touch_off [] missing [] odd widths [] median 15.541
+PAGE 540 kerned [(1, '57:19', -616)] touch_on [(1, '57:19', '0xfc41', '0xfc42', 17)] touch_off [] missing [] odd widths [] median 15.511
+PAGE 541 kerned [(1, '57:25', -616)] touch_on [(1, '57:25', '0xfc41', '0xfc42', 15)] touch_off [] missing [] odd widths [] median 15.5
+PAGE 542 kerned [(3, '58:1', -616)] touch_on [(3, '58:1', '0xfc41', '0xfc42', 16)] touch_off [] missing [] odd widths [] median 15.526
+PAGE 543 kerned [(1, '58:7', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.554
+PAGE 544 kerned [(1, '58:12', -616)] touch_on [(1, '58:12', '0xfc41', '0xfc42', 188)] touch_off [] missing [] odd widths [] median 15.549
+PAGE 545 kerned [(1, '58:22', -616)] touch_on [(1, '58:22', '0xfc41', '0xfc42', 61)] touch_off [] missing [] odd widths [11.842] median 15.56
+PAGE 546 kerned [(1, '59:4', -616)] touch_on [(1, '59:4', '0xfc41', '0xfc42', 56)] touch_off [] missing [] odd widths [] median 15.572
+PAGE 547 kerned [(1, '59:10', -616)] touch_on [(1, '59:10', '0xfc41', '0xfc42', 20)] touch_off [] missing [] odd widths [] median 15.497
+PAGE 548 kerned [(1, '59:17', -616)] touch_on [(1, '59:17', '0xfc41', '0xfc42', 18)] touch_off [] missing [] odd widths [] median 15.518
+PAGE 549 kerned [(2, '60:1', -616)] touch_on [(2, '60:1', '0xfc41', '0xfc42', 186)] touch_off [] missing [] odd widths [] median 15.584
+PAGE 550 kerned [(1, '60:6', -616)] touch_on [(1, '60:6', '0xfc41', '0xfc42', 101)] touch_off [] missing [] odd widths [] median 15.623
+PAGE 551 kerned [(1, '60:12', -616)] touch_on [(1, '60:12', '0xfc41', '0xfc42', 216)] touch_off [] missing [] odd widths [] median 15.495
+PAGE 552 kerned [(1, '61:6', -616)] touch_on [(1, '61:6', '0xfc41', '0xfc42', 140)] touch_off [] missing [] odd widths [] median 15.673
+PAGE 553 kerned [(3, '62:1', -616)] touch_on [(3, '62:1', '0xfc41', '0xfc42', 45)] touch_off [] missing [] odd widths [] median 15.621
+PAGE 554 kerned [(1, '62:9', -616)] touch_on [(1, '62:9', '0xfc41', '0xfc42', 211)] touch_off [] missing [] odd widths [] median 15.58
+PAGE 555 kerned [(1, '63:5', -616)] touch_on [(1, '63:5', '0xfc41', '0xfc42', 123)] touch_off [] missing [] odd widths [] median 15.572
+PAGE 556 kerned [(2, '64:1', -616)] touch_on [(2, '64:1', '0xfc41', '0xfc42', 49)] touch_off [] missing [] odd widths [] median 15.57
+PAGE 557 kerned [(1, '64:10', -616)] touch_on [(1, '64:10', '0xfc41', '0xfc42', 20)] touch_off [] missing [] odd widths [] median 15.583
+PAGE 558 kerned [(2, '65:1', -616)] touch_on [(2, '65:1', '0xfc41', '0xfc42', 103)] touch_off [] missing [] odd widths [] median 15.539
+PAGE 559 kerned [(1, '65:6', -616)] touch_on [(1, '65:6', '0xfc41', '0xfc42', 49)] touch_off [] missing [] odd widths [] median 15.577
+PAGE 560 kerned [(3, '66:1', -616)] touch_on [(3, '66:1', '0xfc41', '0xfc42', 177)] touch_off [] missing [] odd widths [] median 15.614
+PAGE 561 kerned [(1, '66:8', -616)] touch_on [(1, '66:8', '0xfc41', '0xfc42', 166)] touch_off [] missing [] odd widths [] median 15.519
+PAGE 562 kerned [(3, '67:1', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.619
+PAGE 563 kerned [(1, '67:13', -616)] touch_on [(1, '67:13', '0xfc41', '0xfc42', 152)] touch_off [] missing [] odd widths [] median 15.643
+PAGE 564 kerned [(1, '67:27', -616)] touch_on [(1, '67:27', '0xfc41', '0xfc42', 93)] touch_off [] missing [] odd widths [] median 15.557
+PAGE 565 kerned [(1, '68:17', -616)] touch_on [(1, '68:17', '0xfc41', '0xfc42', 93)] touch_off [] missing [] odd widths [] median 15.752
+PAGE 566 kerned [(1, '68:43', -616)] touch_on [(1, '68:43', '0xfc41', '0xfc42', 38)] touch_off [] missing [] odd widths [] median 15.675
+PAGE 567 kerned [(1, '69:9', -616)] touch_on [(1, '69:9', '0xfc41', '0xfc42', 115)] touch_off [] missing [] odd widths [] median 15.717
+PAGE 568 kerned [(1, '69:36', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.678
+PAGE 569 kerned [(1, '70:11', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.745
+PAGE 570 kerned [(1, '70:41', -616)] touch_on [(1, '70:41', '0xfc41', '0xfc42', 23)] touch_off [] missing [] odd widths [] median 15.617
+PAGE 571 kerned [(1, '71:11', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.554
+PAGE 572 kerned [(3, '72:1', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.545
+PAGE 573 kerned [(1, '72:14', -616)] touch_on [(1, '72:14', '0xfc41', '0xfc42', 100)] touch_off [] missing [] odd widths [] median 15.58
+PAGE 574 kerned [(3, '73:1', -616)] touch_on [(3, '73:1', '0xfc41', '0xfc42', 125)] touch_off [] missing [] odd widths [] median 15.611
+PAGE 575 kerned [(1, '73:20', -616)] touch_on [(1, '73:20', '0xfc41', '0xfc42', 31)] touch_off [] missing [] odd widths [] median 15.663
+PAGE 576 kerned [(1, '74:19', -616)] touch_on [(1, '74:19', '0xfc41', '0xfc42', 36)] touch_off [] missing [] odd widths [] median 15.696
+PAGE 577 kerned [(1, '74:48', -616)] touch_on [(1, '74:48', '0xfc41', '0xfc42', 78)] touch_off [] missing [] odd widths [] median 15.649
+PAGE 578 kerned [(1, '75:20', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.734
+PAGE 579 kerned [(1, '76:6', -616)] touch_on [(1, '76:6', '0xfc41', '0xfc42', 92)] touch_off [] missing [] odd widths [] median 15.713
+PAGE 580 kerned [(1, '76:26', -616)] touch_on [(1, '76:26', '0xfc41', '0xfc42', 18)] touch_off [] missing [] odd widths [] median 15.656
+PAGE 581 kerned [(1, '77:20', -616)] touch_on [(1, '77:20', '0xfc41', '0xfc42', 52)] touch_off [] missing [] odd widths [] median 15.651
+PAGE 582 kerned [(3, '78:1', -616)] touch_on [(3, '78:1', '0xfc41', '0xfc42', 101)] touch_off [] missing [] odd widths [] median 15.604
+PAGE 583 kerned [(1, '78:31', -616)] touch_on [(1, '78:31', '0xfc41', '0xfc42', 87)] touch_off [] missing [] odd widths [] median 15.712
+PAGE 584 kerned [(1, '79:17', -616)] touch_on [(1, '79:17', '0xfc41', '0xfc42', 20)] touch_off [] missing [] odd widths [] median 15.722
+PAGE 585 kerned [(2, '80:1', -616)] touch_on [(2, '80:1', '0xfc41', '0xfc42', 35)] touch_off [] missing [] odd widths [] median 15.732
+PAGE 586 kerned [(1, '80:41', -616)] touch_on [(1, '80:41', '0xfc41', '0xfc42', 141)] touch_off [] missing [] odd widths [13.969] median 15.688
+PAGE 587 kerned [(3, '82:1', -616)] touch_on [(3, '82:1', '0xfc41', '0xfc42', 224)] touch_off [] missing [] odd widths [] median 15.658
+PAGE 588 kerned [(1, '83:5', -616)] touch_on [(1, '83:5', '0xfc41', '0xfc42', 43)] touch_off [] missing [] odd widths [] median 15.69
+PAGE 589 kerned [(1, '83:34', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.694
+PAGE 590 kerned [(1, '84:25', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.707
+PAGE 591 kerned [(3, '86:1', -616)] touch_on [(3, '86:1', '0xfc41', '0xfc42', 125)] touch_off [] missing [] odd widths [] median 15.704
+PAGE 592 kerned [(1, '87:11', -616)] touch_on [(1, '87:11', '0xfc41', '0xfc42', 121)] touch_off [] missing [] odd widths [] median 15.714
+PAGE 593 kerned [(1, '88:23', -616)] touch_on [] touch_off [] missing [] odd widths [13.133] median 15.638
+PAGE 594 kerned [(1, '89:23', -616)] touch_on [(1, '89:23', '0xfc41', '0xfc42', 15)] touch_off [] missing [] odd widths [11.167] median 15.557
+PAGE 595 kerned [(1, '90:19', -616)] touch_on [(1, '90:19', '0xfc41', '0xfc42', 25)] touch_off [] missing [] odd widths [] median 15.723
+PAGE 596 kerned [(1, '92:10', -616)] touch_on [(1, '92:10', '0xfc41', '0xfc42', 69)] touch_off [] missing [] odd widths [] median 15.54
+PAGE 597 kerned [(1, '94:3', -616)] touch_on [(1, '94:3', '0xfc41', '0xfc42', 30)] touch_off [] missing [] odd widths [] median 15.636
+PAGE 598 kerned [(1, '96:13', -616)] touch_on [(1, '96:13', '0xfc41', '0xfc42', 48)] touch_off [] missing [] odd widths [] median 15.702
+PAGE 599 kerned [(1, '98:6', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.685
+PAGE 600 kerned [(1, '100:6', -616)] touch_on [(1, '100:6', '0xfc41', '0xfc42', 17)] touch_off [] missing [] odd widths [12.033] median 15.734
+PAGE 601 kerned [(3, '103:1', -616)] touch_on [] touch_off [] missing [] odd widths [] median 15.577
+PAGE 602 kerned [(3, '106:1', -616)] touch_on [(3, '106:1', '0xfc41', '0xfc42', 36)] touch_off [] missing [] odd widths [9.718, 13.966, 7.96] median 15.436
+PAGE 603 kerned [(3, '109:1', -616)] touch_on [(3, '109:1', '0xfc41', '0xfc42', 35)] touch_off [] missing [] odd widths [10.337, 9.743] median 15.47
+PAGE 604 kerned [(3, '112:1', -616)] touch_on [] touch_off [] missing [] odd widths [8.601, 8.581, 10.529, 7.849] median 15.296
