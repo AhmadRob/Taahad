@@ -36,12 +36,21 @@ class _PageJoinsPageState extends State<PageJoinsPage> {
   int _right = 0;
   late bool _revealed = widget.demoRevealed;
 
+  late final AppState _state;
+
   @override
   void initState() {
     super.initState();
+    _state = context.read<AppState>();
     MushafData.load().then((_) {
       if (mounted) setState(() {});
     });
+  }
+
+  @override
+  void dispose() {
+    Future.delayed(const Duration(milliseconds: 100), _state.settle);
+    super.dispose();
   }
 
   Future<void> _rate(bool right) async {

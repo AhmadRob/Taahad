@@ -67,6 +67,7 @@ class _QuizPageState extends State<QuizPage> {
   void initState() {
     super.initState();
     // Read them now, before any answer changes them.
+    _state;
     _levelsBefore;
     _doneBefore;
     _heldBefore;
@@ -75,9 +76,14 @@ class _QuizPageState extends State<QuizPage> {
   Question get _q => widget.questions[_index];
   bool get _answered => _selected != null;
 
+  late final AppState _state = context.read<AppState>();
+
   @override
   void dispose() {
     Recitation.stop();
+    // Left by any way at all: once the screen has slid away, the others follow.
+    final state = _state;
+    Future.delayed(const Duration(milliseconds: 100), state.settle);
     super.dispose();
   }
 
@@ -104,7 +110,8 @@ class _QuizPageState extends State<QuizPage> {
     if (_index + 1 >= widget.questions.length) {
       final state = context.read<AppState>();
       if (state.guideActive) state.skipGuide(); // the tour ends here
-      state.refreshToday();
+      // After the next screen has come in, so its entrance stays smooth.
+      Future.delayed(const Duration(milliseconds: 450), state.refreshToday);
       if (widget.onDone != null) {
         final page = widget.onDone!(_answers);
         Navigator.of(context)

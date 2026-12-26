@@ -52,9 +52,12 @@ class _ListeningPageState extends State<ListeningPage> {
   VerseRef get _v => _items[_index];
   VerseRef get _next => VerseRef(_v.surah, _v.ayah + 1);
 
+  late final AppState _state;
+
   @override
   void initState() {
     super.initState();
+    _state = context.read<AppState>();
     if (!widget.demoRevealed) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (_items.isNotEmpty) Recitation.play(_v);
@@ -64,6 +67,7 @@ class _ListeningPageState extends State<ListeningPage> {
 
   @override
   void dispose() {
+    Future.delayed(const Duration(milliseconds: 100), _state.settle);
     Recitation.stop();
     super.dispose();
   }

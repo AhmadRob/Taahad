@@ -3,6 +3,8 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:taahad/core/day.dart';
 import 'package:taahad/data/qpc_data.dart';
 import 'package:taahad/data/tafsir_data.dart';
 import 'package:taahad/models/parcel.dart';
@@ -73,6 +75,35 @@ void main() {
         expect(b.startsWith(begin) || begin.startsWith(b), isTrue,
             reason: '${j.page + 1}');
       }
+    });
+  });
+
+  group('An answer', () {
+    test('wakes no other screen, is saved at once, and joins the rest after',
+        () async {
+      SharedPreferences.setMockInitialValues({});
+      final state = await AppState.load();
+      var told = 0;
+      state.addListener(() => told++);
+      const v = VerseRef(67, 1), w = VerseRef(67, 2);
+      await state.recordVerse(v, true);
+      await state.recordVerse(w, false);
+      expect(told, 0);
+
+      // Closed in the middle: nothing is lost.
+      final middle = await AppState.load();
+      expect(middle.cards.keys, containsAll([v.key, w.key]));
+      expect(middle.history[todayNumber()]!.answered, 2);
+
+      await state.settle();
+      expect(told, 1);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString('cards_fresh'), isNull);
+      final after = await AppState.load();
+      expect(after.cards[w.key]!.wrong, 1);
+      expect(after.cards.length, 2);
+      await state.settle();
+      expect(told, 1);
     });
   });
 

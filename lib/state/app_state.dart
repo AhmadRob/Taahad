@@ -60,6 +60,7 @@ class AppState extends ChangeNotifier {
   static const _kSettings = 'settings';
   static const _kPortion = 'portion';
   static const _kCards = 'cards';
+  static const _kFresh = 'cards_fresh';
   static const _kHistory = 'history';
   static const _kKahf = 'kahfDay';
   static const _kGuide = 'guide';
@@ -186,6 +187,14 @@ class AppState extends ChangeNotifier {
       if (c != null) {
         s.cards = (jsonDecode(c) as Map<String, dynamic>).map(
             (k, v) => MapEntry(k, CardState.fromJson(v as Map<String, dynamic>)));
+      }
+      final f = prefs.getString(_kFresh);
+      if (f != null) {
+        for (final e in (jsonDecode(f) as Map<String, dynamic>).entries) {
+          final card = CardState.fromJson(e.value as Map<String, dynamic>);
+          s.cards[e.key] = card;
+          s._fresh[e.key] = card;
+        }
       }
       final h = prefs.getString(_kHistory);
       if (h != null) {
@@ -673,6 +682,7 @@ class AppState extends ChangeNotifier {
   /// Called when the app opens and after every session: reminders and the
   /// home-screen widget follow today's state.
   Future<void> refreshToday() async {
+    await settle();
     try {
       await _rescheduleAll();
       await _schedulePrayer();
@@ -885,25 +895,38 @@ class AppState extends ChangeNotifier {
     return list;
   }
 
-  Future<void> recordAnswer(Question q, bool correct) async {
+  Future<void> recordAnswer(Question q, bool correct) =>
+      recordVerse(q.anchor, correct);
+
+  /// Keeps an answer, without a word to the other screens: they lie unseen
+  /// under the exercise, and redrawing all of them (and writing every card)
+  /// at the tap made each answer stutter. [settle] tells them afterwards.
+  Future<void> recordVerse(VerseRef v, bool correct) {
     levelStamp++;
     final today = todayNumber();
-    cards[q.anchor.key] = Fsrs.review(cards[q.anchor.key], correct, today);
+    final card = Fsrs.review(cards[v.key], correct, today);
+    cards[v.key] = card;
+    _fresh[v.key] = card;
     final d = history[today] ?? const DayStat(0, 0);
     history[today] = DayStat(d.answered + 1, d.correct + (correct ? 1 : 0));
-    notifyListeners();
-    await Future.wait([_saveCards(), _saveHistory()]);
+    return Future.wait([_saveFresh(), _saveHistory()]);
   }
 
-  /// Self-marked answer (listening mode).
-  Future<void> recordVerse(VerseRef v, bool correct) async {
-    levelStamp++;
-    final today = todayNumber();
-    cards[v.key] = Fsrs.review(cards[v.key], correct, today);
-    final d = history[today] ?? const DayStat(0, 0);
-    history[today] = DayStat(d.answered + 1, d.correct + (correct ? 1 : 0));
+  /// Answers since the last [settle]. Saved at once, on their own, so nothing
+  /// is lost if the app is closed in the middle of an exercise.
+  final _fresh = <String, CardState>{};
+
+  Future<void> _saveFresh() => _prefs.setString(_kFresh,
+      jsonEncode(_fresh.map((k, v) => MapEntry(k, v.toJson()))));
+
+  /// The exercise is over: every screen follows, and the answers join the rest.
+  Future<void> settle() async {
+    if (_fresh.isEmpty) return;
+    _fresh.clear();
     notifyListeners();
-    await Future.wait([_saveCards(), _saveHistory()]);
+    // The whole first, then the few: closed in between, both are read.
+    await _saveCards();
+    if (_fresh.isEmpty) await _prefs.remove(_kFresh);
   }
 
   // ---- today ------------------------------------------------------------------
@@ -1274,7 +1297,12 @@ class AppState extends ChangeNotifier {
     levelStamp++;
     cards = {};
     history = {};
-    await Future.wait([_prefs.remove(_kCards), _prefs.remove(_kHistory)]);
+    _fresh.clear();
+    await Future.wait([
+      _prefs.remove(_kCards),
+      _prefs.remove(_kFresh),
+      _prefs.remove(_kHistory)
+    ]);
     notifyListeners();
     await refreshToday(); // widgets and reminders start over too
   }
