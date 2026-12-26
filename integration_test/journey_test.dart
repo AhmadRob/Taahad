@@ -684,6 +684,9 @@ void main() {
       final d = MushafDownload.instance;
       await tap(t().download, 800);
       expect(d.running || d.done, isTrue);
+      // The whole card in view.
+      await tester.ensureVisible(find.text(t().offlineTitle));
+      await wait(300);
       await shot('40b-saving');
       // A fast line may have finished by now.
       if (d.running) {
@@ -693,6 +696,9 @@ void main() {
         expect(n, greaterThan(0));
         await shot('40c-paused');
         await tap(t().offlineResume, 1000);
+        for (var i = 0; i < 40 && d.saved! <= n; i++) {
+          await wait(500);
+        }
         expect(d.saved, greaterThan(n));
         await shot('40d-notice');
         await wait(2500);

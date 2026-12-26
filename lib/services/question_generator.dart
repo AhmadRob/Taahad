@@ -313,10 +313,11 @@ class QuestionGenerator {
   /// A verse from the surahs around [v], so a wrong answer still sounds
   /// like it belongs (short surahs run out of verses of their own).
   String _nearbyVerseText(VerseRef v) {
-    final at = (QuranSource.indexOf(v.surah, v.ayah) + _rng.nextInt(161) - 80)
-        .clamp(0, QuranSource.verseTotal - 1)
+    // At either end of the Quran the 161 verses shift, and stay as many.
+    final from = (QuranSource.indexOf(v.surah, v.ayah) - 80)
+        .clamp(0, QuranSource.verseTotal - 161)
         .toInt();
-    return QuranSource.verseAt(at);
+    return QuranSource.verseAt(from + _rng.nextInt(161));
   }
 
   String _randomVerseText() {
@@ -341,7 +342,7 @@ class QuestionGenerator {
       if (seen.add(key(c))) picked.add(c);
     }
     var guard = 0;
-    while (picked.length < optionCount - 1 && guard++ < 50) {
+    while (picked.length < optionCount - 1 && guard++ < 300) {
       final c = fallback();
       if (c != null && seen.add(key(c))) picked.add(c);
     }

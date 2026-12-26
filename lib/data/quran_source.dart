@@ -85,7 +85,8 @@ class QuranSource {
     for (var j = 1; j <= juzCount; j++) {
       for (final e in juzRanges(j).entries) {
         for (var a = e.value[0]; a <= e.value[1]; a++) {
-          at[indexOf(e.key, a)] = j;
+          final i = indexOf(e.key, a);
+          if (at[i] == 0) at[i] = j;
         }
       }
     }
@@ -95,8 +96,12 @@ class QuranSource {
   static int juzOf(int surah, int ayah) => _juzAt[indexOf(surah, ayah)];
 
   /// surah -> [firstAyah, lastAyah] for one juz.
-  static Map<int, List<int>> juzRanges(int juz) =>
-      q.getSurahAndVersesFromJuz(juz);
+  static Map<int, List<int>> juzRanges(int juz) {
+    final r = q.getSurahAndVersesFromJuz(juz);
+    // The package gives 9:92 to two juz; the eleventh opens with 9:93.
+    if (juz != 11) return r;
+    return {...r, 9: [93, verseCount(9)]};
+  }
 
   /// Streamed recitation of one verse (Mishary Alafasy).
   static String audioUrl(int surah, int ayah) =>

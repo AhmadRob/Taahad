@@ -207,8 +207,12 @@ void main() {
     test('a cut in the internet: waits, then goes on by itself', () async {
       final store = _MemoryStore();
       final d = MushafDownload(store, soon);
+      var cut = false;
       d.addListener(() {
-        if (d.saved == 200) store.online = false;
+        if (!cut && d.saved == 200) {
+          cut = true;
+          store.online = false;
+        }
       });
       await d.start();
       expect(d.state, DownloadState.waiting);
@@ -336,6 +340,18 @@ void main() {
               reason: '$s:$a');
         }
       }
+    });
+
+    test('the juz follow one another without a gap or a shared verse', () {
+      final all = [
+        for (var j = 1; j <= 30; j++)
+          for (final e in QuranSource.juzRanges(j).entries)
+            for (var a = e.value[0]; a <= e.value[1]; a++) '${e.key}:$a'
+      ];
+      expect(all.length, 6236);
+      expect(all.toSet().length, 6236);
+      expect(QuranSource.juzOf(9, 92), 10);
+      expect(QuranSource.juzOf(9, 93), 11);
     });
 
     test('kept counts follow every answer', () async {
