@@ -1,7 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:provider/provider.dart';
 
+import '../services/page_fonts.dart';
+import '../data/qpc_data.dart';
+import '../data/mushaf_data.dart';
 import '../services/incoming.dart';
 import '../state/app_state.dart';
 import '../widgets/brand.dart';
@@ -44,6 +49,7 @@ class ShellPage extends StatefulWidget {
 
 class _ShellPageState extends State<ShellPage> {
   int get _index => ShellPage.tab.value;
+  Timer? _ahead;
 
   @override
   void initState() {
@@ -53,6 +59,14 @@ class _ShellPageState extends State<ShellPage> {
     WidgetsBinding.instance.addPostFrameCallback((_) => Incoming.listen((f) {
           if (mounted) openTaahadData(context, f);
         }));
+    // The page to open next, and those beside it, ready before it is opened.
+    _ahead = Timer(const Duration(seconds: 2), () async {
+      await Future.wait([QpcData.load(), MushafData.load()]);
+      if (!mounted) return;
+      await PageFonts.prefetch(context.read<AppState>().readerPage,
+          () => mounted && !PageFonts.moving.value,
+          near: true);
+    });
   }
 
   void _onTab() => setState(() {});
@@ -61,6 +75,7 @@ class _ShellPageState extends State<ShellPage> {
   void dispose() {
     ShellPage.tab.removeListener(_onTab);
     Incoming.stop();
+    _ahead?.cancel();
     super.dispose();
   }
 

@@ -983,11 +983,17 @@ class _MushafPageViewState extends State<MushafPageView> {
       _fontReady();
     });
     PageFonts.ready.addListener(_fontReady);
+    if (!_wasLoaded) {
+      _patience = Timer(const Duration(seconds: 6), () {
+        if (mounted) setState(() => _slow = true);
+      });
+    }
   }
 
   @override
   void dispose() {
     PageFonts.ready.removeListener(_fontReady);
+    _patience?.cancel();
     super.dispose();
   }
 
@@ -995,6 +1001,13 @@ class _MushafPageViewState extends State<MushafPageView> {
   // engine has it registered and no line is laid out without it).
   late bool _wasLoaded = PageFonts.isLoaded(widget.page);
   bool _noFont = false;
+
+  // The page is shown once, as printed: until its font is in, the two dots,
+  // and not the same words in another font that then jump into place. Only
+  // offline, or on a very slow line, is it shown in the app's Quran font,
+  // so that it can always be read.
+  bool _slow = false;
+  Timer? _patience;
   void _fontReady() {
     if (!mounted || _wasLoaded || !PageFonts.isLoaded(widget.page)) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -1020,7 +1033,14 @@ class _MushafPageViewState extends State<MushafPageView> {
         return _ExactPage(
             key: ValueKey('exact-${w.page}'), page: w.page, view: w);
       }
-      return _ApproxPage(page: w.page, view: w);
+      if (_noFont || _slow) return _ApproxPage(page: w.page, view: w);
+      return const Center(
+        child: LoadingMark(
+            loading: true,
+            size: 40,
+            after: Duration(milliseconds: 200),
+            child: SizedBox.square(dimension: 40)),
+      );
     }
 
     final label = theme.textTheme.labelMedium?.copyWith(color: p.muted);
@@ -1068,8 +1088,8 @@ class _MushafPageViewState extends State<MushafPageView> {
             height: 30,
             constraints: const BoxConstraints(minWidth: 56),
             alignment: Alignment.center,
-            // The page can be read while its own font is on the way; the two
-            // dots beside the number say that it is coming.
+            // On a slow line the page can be read before its own font is in;
+            // the two dots beside the number say that it is still coming.
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -1079,7 +1099,7 @@ class _MushafPageViewState extends State<MushafPageView> {
                   width: 30,
                   child: Center(
                     child: LoadingMark(
-                        loading: exact && !fontIn && !_noFont,
+                        loading: exact && !fontIn && _slow && !_noFont,
                         after: const Duration(milliseconds: 500),
                         size: 16,
                         child: const SizedBox.square(dimension: 16)),
