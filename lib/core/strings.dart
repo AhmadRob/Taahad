@@ -897,8 +897,8 @@ class Strings {
       'Verses flow at your size. "Exact page" brings back the printed page.');
   String get offlineTitle => _p('المصحف دون إنترنت', 'Mushaf offline');
   String offlineHint(int saved) => isAr
-      ? 'تُحمَّل كل صفحة أول مرة تفتحها. حمّل المصحف كله (نحو ١٥٠ ميغابايت) ليعمل دون إنترنت. المحفوظ: ${number(saved)} من ٦٠٤.'
-      : 'Each page downloads the first time you open it. Download all (~150 MB) to read offline. Saved: $saved of 604.';
+      ? 'تُحمَّل كل صفحة أول مرة تفتحها. حمّل المصحف كله (نحو ٢١٠ ميغابايت) ليعمل دون إنترنت. المحفوظ: ${number(saved)} من ٦٠٤.'
+      : 'Each page downloads the first time you open it. Download all (~210 MB) to read offline. Saved: $saved of 604.';
   String offlineProgress(int n) =>
       isAr ? 'جارٍ التحميل: ${number(n)} من ٦٠٤' : 'Downloading: $n of 604';
   String offlinePaused(int n) => isAr
@@ -1243,8 +1243,8 @@ class Strings {
 
   String get pagesChanged => _p('صفحات تغيّر لونها', 'Pages that changed colour');
   String get offlineOffer => _p(
-      'لتقليب أسرع: احفظ صفحات المصحف كلها على هاتفك (قرابة ١٥٠ م.ب، مرة واحدة).',
-      'For instant page turns, save the whole Mushaf on your phone (about 150 MB, once).');
+      'لتقليب أسرع: احفظ صفحات المصحف كلها على هاتفك (قرابة ٢١٠ م.ب، مرة واحدة).',
+      'For instant page turns, save the whole Mushaf on your phone (about 210 MB, once).');
   String get recitationOptions => _p('خيارات التلاوة', 'Recitation options');
   String rangeFromTo(int surah, int a, int b) => isAr
       ? '${surahName(surah)}: من الآية ${number(a)} إلى ${number(b)}'
