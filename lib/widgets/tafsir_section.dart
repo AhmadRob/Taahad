@@ -108,6 +108,16 @@ class _TafsirSectionState extends State<TafsirSection> {
                 if (own != null && !_whole)
                   _More(t.wholePassage(d.from, d.to),
                       () => setState(() => _whole = true)),
+                Padding(
+                  padding: const EdgeInsets.only(top: Gap.m),
+                  child: Text(
+                      t.textSource(
+                          t.isAr ? book.ar : book.en,
+                          t.isAr ? book.sourceAr : book.sourceEn,
+                          book.version),
+                      style: theme.textTheme.labelMedium
+                          ?.copyWith(color: p.muted)),
+                ),
                 if (d.intro != null) ...[
                   const SizedBox(height: Gap.l),
                   Panel(

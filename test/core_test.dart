@@ -155,6 +155,16 @@ void main() {
     expect(find.byType(BrandLoader), findsNothing);
   });
 
+  test('every tafsir names its source, and its edition when it has one', () {
+    for (final b in TafsirData.books) {
+      expect(b.sourceAr, isNotEmpty);
+      expect(b.sourceEn, isNotEmpty);
+    }
+    expect(Strings('en').textSource('A', 'B', '1.1.2'),
+        'Source: A, from B, version 1.1.2');
+    expect(Strings('en').textSource('A', 'B', null), 'Source: A, from B');
+  });
+
   test('a tafsir the app no longer has gives way to the first', () async {
     SharedPreferences.setMockInitialValues({'tafsir_ar': 'jalalayn'});
     final state = await AppState.load();

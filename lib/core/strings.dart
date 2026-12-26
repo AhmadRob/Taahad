@@ -366,9 +366,19 @@ class Strings {
   String get fridayReminderHint =>
       _p('كل جمعة الساعة ١٠ صباحًا', 'Every Friday at 10:00 am');
   String get about => _p('عن التطبيق', 'About');
+  /// The credit under a tafsir: the book, who published it, the edition.
+  String textSource(String book, String source, String? version) {
+    final v = version == null
+        ? ''
+        : isAr
+            ? '، الإصدار $version'
+            : ', version $version';
+    return isAr ? 'المصدر: $book، من $source$v' : 'Source: $book, from $source$v';
+  }
+
   String get aboutText => _p(
-      'نص القرآن وخطه من مجمع الملك فهد لطباعة المصحف الشريف (رواية حفص). التلاوات من موقع EveryAyah، والتفاسير من المكتبة القرآنية العالمية (QUL)، والترجمة الإنجليزية Saheeh International. الأحاديث من الصحيحين، وحديث الكهف صححه الألباني.',
-      'Quran text and font: King Fahd Glorious Quran Printing Complex (Hafs). Recitations: EveryAyah. Tafsirs: Quranic Universal Library (QUL). English meaning: Saheeh International. Hadiths are from Bukhari and Muslim; the Al-Kahf hadith is graded sahih by al-Albani.');
+      'نص القرآن وخطه من مجمع الملك فهد لطباعة المصحف الشريف (رواية حفص). التلاوات من موقع EveryAyah، والتفاسير من المكتبة القرآنية العالمية (QUL)، والترجمة الإنجليزية Saheeh International من Tanzil.net. الأحاديث من الصحيحين، وحديث الكهف صححه الألباني.',
+      'Quran text and font: King Fahd Glorious Quran Printing Complex (Hafs). Recitations: EveryAyah. Tafsirs: Quranic Universal Library (QUL). English meaning: Saheeh International, from Tanzil.net. Hadiths are from Bukhari and Muslim; the Al-Kahf hadith is graded sahih by al-Albani.');
 
   // ---- v1.3: one goal, three tabs ---------------------------------------------
 

@@ -12,7 +12,16 @@ class TafsirBook {
 
   /// The language it is written in.
   final bool isAr;
-  const TafsirBook(this.id, this.ar, this.en, {required this.isAr});
+
+  /// Who published this text, and its edition when they number it. Shown under
+  /// every passage: a text is credited where it is read, and never changed.
+  final String sourceAr, sourceEn;
+  final String? version;
+  const TafsirBook(this.id, this.ar, this.en,
+      {required this.isAr,
+      this.sourceAr = 'المكتبة القرآنية العالمية (QUL)',
+      this.sourceEn = 'Quranic Universal Library (QUL)',
+      this.version});
 }
 
 /// What a book says about one verse.
@@ -39,7 +48,7 @@ class TafsirData {
     TafsirBook('saadi', 'السعدي', "As-Sa'di", isAr: true),
     TafsirBook('kathir', 'ابن كثير', 'Ibn Kathir (Arabic)', isAr: true),
     TafsirBook(saheeh, 'Saheeh International', 'Saheeh International',
-        isAr: false),
+        isAr: false, sourceAr: 'Tanzil.net', sourceEn: 'Tanzil.net'),
     TafsirBook('enmukhtasar', 'Al-Mukhtasar', 'Al-Mukhtasar', isAr: false),
     TafsirBook('enkathir', 'Ibn Kathir', 'Ibn Kathir', isAr: false),
   ];
