@@ -80,7 +80,19 @@ class QuranSource {
   /// Madinah Mushaf page of a verse.
   static int page(int surah, int ayah) => _pageOf![indexOf(surah, ayah)];
 
-  static int juzOf(int surah, int ayah) => q.getJuzNumber(surah, ayah);
+  static final List<int> _juzAt = () {
+    final at = List<int>.filled(verseTotal, 0);
+    for (var j = 1; j <= juzCount; j++) {
+      for (final e in juzRanges(j).entries) {
+        for (var a = e.value[0]; a <= e.value[1]; a++) {
+          at[indexOf(e.key, a)] = j;
+        }
+      }
+    }
+    return at;
+  }();
+
+  static int juzOf(int surah, int ayah) => _juzAt[indexOf(surah, ayah)];
 
   /// surah -> [firstAyah, lastAyah] for one juz.
   static Map<int, List<int>> juzRanges(int juz) =>

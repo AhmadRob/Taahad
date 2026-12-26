@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -215,43 +216,66 @@ class YearHeatMap extends StatelessWidget {
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             reverse: true,
-            child: Row(
-              children: [
-                for (var w = 0; w < weeks; w++)
-                  Padding(
-                    padding: const EdgeInsets.only(left: 3),
-                    child: Column(
-                      children: [
-                        for (var d = 0; d < 7; d++)
-                          Builder(builder: (context) {
-                            final day = start + w * 7 + d;
-                            final n = state.history[day]?.answered ?? 0;
-                            final a = n == 0 ? 0.0 : 0.25 + 0.75 * (n / most);
-                            return Container(
-                              width: 11,
-                              height: 11,
-                              margin: const EdgeInsets.only(bottom: 3),
-                              decoration: BoxDecoration(
-                                color: day > today
-                                    ? Colors.transparent
-                                    : n == 0
-                                        ? p.line.withValues(alpha: 0.6)
-                                        : p.accent.withValues(alpha: a),
-                                borderRadius: BorderRadius.circular(3),
-                                border: day == today
-                                    ? Border.all(color: p.ink, width: 1)
-                                    : null,
-                              ),
-                            );
-                          }),
-                      ],
-                    ),
-                  ),
-              ],
+            child: CustomPaint(
+              size: const Size(weeks * 14, 7 * 14),
+              painter: _YearPainter(
+                shades: [
+                  for (var i = 0; i < weeks * 7; i++)
+                    () {
+                      final n = state.history[start + i]?.answered ?? 0;
+                      return start + i > today
+                          ? Colors.transparent
+                          : n == 0
+                              ? p.line.withValues(alpha: 0.6)
+                              : p.accent
+                                  .withValues(alpha: 0.25 + 0.75 * (n / most));
+                    }()
+                ],
+                today: today - start,
+                ink: p.ink,
+                rtl: Directionality.of(context) == TextDirection.rtl,
+              ),
             ),
           ),
         ],
       ),
     );
   }
+}
+
+/// A year of days: columns are weeks, rows are days.
+class _YearPainter extends CustomPainter {
+  const _YearPainter(
+      {required this.shades,
+      required this.today,
+      required this.ink,
+      required this.rtl});
+  final List<Color> shades;
+  final int today;
+  final Color ink;
+  final bool rtl;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint();
+    for (final (i, c) in shades.indexed) {
+      final x = (i ~/ 7) * 14.0;
+      final box = RRect.fromRectAndRadius(
+          Rect.fromLTWH(
+              rtl ? size.width - x - 11 : x + 3, (i % 7) * 14.0, 11, 11),
+          const Radius.circular(3));
+      canvas.drawRRect(box, paint..color = c);
+      if (i == today) {
+        canvas.drawRRect(
+            box.deflate(0.5),
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..color = ink);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_YearPainter old) =>
+      !listEquals(old.shades, shades) || old.ink != ink || old.rtl != rtl;
 }

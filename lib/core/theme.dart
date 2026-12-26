@@ -345,7 +345,15 @@ class AppTheme {
   static const uiFont = 'IBMPlexSansArabic';
   static const quranFont = 'UthmanicHafs';
 
-  static ThemeData build(AppStyle style, Brightness b) {
+  static final _built = <(AppStyle, Brightness), ThemeData>{};
+
+  /// The same object every time. Two themes built alike are still "different"
+  /// to Flutter (they hold functions), and it then fades from one to the other,
+  /// redrawing the whole app on every frame of it.
+  static ThemeData build(AppStyle style, Brightness b) =>
+      _built[(style, b)] ??= _build(style, b);
+
+  static ThemeData _build(AppStyle style, Brightness b) {
     final p = Palette.forStyle(style, b);
     final scheme = ColorScheme.fromSeed(seedColor: p.accent, brightness: b)
         .copyWith(

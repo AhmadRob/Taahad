@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -16,23 +17,38 @@ class QuranSearch {
 
   static final _marks = RegExp('[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]');
 
+  static final _alefs = RegExp('[أإآٱ]');
+  static final _spaces = RegExp(r'\s+');
+
   static String normalize(String s) => s
       .replaceAll(_marks, '')
-      .replaceAll(RegExp('[أإآٱ]'), 'ا')
+      .replaceAll(_alefs, 'ا')
       .replaceAll('ى', 'ي')
       .replaceAll('ة', 'ه')
       .replaceAll('ؤ', 'و')
       .replaceAll('ئ', 'ي')
-      .replaceAll(RegExp(r'\s+'), ' ')
+      .replaceAll(_spaces, ' ')
       .trim();
 
   static List<String>? _plainNorm;
+
+  static List<String> _normalizeAll(List<String> l) =>
+      [for (final s in l) normalize(s)];
+
+  /// Prepares the text aside, so the first letter typed does not wait for it.
+  static Future<void> warm() async =>
+      _plainNorm ??= await compute(_normalizeAll, QuranSource.allPlain);
+
+  /// Surah names in Arabic without marks, ready to compare.
+  static final names = [
+    for (var s = 1; s <= 114; s++) normalize(QuranSource.surahNameArabic(s))
+  ];
 
   /// Verses whose text contains every word of [query], in Mushaf order.
   static List<VerseRef> verses(String query, {int limit = 100}) {
     final q = normalize(query);
     if (q.length < 2) return const [];
-    _plainNorm ??= [for (final s in QuranSource.allPlain) normalize(s)];
+    _plainNorm ??= _normalizeAll(QuranSource.allPlain);
     final parts = q.split(' ');
     final out = <VerseRef>[];
     var i = 0;
@@ -53,7 +69,7 @@ class QuranSearch {
     if (q.isEmpty) return const [];
     return [
       for (var s = 1; s <= 114; s++)
-        if (normalize(QuranSource.surahNameArabic(s)).contains(q) ||
+        if (names[s - 1].contains(q) ||
             QuranSource.surahNameLatin(s).toLowerCase().contains(query.toLowerCase().trim()))
           s
     ];
@@ -72,6 +88,12 @@ class QuranSearchPage extends StatefulWidget {
 
 class _QuranSearchPageState extends State<QuranSearchPage> {
   String _q = '';
+
+  @override
+  void initState() {
+    super.initState();
+    QuranSearch.warm();
+  }
 
   void _open(int page, VerseRef? v) {
     if (widget.pick) {

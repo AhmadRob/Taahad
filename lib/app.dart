@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 
+import 'core/strings.dart';
 import 'core/theme.dart';
 import 'pages/onboarding_page.dart';
 import 'pages/opening_page.dart';
@@ -24,15 +25,22 @@ class TaahadApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final state = context.watch<AppState>();
-    final style = state.settings.style;
+    // Only what the app's frame itself needs: an answer or a page read must
+    // not rebuild it.
+    final (style, lang, themeMode, onboarded) = context.select(
+        (AppState s) => (
+              s.settings.style,
+              s.settings.lang,
+              s.settings.themeMode,
+              s.onboarded
+            ));
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: state.t.appName,
+      title: Strings(lang).appName,
       theme: AppTheme.build(style, Brightness.light),
       darkTheme: AppTheme.build(style, Brightness.dark),
-      themeMode: state.settings.themeMode,
-      locale: Locale(state.settings.lang),
+      themeMode: themeMode,
+      locale: Locale(lang),
       supportedLocales: const [Locale('ar'), Locale('en')],
       localizationsDelegates: const [
         GlobalMaterialLocalizations.delegate,
@@ -41,7 +49,7 @@ class TaahadApp extends StatelessWidget {
       ],
       home: demoHome ??
           Opening(
-              child: state.onboarded
+              child: onboarded
                   ? const ShellPage()
                   : const OnboardingPage()),
       // Status-bar icons follow the theme; green covers set their own.

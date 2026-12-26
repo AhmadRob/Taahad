@@ -221,20 +221,33 @@ class ReminderService {
       [for (var d = 1; d <= 7; d++) dailyBase + d, // old weekly ids (v1.2)
        for (var d = 8; d <= dailyDays; d++) dailyBase + d];
 
+  /// What was set in this run, by id; null = known to be cancelled.
+  static final _set = <int, Object?>{};
+
   /// Replaces every reminder whose id is in [ids] with one-off reminders.
+  /// Those already set the same way in this run are left alone: setting all
+  /// of them again after every exercise kept the phone busy for nothing.
   static Future<void> replaceOnce(
       Iterable<int> ids, List<DatedReminder> reminders) async {
     if (!_ready) return;
-    for (final id in ids) {
-      try {
-        await _plugin.cancel(id);
-      } catch (_) {}
-    }
     final now = DateTime.now();
     final mode = await _mode();
+    final want = {
+      for (final r in reminders)
+        if (r.at.isAfter(now)) r.id: (r.at, r.title, r.body, mode)
+    };
+    for (final id in ids) {
+      if (_set.containsKey(id) && _set[id] == want[id]) continue;
+      try {
+        await _plugin.cancel(id);
+        _set[id] = null;
+      } catch (_) {
+        _set.remove(id);
+      }
+    }
     lastError = null;
     for (final r in reminders) {
-      if (!r.at.isAfter(now)) continue;
+      if (want[r.id] == null || _set[r.id] == want[r.id]) continue;
       try {
       await _plugin.zonedSchedule(
         r.id,
@@ -246,6 +259,7 @@ class ReminderService {
         uiLocalNotificationDateInterpretation:
             UILocalNotificationDateInterpretation.absoluteTime,
       );
+      _set[r.id] = want[r.id];
       } catch (e) {
         debugPrint('Could not schedule reminder ${r.id}: $e');
         lastError = e;

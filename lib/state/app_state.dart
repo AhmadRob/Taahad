@@ -67,6 +67,7 @@ class AppState extends ChangeNotifier {
   static const _kLastPage = 'lastPage';
   static const _kMushafColours = 'mushafColours';
   static const _kReading = 'reading';
+  static const _kReadingNow = 'reading_now';
   static const _kAskedOffline = 'askedOffline';
   static const _kBookmarks = 'bookmarks';
   static const _kReaderScale = 'readerScale';
@@ -162,6 +163,11 @@ class AppState extends ChangeNotifier {
             int.parse(e.key as String):
                 ReadingDay.fromJson(e.value as Map<String, dynamic>)
         };
+        final rn = jsonDecode(prefs.getString(_kReadingNow) ?? '{}') as Map;
+        for (final e in rn.entries) {
+          s.reading[int.parse(e.key as String)] =
+              ReadingDay.fromJson(e.value as Map<String, dynamic>);
+        }
         final k = jsonDecode(prefs.getString(_kKhatma) ?? '{}') as Map;
         s.khatmaDays = (k['d'] as int?) ?? 0;
         s.khatmaStartDay = (k['s'] as int?) ?? 0;
@@ -518,10 +524,16 @@ class AppState extends ChangeNotifier {
     if (read && d.pages.add(page)) {
       d.letters += QuranSource.lettersOnPage(page);
     }
+    final firstToday = !reading.containsKey(today);
     reading[today] = d;
-    if (read) await markPageRead(page);
-    await _prefs.setString(_kReading,
-        jsonEncode({for (final e in reading.entries) '${e.key}': e.value.toJson()}));
+    if (read && khatmaActive && khatmaRead.add(page)) await _saveKhatma();
+    // The days before are written once, on the first page of a new day.
+    if (firstToday) {
+      await _prefs.setString(_kReading,
+          jsonEncode({for (final e in reading.entries) '${e.key}': e.value.toJson()}));
+    }
+    await _prefs.setString(
+        _kReadingNow, jsonEncode({'$today': d.toJson()}));
     notifyListeners();
   }
 
@@ -595,10 +607,13 @@ class AppState extends ChangeNotifier {
 
   // ---- settings -------------------------------------------------------------
 
-  Future<void> updateSettings(AppSettings s) async {
+  /// While a slider moves, [save] is false: shown at once, written at the end.
+  Future<void> updateSettings(AppSettings s, {bool save = true}) async {
     final langChanged = s.lang != settings.lang;
     settings = s;
-    await _saveSettings();
+    if (save) {
+      await _saveSettings();
+    }
     notifyListeners();
     if (langChanged) await _rescheduleAll();
   }
@@ -783,16 +798,30 @@ class AppState extends ChangeNotifier {
 
   // ---- sessions --------------------------------------------------------------
 
-  int get dueCount {
-    final today = todayNumber();
-    return _portionVerses.where((v) {
-      final c = cards[v.key];
-      return c != null && Fsrs.isDue(c, today);
-    }).length;
-  }
+  int get dueCount => _kept('due', () {
+        final today = todayNumber();
+        return _portionVerses.where((v) {
+          final c = cards[v.key];
+          return c != null && Fsrs.isDue(c, today);
+        }).length;
+      });
 
-  int get newCount =>
-      _portionVerses.where((v) => !cards.containsKey(v.key)).length;
+  int get newCount => _kept('new',
+      () => _portionVerses.where((v) => !cards.containsKey(v.key)).length);
+
+  /// What is counted over the whole portion (up to 6236 verses) is counted
+  /// once, and kept until an answer, another portion or another day.
+  final _keep = <String, Object?>{};
+  Object? _keepOf;
+  T _kept<T>(String name, T Function() count) {
+    final now = (levelStamp, todayNumber(), identityHashCode(_portionVerses));
+    if (now != _keepOf) {
+      _keep.clear();
+      _keepOf = now;
+    }
+    if (!_keep.containsKey(name)) _keep[name] = count();
+    return _keep[name] as T;
+  }
 
   /// Builds a session: due verses first, then new ones, then early review.
   /// Pass [only] to quiz a specific list (e.g. mistakes).
@@ -820,13 +849,17 @@ class AppState extends ChangeNotifier {
       }
     }
     // Weakest memory first.
-    due.sort((a, b) => cards[a.key]!
-        .retrievability(today)
-        .compareTo(cards[b.key]!.retrievability(today)));
+    // Each verse is weighed once, not at every comparison.
+    final weight = {
+      for (final v in due) v: cards[v.key]!.retrievability(today),
+      for (final v in ahead)
+        v: (cycleDays > 0 ? cards[v.key]!.lastDay : cards[v.key]!.dueDay)
+            .toDouble(),
+    };
+    int lighter(VerseRef a, VerseRef b) => weight[a]!.compareTo(weight[b]!);
+    due.sort(lighter);
     fresh.shuffle();
-    ahead.sort((a, b) => cycleDays > 0
-        ? cards[a.key]!.lastDay - cards[b.key]!.lastDay
-        : cards[a.key]!.dueDay - cards[b.key]!.dueDay);
+    ahead.sort(lighter);
 
     final size = length ??
         (only != null
@@ -943,10 +976,12 @@ class AppState extends ChangeNotifier {
   /// is left due after some practice.
   /// Different portion verses answered today. Answering the same verses
   /// again (a drill) doesn't add to it.
-  int get versesToday {
-    final today = todayNumber();
-    return _portionVerses.where((v) => cards[v.key]?.lastDay == today).length;
-  }
+  int get versesToday => _kept('today', () {
+        final today = todayNumber();
+        return _portionVerses
+            .where((v) => cards[v.key]?.lastDay == today)
+            .length;
+      });
 
   /// Today's revision is done when nothing is due any more, or enough
   /// different verses were revised. Repeating one surah can't fake it.
@@ -977,7 +1012,9 @@ class AppState extends ChangeNotifier {
   }
 
   /// Juz you know from first verse to last, every page mastered.
-  Set<int> get heldJuz {
+  Set<int> get heldJuz => _kept('held', _heldJuz);
+
+  Set<int> _heldJuz() {
     final byPage = portionByPage;
     final mine = _portionVerses.toSet();
     final out = <int>{};
@@ -1007,7 +1044,9 @@ class AppState extends ChangeNotifier {
   }
 
   /// The verse that today's revision is most likely to open with.
-  VerseRef? get firstDueVerse {
+  VerseRef? get firstDueVerse => _kept('first', _firstDueVerse);
+
+  VerseRef? _firstDueVerse() {
     final today = todayNumber();
     VerseRef? best;
     double worst = 2;
@@ -1024,10 +1063,12 @@ class AppState extends ChangeNotifier {
   }
 
   /// Juz that the portion touches, in order.
-  List<int> get portionJuz => ({
-        for (final v in _portionVerses) QuranSource.juzOf(v.surah, v.ayah)
-      }).toList()
-        ..sort();
+  List<int> get portionJuz => _kept(
+      'juz',
+      () => ({
+            for (final v in _portionVerses) QuranSource.juzOf(v.surah, v.ayah)
+          }).toList()
+            ..sort());
 
   List<VerseRef> versesOfJuz(int juz) => _portionVerses
       .where((v) => QuranSource.juzOf(v.surah, v.ayah) == juz)
@@ -1066,9 +1107,11 @@ class AppState extends ChangeNotifier {
   double? get accuracy =>
       totalAnswered == 0 ? null : totalCorrect / totalAnswered;
 
-  int get masteredCount => _portionVerses
-      .where((v) => cards[v.key]?.isMastered ?? false)
-      .length;
+  int get masteredCount => _kept(
+      'mastered',
+      () => _portionVerses
+          .where((v) => cards[v.key]?.isMastered ?? false)
+          .length);
 
   /// Last [days] days, oldest first.
   List<DayStat> recentDays([int days = 7]) {
@@ -1103,7 +1146,10 @@ class AppState extends ChangeNotifier {
   }
 
   /// Verses answered wrong and not yet recovered, worst first.
-  List<VerseRef> weakVerses([int limit = 30]) {
+  List<VerseRef> weakVerses([int limit = 30]) =>
+      _kept('weak', _weakVerses).take(limit).toList();
+
+  List<VerseRef> _weakVerses() {
     final inPortion = _portionVerses.toSet();
     final weak = cards.entries
         .where((e) => e.value.isWeak)
@@ -1114,7 +1160,7 @@ class AppState extends ChangeNotifier {
         final ca = cards[a.key]!, cb = cards[b.key]!;
         return (cb.wrong - cb.correct) - (ca.wrong - ca.correct);
       });
-    return weak.take(limit).toList();
+    return weak;
   }
 
   // ---- memory (FSRS) ---------------------------------------------------------
@@ -1144,8 +1190,10 @@ class AppState extends ChangeNotifier {
 
   /// A page is as weak as its weakest practised verse: one missed verse
   /// makes the page red. Mastered only when every verse on it is.
-  MemoryLevel levelOfVerses(Iterable<VerseRef> verses) =>
-      combineLevels(verses.map(levelOf));
+  MemoryLevel levelOfVerses(Iterable<VerseRef> verses) {
+    final today = todayNumber();
+    return combineLevels(verses.map((v) => levelFor(cards[v.key], today)));
+  }
 
   static MemoryLevel combineLevels(Iterable<MemoryLevel> levels) {
     var any = false, allMastered = true;
@@ -1161,8 +1209,9 @@ class AppState extends ChangeNotifier {
   /// Average recall chance today over the practised verses in [verses].
   double? retentionOf(Iterable<VerseRef> verses) {
     var sum = 0.0, n = 0;
+    final today = todayNumber();
     for (final v in verses) {
-      final r = recallOf(v);
+      final r = recallFor(cards[v.key], today);
       if (r == null) continue;
       sum += r;
       n++;
@@ -1170,10 +1219,13 @@ class AppState extends ChangeNotifier {
     return n == 0 ? null : sum / n;
   }
 
-  double? get retention => retentionOf(_portionVerses);
+  double? get retention =>
+      _kept('retention', () => retentionOf(_portionVerses));
 
   /// Portion verses grouped by Mushaf page, in page order.
-  Map<int, List<VerseRef>> get portionByPage {
+  Map<int, List<VerseRef>> get portionByPage => _kept('pages', _portionByPage);
+
+  Map<int, List<VerseRef>> _portionByPage() {
     final map = <int, List<VerseRef>>{};
     for (final v in _portionVerses) {
       map.putIfAbsent(QuranSource.page(v.surah, v.ayah), () => []).add(v);
@@ -1191,6 +1243,7 @@ class AppState extends ChangeNotifier {
       bool firstDay = false,
       int guide = 3,
       int part = 0}) async {
+    levelStamp++;
     final rng = Random(42);
     final today = todayNumber();
     onboarded = true;
@@ -1232,6 +1285,7 @@ class AppState extends ChangeNotifier {
     if (firstDay) {
       cards = {};
       history = {};
+      levelStamp++;
       notifyListeners();
       return;
     }
@@ -1290,6 +1344,7 @@ class AppState extends ChangeNotifier {
         }
       }
     }
+    levelStamp++;
     notifyListeners();
   }
 

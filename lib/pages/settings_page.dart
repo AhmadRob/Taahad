@@ -114,7 +114,10 @@ class SettingsPage extends StatelessWidget {
                 min: 0.8,
                 max: 1.6,
                 divisions: 8,
-                onChanged: (v) =>
+                onChanged: (v) => state.updateSettings(
+                    s.copyWith(quranFontScale: v),
+                    save: false),
+                onChangeEnd: (v) =>
                     state.updateSettings(s.copyWith(quranFontScale: v)),
               ),
             ],

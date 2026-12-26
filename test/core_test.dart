@@ -2,9 +2,12 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
+import 'package:flutter/material.dart' show Brightness;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:quran/quran.dart' as q;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:taahad/core/day.dart';
+import 'package:taahad/core/theme.dart';
 import 'package:taahad/data/qpc_data.dart';
 import 'package:taahad/data/tafsir_data.dart';
 import 'package:taahad/models/parcel.dart';
@@ -104,6 +107,55 @@ void main() {
       expect(after.cards.length, 2);
       await state.settle();
       expect(told, 1);
+    });
+  });
+
+  group('No needless work', () {
+    test('the theme is the same object each time', () {
+      expect(
+          identical(AppTheme.build(AppStyle.teal, Brightness.dark),
+              AppTheme.build(AppStyle.teal, Brightness.dark)),
+          isTrue);
+    });
+
+    test('the juz of every verse is the one in the quran package', () {
+      for (var s = 1; s <= 114; s++) {
+        for (var a = 1; a <= QuranSource.verseCount(s); a++) {
+          expect(QuranSource.juzOf(s, a), q.getJuzNumber(s, a),
+              reason: '$s:$a');
+        }
+      }
+    });
+
+    test('kept counts follow every answer', () async {
+      SharedPreferences.setMockInitialValues({
+        'portion': jsonEncode(const Portion(juz: {30}).toJson()),
+      });
+      final state = await AppState.load();
+      final v = state.portionByPage.values.first.first;
+      final fresh = state.newCount, seen = state.versesToday;
+      expect(state.weakVerses(), isEmpty);
+      await state.recordVerse(v, false);
+      expect(state.newCount, fresh - 1);
+      expect(state.versesToday, seen + 1);
+      expect(state.weakVerses(), [v]);
+    });
+
+    test('pages read are all there after a restart, today and before',
+        () async {
+      final before = todayNumber() - 1;
+      SharedPreferences.setMockInitialValues({
+        'reading': jsonEncode({
+          '$before': (ReadingDay()..pages.add(9)..seconds = 60).toJson()
+        }),
+      });
+      final state = await AppState.load();
+      await state.addReading(20, 600);
+      await state.addReading(21, 600);
+      final again = await AppState.load();
+      expect(again.reading[before]!.pages, contains(9));
+      expect(again.reading[todayNumber()]!.pages, containsAll([20, 21]));
+      expect(again.readingSecondsTotal, state.readingSecondsTotal);
     });
   });
 

@@ -203,7 +203,7 @@ class _MushafIndexState extends State<MushafIndex>
     final surahs = [
       for (var s = 1; s <= 114; s++)
         if (norm.isEmpty ||
-            QuranSearch.normalize(QuranSource.surahNameArabic(s)).contains(norm) ||
+            QuranSearch.names[s - 1].contains(norm) ||
             QuranSource.surahNameLatin(s).toLowerCase().contains(_filter.toLowerCase()) ||
             '$s' == _filter)
           s
