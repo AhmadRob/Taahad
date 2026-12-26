@@ -111,7 +111,7 @@ void main() {
     await app.main();
     await wait(400);
     await shot('01-opening');
-    await wait(2500);
+    await wait(7000);
 
     AppState st() => tester.element(find.byType(TaahadApp)).read<AppState>();
     Strings t() => st().t;
