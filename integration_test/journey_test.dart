@@ -19,6 +19,7 @@ import 'package:taahad/pages/onboarding_page.dart';
 import 'package:taahad/pages/quiz_page.dart';
 import 'package:taahad/pages/results_page.dart';
 import 'package:taahad/pages/shell_page.dart';
+import 'package:taahad/pages/home_page.dart';
 import 'package:taahad/services/mushaf_download.dart';
 import 'package:taahad/pages/settings_page.dart' show openTaahadData;
 import 'package:taahad/pages/tests_page.dart';
@@ -546,6 +547,15 @@ void main() {
       await shot('28-go-to');
       await home();
     });
+    await step('what a hadith means', () async {
+      final ctx = nav().context;
+      showHadith(ctx, 5907);
+      await wait(1500);
+      expect(find.text(t().hadithMeaning), findsOneWidget);
+      await shot('28b-hadith');
+      nav().pop();
+      await wait();
+    });
     await step('verse panel, every tafsir', () async {
       await reader(562);
       // Long press on the page itself opens the verse under the finger.
@@ -567,6 +577,7 @@ void main() {
         expect(st().tafsirBook, b.id);
         final text = await TafsirData.read(b.id, const VerseRef(67, 1));
         if (text.text.isEmpty) throw 'no text in ${b.id}';
+        if (b.id == 'mukhtasar') await shot('29c-mukhtasar');
       }
       await tap(t().copy, 600);
       // On to the next verse, over a page's end, and back.

@@ -35,6 +35,9 @@ def main(base, out):
                         intro = head.strip()
                     else:
                         extra += 1
+                if not t and key == 'enmukhtasar':
+                    at.append(-1)  # the source holds another verse's text here
+                    continue
                 if not t:  # explained with the verse before it
                     at.append(at[-1] if at else -1)
                     continue

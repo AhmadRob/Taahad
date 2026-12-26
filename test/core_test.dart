@@ -25,6 +25,7 @@ import 'package:quran/quran.dart' as q;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:taahad/core/day.dart';
 import 'package:taahad/core/theme.dart';
+import 'package:taahad/data/hadiths.dart';
 import 'package:taahad/data/qpc_data.dart';
 import 'package:taahad/data/tafsir_data.dart';
 import 'package:taahad/models/parcel.dart';
@@ -163,6 +164,52 @@ void main() {
     expect(Strings('en').textSource('A', 'B', '1.1.2'),
         'Source: A, from B, version 1.1.2');
     expect(Strings('en').textSource('A', 'B', null), 'Source: A, from B');
+  });
+
+  test('every book has every verse, but for five that are left empty', () {
+    final empty = <String>[];
+    for (final b in TafsirData.books) {
+      for (var s = 1; s <= 114; s++) {
+        final d = jsonDecode(
+                File('assets/tafsir/${b.id}_$s.json').readAsStringSync())
+            as Map<String, dynamic>;
+        expect((d['at'] as List).length, QuranSource.verseCount(s),
+            reason: '${b.id} $s');
+        for (var a = 1; a <= QuranSource.verseCount(s); a++) {
+          if (TafsirData.pick(d, a).text.isEmpty) empty.add('${b.id} $s:$a');
+        }
+      }
+    }
+    expect(empty, [
+      for (final v in ['2:3', '4:98', '14:49', '37:165', '42:49'])
+        'enmukhtasar $v'
+    ]);
+  });
+
+  test('a translation keeps its footnotes', () {
+    final d = jsonDecode(File('assets/tafsir/saheeh_67.json').readAsStringSync())
+        as Map<String, dynamic>;
+    final v = TafsirData.pick(d, 16);
+    expect(v.text, contains('He who is above[1718]'));
+    expect(v.notes, contains('[1718]'));
+    expect(TafsirData.pick(d, 17).notes, isNull);
+  });
+
+  test('the hadiths and their explanations are there in both languages',
+      () async {
+    final ids = [
+      for (final h in Hadiths.daily)
+        if (h.explained != null) h.explained!
+    ];
+    expect(ids.length, 6);
+    for (final id in ids) {
+      final ar = await HadithExplained.read(id, ar: true);
+      expect(ar.grade, 'صحيح');
+      expect(ar.explanation, isNotEmpty);
+      final en = await HadithExplained.read(id, ar: false);
+      expect(en.explanation, isNotEmpty);
+      expect(en.lessons, isNotEmpty);
+    }
   });
 
   test('a tafsir the app no longer has gives way to the first', () async {

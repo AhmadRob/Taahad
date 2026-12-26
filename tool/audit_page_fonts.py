@@ -82,3 +82,4 @@ for r in rs:
     if r['kerned'] or r['touch_off'] or r['missing'] or odd:
         p('PAGE', r['page'], 'kerned', r['kerned'], 'touch_on', r['touch_on'], 'touch_off', r['touch_off'], 'missing', r['missing'], 'odd widths', odd, 'median', m)
 pathlib.Path(sys.argv[1]).write_text('\n'.join(out) + '\n'); print('\n'.join(out[:6]))
+print('All fonts, MB:', round(sum(len(load(n)) for n in range(1, 605)) / 1e6, 1))

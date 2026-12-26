@@ -108,6 +108,7 @@ class _TafsirSectionState extends State<TafsirSection> {
                 if (own != null && !_whole)
                   _More(t.wholePassage(d.from, d.to),
                       () => setState(() => _whole = true)),
+                if (d.notes != null) TafsirNotes(d.notes!, rtl: book.isAr),
                 Padding(
                   padding: const EdgeInsets.only(top: Gap.m),
                   child: Text(
@@ -166,6 +167,29 @@ class _More extends StatelessWidget {
             style: TextButton.styleFrom(padding: EdgeInsets.zero),
             onPressed: onTap,
             child: Text(label)),
+      );
+}
+
+/// The footnotes of a translation, small, under a hairline.
+class TafsirNotes extends StatelessWidget {
+  const TafsirNotes(this.notes, {super.key, required this.rtl});
+  final String notes;
+  final bool rtl;
+
+  @override
+  Widget build(BuildContext context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const SizedBox(height: Gap.m),
+          Divider(height: 1, color: Palette.of(context).line),
+          const SizedBox(height: Gap.s),
+          Text(notes,
+              textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
+              style: Theme.of(context)
+                  .textTheme
+                  .bodySmall
+                  ?.copyWith(height: 1.55)),
+        ],
       );
 }
 

@@ -347,6 +347,14 @@ class Strings {
   String hadithSource(Hadith h) => isAr ? h.sourceAr : h.sourceEn;
   String hadithLine(Hadith h) =>
       isAr ? '«${h.ar}» — ${h.sourceAr}' : '“${h.en}” — ${h.sourceEn}';
+  String get hadithExplain => _p('شرح الحديث', 'What it means');
+  String get hadithMeaning => _p('الشرح', 'Explanation');
+  String get hadithLessons => _p('من فوائد الحديث', 'What we learn from it');
+  String hadithGrade(String source, String grade) =>
+      isAr ? '$source، $grade' : '$source. $grade';
+  String get hadithFrom => _p(
+      'المصدر: موسوعة الأحاديث النبوية، موقع HadeethEnc.com',
+      'Source: Encyclopedia of Translated Prophetic Hadiths, HadeethEnc.com');
   String get fridayLabel => _p('يوم الجمعة', 'Friday');
   String get fridayTitle => _p('يوم الجمعة: سورة الكهف', 'Friday: Surat al-Kahf');
   String get readKahf => _p('اقرأ سورة الكهف', 'Read Surat al-Kahf');
@@ -377,8 +385,8 @@ class Strings {
   }
 
   String get aboutText => _p(
-      'نص القرآن وخطه من مجمع الملك فهد لطباعة المصحف الشريف (رواية حفص). التلاوات من موقع EveryAyah، والتفاسير من المكتبة القرآنية العالمية (QUL)، والترجمة الإنجليزية Saheeh International من Tanzil.net. الأحاديث من الصحيحين، وحديث الكهف صححه الألباني.',
-      'Quran text and font: King Fahd Glorious Quran Printing Complex (Hafs). Recitations: EveryAyah. Tafsirs: Quranic Universal Library (QUL). English meaning: Saheeh International, from Tanzil.net. Hadiths are from Bukhari and Muslim; the Al-Kahf hadith is graded sahih by al-Albani.');
+      'نص القرآن وخطه من مجمع الملك فهد لطباعة المصحف الشريف (رواية حفص). التلاوات من موقع EveryAyah، والتفاسير من المكتبة القرآنية العالمية (QUL)، والمختصر بالعربية وترجمة Saheeh International من QuranEnc.com. الأحاديث من الصحيحين، وحديث الكهف صححه الألباني، وشروحها من HadeethEnc.com.\n\nجزى الله خيرًا فريق IslamHouse.com وQuranEnc.com وHadeethEnc.com على ما أتاحوه من نصوص.',
+      'Quran text and font: King Fahd Glorious Quran Printing Complex (Hafs). Recitations: EveryAyah. Tafsirs: Quranic Universal Library (QUL). The Arabic Al-Mukhtasar and Saheeh International: QuranEnc.com. Hadiths are from Bukhari and Muslim; the Al-Kahf hadith is graded sahih by al-Albani; their explanations: HadeethEnc.com.\n\nOur thanks to the teams of IslamHouse.com, QuranEnc.com and HadeethEnc.com for the texts they share.');
 
   // ---- v1.3: one goal, three tabs ---------------------------------------------
 

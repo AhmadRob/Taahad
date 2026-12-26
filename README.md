@@ -36,7 +36,7 @@ The two dots of ت stand apart in the morning. Every verse you revise brings the
 
 **Recitation.** Eight reciters, repeat a verse or a stretch, change the speed. Pausing keeps your place.
 
-**Meaning and tafsir, offline.** Al-Muyassar, As-Sa'di and Ibn Kathir in Arabic; Saheeh International, Al-Mukhtasar and Ibn Kathir in English.
+**Meaning and tafsir, offline.** Al-Muyassar, As-Sa'di, Al-Mukhtasar and Ibn Kathir in Arabic; Saheeh International, Al-Mukhtasar and Ibn Kathir in English.
 
 **New memorization.** Listen, read, then recite with the text hidden, three verses at a time.
 
@@ -88,9 +88,9 @@ tool/                       data builders, screenshots, emulator checks
 ## Sources
 
 - Quran text, page data and the Uthmanic Hafs font: King Fahd Glorious Quran Printing Complex.
-- Page fonts: [Quranic Universal Library](https://qul.tarteel.ai). Tafsir texts: [tafsir_api](https://github.com/spa5k/tafsir_api). Saheeh International: [quran-api](https://github.com/fawazahmed0/quran-api), from Tanzil.
+- Page fonts: [Quranic Universal Library](https://qul.tarteel.ai). Tafsir texts: [tafsir_api](https://github.com/spa5k/tafsir_api). Al-Mukhtasar in Arabic (v1.0.0) and Saheeh International (v1.1.2): [QuranEnc.com](https://quranenc.com), unchanged.
 - Recitation: [EveryAyah](https://everyayah.com).
-- Hadiths and their gradings are listed in `lib/data/hadiths.dart`.
+- Hadiths and their gradings are listed in `lib/data/hadiths.dart`; their explanations are from [HadeethEnc.com](https://hadeethenc.com), unchanged.
 - Interface font: IBM Plex Sans Arabic (SIL Open Font License).
 
 ## Before the Play Store

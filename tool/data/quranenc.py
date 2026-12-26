@@ -15,13 +15,16 @@ import json, os, sys, time, urllib.request
 from tafsir import VERSES
 
 API = 'https://quranenc.com/api/v1/translations/list'
+# Says who is asking; they refuse requests without a name.
+WHO = {'User-Agent': 'Taahad/1.4 (+https://ahmadrob.github.io/Taahad/)'}
 ONE = 'https://quranenc.com/api/v1/translation/sura/{}/{}'
 
 
 def get(url):
     for n in range(4):
         try:
-            with urllib.request.urlopen(url, timeout=60) as r:
+            ask = urllib.request.Request(url, headers=WHO)
+            with urllib.request.urlopen(ask, timeout=60) as r:
                 return json.load(r)
         except Exception:
             if n == 3:
@@ -53,13 +56,13 @@ def main(out, jobs):
     versions = {x['key']: x for x in get(API)['translations']}
     for job in jobs:
         book, key = job.split('=')
-        if key not in versions:
-            raise SystemExit(f'{key} is not in their list')
+        # Some tafsirs are served but not listed; their version is on the page
+        # quranenc.com/en/browse/<key>.
         files = {s: surah(key, s) for s in range(1, 115)}  # all, or none
         for s, d in files.items():
             with open(f'{out}/{book}_{s}.json', 'w', encoding='utf-8') as f:
                 json.dump(d, f, ensure_ascii=False, separators=(',', ':'))
-        v = versions[key]
+        v = versions.get(key, {})
         print(book, key, 'version', v.get('version'), v.get('last_update'))
 
 

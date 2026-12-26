@@ -111,9 +111,7 @@ class HomePage extends StatelessWidget {
               ]),
             ),
           SectionLabel(t.hadithOfDay),
-          _HadithBlock(
-              text: t.hadithText(Hadiths.forDay(todayNumber())),
-              source: t.hadithSource(Hadiths.forDay(todayNumber()))),
+          _HadithBlock(Hadiths.forDay(todayNumber())),
         ],
       ],
     );
@@ -255,16 +253,18 @@ class _FridayCard extends StatelessWidget {
 }
 
 class _HadithBlock extends StatelessWidget {
-  const _HadithBlock({required this.text, required this.source});
-  final String text;
-  final String source;
+  const _HadithBlock(this.hadith);
+  final Hadith hadith;
 
   @override
   Widget build(BuildContext context) {
+    final t = context.select((AppState s) => s.t);
     final theme = Theme.of(context);
     final p = Palette.of(context);
+    final id = hadith.explained;
     return Panel(
       padding: const EdgeInsets.all(Gap.xl),
+      onTap: id == null ? null : () => showHadith(context, id),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -274,9 +274,15 @@ class _HadithBlock extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(text, style: theme.textTheme.bodyLarge),
+                Text(t.hadithText(hadith), style: theme.textTheme.bodyLarge),
                 const SizedBox(height: Gap.s),
-                Text(source, style: theme.textTheme.bodySmall),
+                Text(t.hadithSource(hadith), style: theme.textTheme.bodySmall),
+                if (id != null) ...[
+                  const SizedBox(height: Gap.m),
+                  Text(t.hadithExplain,
+                      style: theme.textTheme.labelLarge
+                          ?.copyWith(color: p.accent)),
+                ],
               ],
             ),
           ),
@@ -284,6 +290,72 @@ class _HadithBlock extends StatelessWidget {
       ),
     );
   }
+}
+
+/// What the hadith means, from HadeethEnc.com.
+void showHadith(BuildContext context, int id) {
+  final t = context.read<AppState>().t;
+  final text = HadithExplained.read(id, ar: t.isAr);
+  showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    isScrollControlled: true,
+    builder: (ctx) => DraggableScrollableSheet(
+      expand: false,
+      initialChildSize: 0.7,
+      maxChildSize: 0.92,
+      builder: (ctx, scroll) => FutureBuilder<HadithExplained>(
+        future: text,
+        builder: (ctx, snap) {
+          final d = snap.data;
+          final theme = Theme.of(ctx);
+          final p = Palette.of(ctx);
+          if (d == null) return const Center(child: BrandLoader());
+          return ListView(
+            controller: scroll,
+            padding: const EdgeInsets.fromLTRB(Gap.page, 0, Gap.page, Gap.xl),
+            children: [
+              Text(d.hadith,
+                  style: theme.textTheme.bodyLarge?.copyWith(height: 1.9)),
+              const SizedBox(height: Gap.s),
+              Text(t.hadithGrade(d.source, d.grade),
+                  style: theme.textTheme.labelLarge?.copyWith(color: p.accent)),
+              const SizedBox(height: Gap.xl),
+              Text(t.hadithMeaning, style: theme.textTheme.titleMedium),
+              const SizedBox(height: Gap.s),
+              Text(d.explanation,
+                  style: theme.textTheme.bodyMedium?.copyWith(height: 1.8)),
+              if (d.lessons.isNotEmpty) ...[
+                const SizedBox(height: Gap.xl),
+                Text(t.hadithLessons, style: theme.textTheme.titleMedium),
+                for (final l in d.lessons)
+                  Padding(
+                    padding: const EdgeInsets.only(top: Gap.s),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: DiamondDot(p.linkA),
+                        ),
+                        const SizedBox(width: Gap.s),
+                        Expanded(
+                            child: Text(l,
+                                style: theme.textTheme.bodyMedium
+                                    ?.copyWith(height: 1.7))),
+                      ],
+                    ),
+                  ),
+              ],
+              const SizedBox(height: Gap.xl),
+              Text(t.hadithFrom,
+                  style: theme.textTheme.labelMedium?.copyWith(color: p.muted)),
+            ],
+          );
+        },
+      ),
+    ),
+  );
 }
 
 

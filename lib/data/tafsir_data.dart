@@ -35,7 +35,11 @@ class TafsirText {
 
   /// The surah's name and themes (first verse of a surah only).
   final String? intro;
-  const TafsirText(this.text, this.from, this.to, {this.own, this.intro});
+
+  /// The edition's own footnotes, numbered as in the text.
+  final String? notes;
+  const TafsirText(this.text, this.from, this.to,
+      {this.own, this.intro, this.notes});
 }
 
 class TafsirData {
@@ -46,9 +50,17 @@ class TafsirData {
   static const books = [
     TafsirBook('muyassar', 'الميسر', 'Al-Muyassar', isAr: true),
     TafsirBook('saadi', 'السعدي', "As-Sa'di", isAr: true),
+    TafsirBook('mukhtasar', 'المختصر', 'Al-Mukhtasar (Arabic)',
+        isAr: true,
+        sourceAr: 'مركز تفسير للدراسات القرآنية، موقع QuranEnc.com',
+        sourceEn: 'Tafsir Center for Quranic Studies, QuranEnc.com',
+        version: '1.0.0'),
     TafsirBook('kathir', 'ابن كثير', 'Ibn Kathir (Arabic)', isAr: true),
     TafsirBook(saheeh, 'Saheeh International', 'Saheeh International',
-        isAr: false, sourceAr: 'Tanzil.net', sourceEn: 'Tanzil.net'),
+        isAr: false,
+        sourceAr: 'مركز نور إنترناشيونال، موقع QuranEnc.com',
+        sourceEn: 'Noor International Center, QuranEnc.com',
+        version: '1.1.2'),
     TafsirBook('enmukhtasar', 'Al-Mukhtasar', 'Al-Mukhtasar', isAr: false),
     TafsirBook('enkathir', 'Ibn Kathir', 'Ibn Kathir', isAr: false),
   ];
@@ -92,7 +104,11 @@ class TafsirData {
     final text = (d['t'] as List)[n] as String;
     return TafsirText(text, from, to,
         own: from == to ? null : ownPart(text, ayah),
-        intro: ayah == 1 ? d['intro'] as String? : null);
+        intro: ayah == 1 ? d['intro'] as String? : null,
+        notes: switch ((d['n'] as List?)?[n]) {
+          final String s when s.isNotEmpty => s,
+          _ => null,
+        });
   }
 
   /// As-Sa'di opens the lines on each verse with its number: {5} or {5 - 7}.

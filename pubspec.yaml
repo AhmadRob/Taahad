@@ -61,4 +61,5 @@ flutter:
     - assets/quran/hafs.json
     - assets/quran/mushaf.json
     - assets/tafsir/
+    - assets/hadith/
     - assets/quran/qpc2.json

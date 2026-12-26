@@ -1904,8 +1904,16 @@ class _VersePanel extends StatelessWidget {
           const SizedBox(height: Gap.s),
           FutureBuilder(
             future: TafsirData.read(TafsirData.saheeh, v),
-            builder: (_, snap) => Text(snap.data?.text ?? '',
-                style: theme.textTheme.bodyLarge),
+            builder: (_, snap) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(snap.data?.text ?? '', style: theme.textTheme.bodyLarge),
+                // Not twice, when the same book is open below.
+                if (snap.data?.notes != null &&
+                    state.tafsirBook != TafsirData.saheeh)
+                  TafsirNotes(snap.data!.notes!, rtl: false),
+              ],
+            ),
           ),
         ],
         const SizedBox(height: Gap.s),
