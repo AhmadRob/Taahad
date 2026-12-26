@@ -37434,9 +37434,11 @@ this.a=c},
 Lr:function Lr(a,b,c){this.c=a
 this.d=b
 this.a=c},
-Lp:function Lp(a,b,c){this.c=a
-this.d=b
-this.a=c},
+Lp:function Lp(a,b,c,d){var _=this
+_.c=a
+_.d=b
+_.e=c
+_.a=d},
 Mj:function Mj(a,b,c){this.c=a
 this.d=b
 this.a=c},
@@ -122734,7 +122736,7 @@ if(!s.gag(s)){q=A.b([B.aR,A.u(o?"\u0645\u0646 \u0641\u0648\u0627\u0626\u062f \u0
 for(p=s.$ti,s=new A.aU(s,s.gG(0),p.i("aU<aS.E>")),n=e.ax,p=p.i("aS.E");s.t();){i=s.d
 if(i==null)i=p.a(i)
 q.push(new A.aa(B.fM,A.b1(A.b([new A.aa(B.fM,new A.iw(n,13,h),h),B.bg,new A.fy(1,B.bB,A.u(i,h,h,h,h,k?h:l.lC(1.7),h,h,h),h)],j),B.E,B.i,B.j,0,h),h))}B.b.P(m,q)}m.push(B.aR)
-s=o?"\u0627\u0644\u0645\u0635\u062f\u0631: \u0645\u0648\u0633\u0648\u0639\u0629 \u0627\u0644\u0623\u062d\u0627\u062f\u064a\u062b \u0627\u0644\u0646\u0628\u0648\u064a\u0629\u060c \u0645\u0648\u0642\u0639 HadeethEnc.com":"Source: Encyclopedia of Translated Prophetic Hadiths, HadeethEnc.com"
+s=o?"\u0627\u0644\u0645\u0635\u062f\u0631: HadeethEnc.com":"Source: HadeethEnc.com"
 r=r.at
 m.push(A.u(s,h,h,h,h,r==null?h:r.av(e.f),h,h,h))
 return A.e3(m,this.a,B.eK,h,B.K,!1)},
@@ -130573,52 +130575,53 @@ A.b1I.prototype={
 $1(a){return this.a.ap4(this.b[this.c].a)},
 $S:8}
 A.b1N.prototype={
-$2(a1,a2){var s,r,q,p,o,n,m,l,k,j,i,h,g,f,e,d=this,c=null,b="\u0644\u0627 \u064a\u0648\u062c\u062f \u0646\u0635 \u0644\u0647\u0630\u0647 \u0627\u0644\u0622\u064a\u0629 \u0641\u064a \u0647\u0630\u0627 \u0627\u0644\u0643\u062a\u0627\u0628.",a="This book has no text for this verse.",a0=a2.b
-if(a2.c!=null){s=d.b.a==="ar"?b:a
-return A.u(s,c,c,c,c,d.c.ok.Q,c,c,c)}if(a0==null||a2.a!==B.fG)return B.HD
-r=a0.a
-if(r.length===0){s=d.b.a==="ar"?b:a
-return A.u(s,c,c,c,c,d.c.ok.Q,c,c,c)}q=a0.d
+$2(a3,a4){var s,r,q,p,o,n,m,l,k,j,i,h,g,f,e,d,c,b=this,a=null,a0="\u0644\u0627 \u064a\u0648\u062c\u062f \u0646\u0635 \u0644\u0647\u0630\u0647 \u0627\u0644\u0622\u064a\u0629 \u0641\u064a \u0647\u0630\u0627 \u0627\u0644\u0643\u062a\u0627\u0628.",a1="This book has no text for this verse.",a2=a4.b
+if(a4.c!=null){s=b.b.a==="ar"?a0:a1
+return A.u(s,a,a,a,a,b.c.ok.Q,a,a,a)}if(a2==null||a4.a!==B.fG)return B.HD
+r=a2.a
+if(r.length===0){s=b.b.a==="ar"?a0:a1
+return A.u(s,a,a,a,a,b.c.ok.Q,a,a,a)}q=a2.d
 s=q!=null
-r=!s||d.a.f?r:q
-p=d.a
+r=!s||b.a.f?r:q
+p=b.a
 o=!p.r&&r.length>1800?B.e.kX(r,"\n",1200):-1
 n=o>0
 m=n?B.e.aj(r,0,o):r
-l=a0.b
-k=a0.c
+l=a2.b
+k=a2.c
 if(l!==k)j=!s||p.f
 else j=!1
 i=t.p
 h=A.b([],i)
-if(j){g=d.b
+if(j){g=b.b
 g=g.a==="ar"?"\u062a\u0641\u0633\u064a\u0631 \u0627\u0644\u0622\u064a\u0627\u062a "+g.aH(l)+" \u0625\u0644\u0649 "+g.aH(k):"On verses "+l+" to "+k
-f=d.c.ok.at
-h.push(new A.aa(B.dd,A.u(g,c,c,c,c,f==null?c:f.av(d.d.w),c,c,c),c))}g=d.e
+f=b.c.ok.at
+h.push(new A.aa(B.dd,A.u(g,a,a,a,a,f==null?a:f.av(b.d.w),a,a,a),a))}g=b.e
 f=g.d
-h.push(new A.Lp(m,f,c))
-if(n){n=d.b.a==="ar"?"\u062a\u0627\u0628\u0639 \u0627\u0644\u0642\u0631\u0627\u0621\u0629":"Read on"
-h.push(new A.Oy(n,new A.b1F(p),c))}if(s&&!p.f){s=d.b
+e=g.r
+d=e==null
+h.push(new A.Lp(m,f,!d,a))
+if(n){n=b.b.a==="ar"?"\u062a\u0627\u0628\u0639 \u0627\u0644\u0642\u0631\u0627\u0621\u0629":"Read on"
+h.push(new A.Oy(n,new A.b1F(p),a))}if(s&&!p.f){s=b.b
 s=s.a==="ar"?"\u0627\u0644\u0645\u0642\u0637\u0639 \u0643\u0627\u0645\u0644\u064b\u0627: \u0627\u0644\u0622\u064a\u0627\u062a "+s.aH(l)+" \u0625\u0644\u0649 "+s.aH(k):"The whole passage: verses "+l+" to "+k
-h.push(new A.Oy(s,new A.b1G(p),c))}s=a0.f
-if(s!=null)h.push(new A.Lr(s,f,c))
-s=d.b.a==="ar"
+h.push(new A.Oy(s,new A.b1G(p),a))}s=a2.f
+if(s!=null)h.push(new A.Lr(s,f,a))
+s=b.b.a==="ar"
 n=s?g.b:g.c
 l=s?g.e:g.f
-g=g.r
-if(g==null)e=""
-else e=s?"\u060c \u0627\u0644\u0625\u0635\u062f\u0627\u0631 "+g:", version "+g
-n=s?"\u0627\u0644\u0645\u0635\u062f\u0631: "+n+"\u060c \u0645\u0646 "+l+e:"Source: "+n+", from "+l+e
-l=d.c.ok
+if(d)c=""
+else c=s?"\u060c \u0627\u0644\u0625\u0635\u062f\u0627\u0631 "+e:", version "+e
+n=s?"\u0627\u0644\u0645\u0635\u062f\u0631: "+n+"\u060c \u0645\u0646 "+l+c:"Source: "+n+", from "+l+c
+l=b.c.ok
 k=l.at
-h.push(new A.aa(B.Ve,A.u(n,c,c,c,c,k==null?c:k.av(d.d.f),c,c,c),c))
-n=a0.e
+h.push(new A.aa(B.Ve,A.u(n,a,a,a,a,k==null?a:k.av(b.d.f),a,a,a),a))
+n=a2.e
 if(n!=null){s=s?"\u0639\u0646 \u0627\u0644\u0633\u0648\u0631\u0629":"About the surah"
-l=A.b6(A.u(s,c,c,c,c,l.w,c,c,c),1)
+l=A.b6(A.u(s,a,a,a,a,l.w,a,a,a),1)
 s=p.w?B.Wa:B.Wb
-s=A.b([A.b1(A.b([new A.iw(d.d.ax,13,c),B.bg,l,s],i),B.p,B.i,B.j,0,c)],i)
-if(p.w)B.b.P(s,A.b([B.a4,new A.Lp(n,!0,c)],i))
-B.b.P(h,A.b([B.al,new A.d_(A.at(s,B.ag,c,B.i,B.j,0,B.n),B.bJ,c,c,new A.b1H(p),c)],i))}return A.at(h,B.ag,c,B.i,B.j,0,B.n)},
+s=A.b([A.b1(A.b([new A.iw(b.d.ax,13,a),B.bg,l,s],i),B.p,B.i,B.j,0,a)],i)
+if(p.w)B.b.P(s,A.b([B.a4,new A.Lp(n,!0,!1,a)],i))
+B.b.P(h,A.b([B.al,new A.d_(A.at(s,B.ag,a,B.i,B.j,0,B.n),B.bJ,a,a,new A.b1H(p),a)],i))}return A.at(h,B.ag,a,B.i,B.j,0,B.n)},
 $S:933}
 A.b1F.prototype={
 $0(){var s=this.a
@@ -130650,27 +130653,27 @@ D(a){var s=null,r=A.b8o(t.q.a(A.n(a).c.h(0,A.ag(t.O))).r,s,1,s),q=this.d?B.J:B.l
 p=p==null?s:p.lC(1.55)
 return A.at(A.b([B.a7,r,B.a4,A.u(this.c,s,s,s,s,p,s,q,s)],t.p),B.ag,s,B.i,B.j,0,B.n)}}
 A.Lp.prototype={
-D(a){var s,r,q,p,o,n,m,l,k,j,i=null,h=t.q.a(A.n(a).c.h(0,A.ag(t.O)))
-h.toString
+D(a){var s,r,q,p,o,n,m,l,k,j,i,h=null,g=t.q.a(A.n(a).c.h(0,A.ag(t.O)))
+g.toString
 s=A.b([],t.Ne)
-for(r=this.c,q=$.bmX().qu(0,r),q=new A.xh(q.a,q.b,q.c),h=h.w,p=t.Qz,o=0;q.t();){n=q.d
-m=(n==null?p.a(n):n).b
-l=m.index
-k=B.e.aj(r,o,l)
-s.push(new A.dV(k,i,i,B.az,i,i,i,i,i,i,i))
-k=m[0]
-k.toString
-if(B.e.cJ(k,"{"))j="\ufd3f"+B.e.dr(B.e.aj(k,1,k.length-1))+"\ufd3e"
-else j=k
-s.push(new A.dV(j,i,i,B.az,i,i,i,i,i,i,new A.J(!0,h,i,i,i,i,i,B.aD,i,i,i,i,i,i,i,i,i,i,i,i,i,i,i,i,i,i)))
-o=l+m[0].length}s.push(A.dN(i,i,i,i,i,i,i,i,i,i,B.e.cG(r,o)))
-h=A.dN(s,i,i,i,i,i,i,i,i,i,i)
+for(r=this.c,q=$.bmX().qu(0,r),q=new A.xh(q.a,q.b,q.c),g=g.w,p=!this.e,o=t.Qz,n=0;q.t();){m=q.d
+l=(m==null?o.a(m):m).b
+k=l.index
+j=B.e.aj(r,n,k)
+s.push(new A.dV(j,h,h,B.az,h,h,h,h,h,h,h))
+j=l[0]
+j.toString
+if(p&&B.e.cJ(j,"{"))i="\ufd3f"+B.e.dr(B.e.aj(j,1,j.length-1))+"\ufd3e"
+else i=j
+s.push(new A.dV(i,h,h,B.az,h,h,h,h,h,h,new A.J(!0,g,h,h,h,h,h,B.aD,h,h,h,h,h,h,h,h,h,h,h,h,h,h,h,h,h,h)))
+n=k+l[0].length}s.push(A.dN(h,h,h,h,h,h,h,h,h,h,B.e.cG(r,n)))
+g=A.dN(s,h,h,h,h,h,h,h,h,h,h)
 r=this.d
 q=r?B.J:B.l
 p=A.n(a).ok.z
-if(p==null)r=i
+if(p==null)r=h
 else{p=p.aJs(15,r?1.9:1.65)
-r=p}return A.BW(h,i,i,i,i,r,i,q,i)}}
+r=p}return A.BW(g,h,h,h,h,r,h,q,h)}}
 A.Mj.prototype={
 D(a){var s,r,q,p,o=null,n=A.aB(a,!0,t.i),m=t.q.a(A.n(a).c.h(0,A.ag(t.O)))
 m.toString
