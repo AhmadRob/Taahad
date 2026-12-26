@@ -76,6 +76,17 @@ class _TourState extends State<_Tour> {
   @override
   void initState() {
     super.initState();
+    if (const bool.fromEnvironment('LAG')) {
+      Timer(const Duration(seconds: 15), () async {
+        try {
+          await _lag();
+        } catch (e) {
+          debugPrint('CHECK lag stopped: $e');
+        }
+        debugPrint('CHECK lag end');
+      });
+      return;
+    }
     Timer(const Duration(seconds: 50), () {
       setState(() => _i = 1);
       Timer(const Duration(seconds: 8),
@@ -121,14 +132,9 @@ class _TourState extends State<_Tour> {
         WidgetsBinding.instance.addTimingsCallback(timings);
         debugPrint('CHECK swipe-now');
       });
-      Timer(const Duration(seconds: 84), () async {
+      Timer(const Duration(seconds: 84), () {
         WidgetsBinding.instance.removeTimingsCallback(timings);
         PageFonts.trace = null;
-        try {
-          await _lag();
-        } catch (e) {
-          debugPrint('CHECK lag stopped: $e');
-        }
         String line(String n, List<int> v) {
           v.sort();
           if (v.isEmpty) return '$n none';
