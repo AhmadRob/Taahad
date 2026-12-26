@@ -216,8 +216,27 @@ class AppState extends ChangeNotifier {
 
   // ---- saving ------------------------------------------------------------
 
-  Future<void> _saveCards() => _prefs.setString(_kCards,
-      jsonEncode(cards.map((k, v) => MapEntry(k, v.toJson()))));
+  /// Up to 6236 cards: written out a few hundred at a time, so that a finger
+  /// already scrolling the next screen is never held up.
+  Future<void> _saveCards() async {
+    final mine = ++_saving;
+    final out = StringBuffer('{');
+    var n = 0;
+    for (final k in cards.keys.toList()) {
+      final c = cards[k];
+      if (c == null) continue;
+      if (n > 0) out.write(',');
+      out.write('"$k":${jsonEncode(c.toJson())}');
+      if (++n % 300 == 0) {
+        await Future<void>.delayed(Duration.zero);
+        if (mine != _saving) return; // a newer save, or a reset
+      }
+    }
+    out.write('}');
+    await _prefs.setString(_kCards, out.toString());
+  }
+
+  int _saving = 0;
 
   Future<void> _saveHistory() => _prefs.setString(
       _kHistory,
@@ -713,7 +732,7 @@ class AppState extends ChangeNotifier {
     }
     final strip = onboarded
         ? pages
-            .map((pg) => switch (levelOfVerses(byPage[pg]!)) {
+            .map((pg) => switch (levelOfPage(pg)) {
                   MemoryLevel.mastered => 'm',
                   MemoryLevel.steady => 's',
                   MemoryLevel.weak => 'w',
@@ -958,8 +977,9 @@ class AppState extends ChangeNotifier {
     _fresh.clear();
     notifyListeners();
     // The whole first, then the few: closed in between, both are read.
+    final mine = _saving + 1;
     await _saveCards();
-    if (_fresh.isEmpty) await _prefs.remove(_kFresh);
+    if (_fresh.isEmpty && mine == _saving) await _prefs.remove(_kFresh);
   }
 
   // ---- today ------------------------------------------------------------------
@@ -1070,9 +1090,37 @@ class AppState extends ChangeNotifier {
           }).toList()
             ..sort());
 
-  List<VerseRef> versesOfJuz(int juz) => _portionVerses
-      .where((v) => QuranSource.juzOf(v.surah, v.ayah) == juz)
-      .toList();
+  List<VerseRef> versesOfJuz(int juz) => _kept('juz verses', () {
+        final by = <int, List<VerseRef>>{};
+        for (final v in _portionVerses) {
+          by.putIfAbsent(QuranSource.juzOf(v.surah, v.ayah), () => []).add(v);
+        }
+        return by;
+      })[juz] ??
+      const [];
+
+  /// The portion's pages by the juz their first verse is in.
+  Map<int, List<int>> get pagesByJuz => _kept('juz pages', () {
+        final by = <int, List<int>>{};
+        portionByPage.forEach((page, verses) {
+          final j = QuranSource.juzOf(verses.first.surah, verses.first.ayah);
+          by.putIfAbsent(j, () => []).add(page);
+        });
+        return by;
+      });
+
+  double? retentionOfJuz(int juz) =>
+      _kept('juz retention', () => <int, double?>{}).putIfAbsent(
+          juz,
+          () => retentionOf([
+                for (final pg in pagesByJuz[juz] ?? const <int>[])
+                  ...portionByPage[pg]!
+              ]));
+
+  /// Level of a page of the portion.
+  MemoryLevel levelOfPage(int page) =>
+      _kept('page levels', () => <int, MemoryLevel>{}).putIfAbsent(
+          page, () => levelOfVerses(portionByPage[page] ?? const []));
 
   // ---- progress -------------------------------------------------------------
 
@@ -1352,6 +1400,7 @@ class AppState extends ChangeNotifier {
     levelStamp++;
     cards = {};
     history = {};
+    _saving++; // a save under way must not bring them back
     _fresh.clear();
     await Future.wait([
       _prefs.remove(_kCards),

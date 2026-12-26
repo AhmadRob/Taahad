@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter/services.dart';
 
 import '../models/verse_ref.dart';
@@ -47,14 +48,25 @@ class TafsirData {
   static TafsirBook book(String id) =>
       books.firstWhere((b) => b.id == id, orElse: () => books.first);
 
-  static final _files = <String, Map<String, dynamic>>{};
+  static final _files = <String, Future<Map<String, dynamic>>>{};
+
+  static Map<String, dynamic> _parse(String raw) =>
+      jsonDecode(raw) as Map<String, dynamic>;
 
   static Future<TafsirText> read(String id, VerseRef v) async {
     final key = '${id}_${v.surah}';
-    final d = _files[key] ??= jsonDecode(await rootBundle
-        .loadString('assets/tafsir/$key.json', cache: false)) as Map<String, dynamic>;
+    // Read aside: a long surah's tafsir is up to 3.4 MB, and the panel is
+    // sliding up at that moment.
+    final file = _files[key] ??= rootBundle
+        .loadString('assets/tafsir/$key.json', cache: false)
+        .then((raw) => compute(_parse, raw));
     if (_files.length > 6) _files.remove(_files.keys.first);
-    return pick(d, v.ayah);
+    try {
+      return pick(await file, v.ayah);
+    } catch (_) {
+      _files.remove(key); // so that it can be tried again
+      rethrow;
+    }
   }
 
   /// The passage for [ayah] in a surah's file.

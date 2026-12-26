@@ -4,14 +4,20 @@ import 'dart:async';
 import 'dart:developer' show Timeline;
 import 'dart:ui' show FramePhase, FrameTiming;
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:taahad/app.dart';
 import 'package:taahad/data/mushaf_data.dart';
 import 'package:taahad/data/quran_source.dart';
+import 'package:taahad/data/tafsir_data.dart';
 import 'package:taahad/models/portion.dart';
 import 'package:taahad/models/verse_ref.dart';
+import 'package:taahad/pages/hifz_wall_page.dart';
+import 'package:taahad/pages/home_page.dart';
 import 'package:taahad/pages/mushaf_page.dart';
+import 'package:taahad/pages/progress_page.dart';
+import 'package:taahad/pages/quran_search_page.dart';
 import 'package:taahad/pages/settings_page.dart';
 import 'package:taahad/pages/shell_page.dart';
 import 'package:taahad/services/reader_player.dart';
@@ -114,8 +120,14 @@ class _TourState extends State<_Tour> {
         WidgetsBinding.instance.addTimingsCallback(timings);
         debugPrint('CHECK swipe-now');
       });
-      Timer(const Duration(seconds: 84), () {
+      Timer(const Duration(seconds: 84), () async {
         WidgetsBinding.instance.removeTimingsCallback(timings);
+        PageFonts.trace = null;
+        try {
+          await _lag();
+        } catch (e) {
+          debugPrint('CHECK lag stopped: $e');
+        }
         String line(String n, List<int> v) {
           v.sort();
           if (v.isEmpty) return '$n none';
@@ -135,6 +147,94 @@ class _TourState extends State<_Tour> {
         debugPrint('CHECK ${line('raster', raster)}');
         setState(() => _i = 2);
       });
+    });
+  }
+
+  /// Touches every screen the way a hand does, and prints how long the app
+  /// was held up after each touch (the longest frame, in milliseconds).
+  Future<void> _lag() async {
+    final frames = <int>[];
+    void note(List<FrameTiming> l) =>
+        frames.addAll([for (final f in l) f.buildDuration.inMicroseconds]);
+    Future<void> step(String name, FutureOr<void> Function() act,
+        [int ms = 1600]) async {
+      await Future<void>.delayed(const Duration(milliseconds: 1100));
+      frames.clear();
+      // Also what is done between frames: how late a clock of 4 ms rings.
+      var held = 0;
+      final clock = Stopwatch()..start();
+      var last = 0;
+      final tick = Timer.periodic(const Duration(milliseconds: 4), (_) {
+        final now = clock.elapsedMilliseconds;
+        if (now - last - 4 > held) held = now - last - 4;
+        last = now;
+      });
+      await act();
+      await Future<void>.delayed(Duration(milliseconds: ms + 1100));
+      tick.cancel();
+      frames.sort();
+      debugPrint('CHECK lag $name: longest frame '
+          '${frames.isEmpty ? 0 : frames.last ~/ 100 / 10}ms, held $held ms, '
+          'over16=${frames.where((x) => x > 16000).length}/${frames.length}');
+    }
+
+    /// Presses the first widget of this kind on the screen in front.
+    var pointer = 900;
+    void press(String kind, {bool long = false}) {
+      RenderBox? box;
+      void look(Element e) {
+        if (e.widget is Offstage && (e.widget as Offstage).offstage) return;
+        if (e.widget.runtimeType.toString() == kind) {
+          final b = e.renderObject;
+          if (b is RenderBox && b.hasSize) box ??= b;
+        }
+        e.visitChildren(look);
+      }
+
+      WidgetsBinding.instance.rootElement!.visitChildren(look);
+      if (box == null) return debugPrint('CHECK lag no $kind');
+      final at = box!.localToGlobal(box!.size.center(Offset.zero));
+      final view = View.of(context).viewId;
+      final id = ++pointer;
+      GestureBinding.instance.handlePointerEvent(
+          PointerDownEvent(pointer: id, position: at, viewId: view));
+      Timer(Duration(milliseconds: long ? 700 : 60), () {
+        GestureBinding.instance.handlePointerEvent(
+            PointerUpEvent(pointer: id, position: at, viewId: view));
+      });
+    }
+
+    setState(() => _i = 0);
+    await step('settling', () {}, 2500);
+    for (var i = 1; i <= 4; i++) {
+      await step('tab ${i % 4}', () => ShellPage.tab.value = i % 4);
+    }
+    if (!mounted) return;
+    await step('start a session', () => HomePage.startSession(context));
+    for (var i = 1; i <= 4; i++) {
+      await step('answer $i', () => press('_OptionTile'));
+      await step('next $i', () => press('FilledButton'));
+    }
+    if (!mounted) return;
+    final nav = Navigator.of(context);
+    await step('leave the session', nav.pop);
+    await step('search opens', () {
+      nav.push(MaterialPageRoute<void>(builder: (_) => const QuranSearchPage()));
+    });
+    await step('search two letters', () {
+      debugPrint('CHECK lag found ${QuranSearch.verses('رحم').length}');
+    });
+    await step('search closes', nav.pop);
+    await step('wall', () {
+      nav.push(MaterialPageRoute<void>(builder: (_) => const HifzWallPage()));
+    });
+    await step('wall closes', nav.pop);
+    await step('progress', () {
+      nav.push(MaterialPageRoute<void>(builder: (_) => const ProgressPage()));
+    });
+    await step('progress closes', nav.pop);
+    await step('tafsir of al-Baqarah', () async {
+      await TafsirData.read('kathir', const VerseRef(2, 255));
     });
   }
 

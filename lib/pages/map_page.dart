@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../core/theme.dart';
-import '../data/quran_source.dart';
 import '../models/verse_ref.dart';
 import '../state/app_state.dart';
 import '../widgets/ask.dart';
@@ -52,17 +51,13 @@ class _HifzPageState extends State<HifzPage> {
     final byPage = state.portionByPage;
     final retention = state.retention;
 
-    final byJuz = <int, List<int>>{};
-    byPage.forEach((page, verses) {
-      final j = QuranSource.juzOf(verses.first.surah, verses.first.ayah);
-      byJuz.putIfAbsent(j, () => []).add(page);
-    });
+    final byJuz = state.pagesByJuz;
     final juzList = byJuz.keys.toList()..sort((a, b) => b - a);
     final juz = (_juz != null && byJuz.containsKey(_juz)) ? _juz! : (juzList.isEmpty ? null : juzList.first);
     final pages = juz == null ? <int>[] : byJuz[juz]!;
     final weakPages = [
       for (final pg in pages)
-        if (state.levelOfVerses(byPage[pg]!) == MemoryLevel.weak) pg
+        if (state.levelOfPage(pg) == MemoryLevel.weak) pg
     ]..sort((a, b) => (state.retentionOf(byPage[a]!) ?? 1)
         .compareTo(state.retentionOf(byPage[b]!) ?? 1));
 
@@ -89,8 +84,7 @@ class _HifzPageState extends State<HifzPage> {
               separatorBuilder: (_, __) => const SizedBox(width: Gap.s),
               itemBuilder: (context, i) {
                 final j = juzList[i];
-                final r = state.retentionOf(
-                    [for (final pg in byJuz[j]!) ...byPage[pg]!]);
+                final r = state.retentionOfJuz(j);
                 final selected = j == juz;
                 return ChoiceChip(
                   selected: selected,
@@ -170,7 +164,7 @@ class _HifzPageState extends State<HifzPage> {
           ListRow(
             icon: Icons.bookmark_outline_rounded,
             title: t.portionSummary(state.portion),
-            subtitle: t.verseCountLabel(state.portion.expand().length),
+            subtitle: t.verseCountLabel(state.portionVerses.length),
             trailing: Text(t.edit,
                 style: theme.textTheme.labelLarge?.copyWith(color: p.accent)),
             onTap: () => Navigator.of(context).push(
@@ -298,7 +292,7 @@ class _PageGrid extends StatelessWidget {
 
   Widget _tile(
       BuildContext context, AppState state, Palette p, int page, double d) {
-    final level = state.levelOfVerses(byPage[page]!);
+    final level = state.levelOfPage(page);
     return Semantics(
       button: true,
       label: state.t.pageLabel(page),

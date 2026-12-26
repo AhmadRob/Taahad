@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import '../services/page_fonts.dart';
 import '../data/qpc_data.dart';
 import '../data/mushaf_data.dart';
+import '../data/quran_source.dart';
 import '../services/incoming.dart';
 import '../state/app_state.dart';
 import '../widgets/brand.dart';
@@ -62,6 +63,7 @@ class _ShellPageState extends State<ShellPage> {
     // The page to open next, and those beside it, ready before it is opened.
     _ahead = Timer(const Duration(seconds: 2), () async {
       await Future.wait([QpcData.load(), MushafData.load()]);
+      QuranSource.occurrences(''); // the list that the first exercise needs
       if (!mounted) return;
       await PageFonts.prefetch(context.read<AppState>().readerPage,
           () => mounted && !PageFonts.moving.value,

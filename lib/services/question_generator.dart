@@ -149,16 +149,19 @@ class QuestionGenerator {
       return same ? null : _tailOf(text);
     }
 
-    final candidates = <String>[];
-    for (var i = 2; i < 22; i++) {
-      final o = i.isEven ? i ~/ 2 : -(i ~/ 2);
-      final a = v.ayah + o;
-      if (a < 1 || a > count) continue;
-      final tail = tailOf(QuranSource.verse(v.surah, a));
-      if (tail != null) candidates.add(tail);
+    // One at a time: usually the first three or four are enough.
+    Iterable<String> near() sync* {
+      for (var i = 2; i < 22; i++) {
+        final o = i.isEven ? i ~/ 2 : -(i ~/ 2);
+        final a = v.ayah + o;
+        if (a < 1 || a > count) continue;
+        final tail = tailOf(QuranSource.verse(v.surah, a));
+        if (tail != null) yield tail;
+      }
     }
+
     final distractors = _pickDistinct(
-      candidates,
+      near(),
       exclude: {correct},
       fallback: () => tailOf(_nearbyVerseText(v)),
     );
@@ -324,7 +327,7 @@ class QuestionGenerator {
 
   /// Up to [optionCount] - 1 distinct wrong answers, topped up from [fallback].
   List<String> _pickDistinct(
-    List<String> candidates, {
+    Iterable<String> candidates, {
     required Set<String> exclude,
     required String? Function() fallback,
   }) {

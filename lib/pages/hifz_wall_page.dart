@@ -65,11 +65,11 @@ class _HifzWallPageState extends State<HifzWallPage> {
     final t = state.t;
     final p = Palette.of(context);
     final theme = Theme.of(context);
-    final portion = state.portionVerses.toSet();
+    final portion = state.portionVerses;
     final byPage = state.portionByPage;
     Color colorOf(int page) {
       if (!byPage.containsKey(page)) return p.line.withValues(alpha: 0.5);
-      return strengthColor(state.levelOfVerses(byPage[page]!), p);
+      return strengthColor(state.levelOfPage(page), p);
     }
 
     final width = cols * (cell + gap);

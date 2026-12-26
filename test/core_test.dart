@@ -167,6 +167,45 @@ void main() {
       expect(state.weakVerses(), [v]);
     });
 
+    test('all cards are written, even when saved bit by bit', () async {
+      SharedPreferences.setMockInitialValues({
+        'portion': jsonEncode(
+            Portion(juz: {for (var j = 1; j <= 30; j++) j}).toJson()),
+      });
+      final state = await AppState.load();
+      for (final v in state.portionVerses.take(700)) {
+        state.recordVerse(v, true);
+      }
+      final saving = state.settle();
+      // An answer while they are being written.
+      final last = state.portionVerses[2000];
+      await state.recordVerse(last, false);
+      await saving;
+      expect((await AppState.load()).cards.length, 701);
+      await state.settle();
+      final again = await AppState.load();
+      expect(again.cards.length, 701);
+      expect(again.cards[last.key]!.wrong, 1);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString('cards_fresh'), isNull);
+    });
+
+    test('kept levels are the counted ones', () async {
+      SharedPreferences.setMockInitialValues({
+        'portion': jsonEncode(const Portion(juz: {29, 30}).toJson()),
+      });
+      final state = await AppState.load();
+      final (page, verses) =
+          (state.portionByPage.keys.first, state.portionByPage.values.first);
+      expect(state.levelOfPage(page), MemoryLevel.fresh);
+      await state.recordVerse(verses.first, false);
+      expect(state.levelOfPage(page), MemoryLevel.weak);
+      expect(state.retentionOfJuz(29),
+          state.retentionOf(state.versesOfJuz(29)));
+      expect(state.versesOfJuz(29).length + state.versesOfJuz(30).length,
+          state.portionVerses.length);
+    });
+
     test('pages read are all there after a restart, today and before',
         () async {
       final before = todayNumber() - 1;

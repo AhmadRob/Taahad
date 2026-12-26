@@ -48,9 +48,12 @@ class SimilarVerses {
   static final _marks = RegExp(
       '[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640\u200f\u200e]');
 
+  static final _alefs = RegExp('[ٱأإآ]');
+  static final _spaces = RegExp(r'\s+');
+
   static String normalizeWord(String w) => w
       .replaceAll(_marks, '')
-      .replaceAll(RegExp('[ٱأإآ]'), 'ا')
+      .replaceAll(_alefs, 'ا')
       .replaceAll('ى', 'ي')
       .replaceAll('ة', 'ه')
       .replaceAll('ؤ', 'و')
@@ -59,7 +62,7 @@ class SimilarVerses {
   /// Original words and their normalized forms, without empty tokens.
   static (List<String>, List<String>) words(String text) {
     final orig = <String>[], norm = <String>[];
-    for (final w in text.split(RegExp(r'\s+'))) {
+    for (final w in text.split(_spaces)) {
       final n = normalizeWord(w);
       if (n.isEmpty) continue;
       orig.add(w);
