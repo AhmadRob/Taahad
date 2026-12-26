@@ -102,7 +102,8 @@ class _TafsirSectionState extends State<TafsirSection> {
                         style: theme.textTheme.labelMedium
                             ?.copyWith(color: p.accent)),
                   ),
-                TafsirBody(shown, rtl: book.isAr),
+                TafsirBody(shown,
+                    rtl: book.isAr, asPublished: book.version != null),
                 if (cutAt > 0)
                   _More(t.readOn, () => setState(() => _long = true)),
                 if (own != null && !_whole)
@@ -195,9 +196,14 @@ class TafsirNotes extends StatelessWidget {
 
 /// Tafsir text, with the words of the Quran it quotes in the app's green.
 class TafsirBody extends StatelessWidget {
-  const TafsirBody(this.text, {super.key, required this.rtl});
+  const TafsirBody(this.text,
+      {super.key, required this.rtl, this.asPublished = false});
   final String text;
   final bool rtl;
+
+  /// Not a sign changed: QuranEnc.com's condition. Elsewhere braces around
+  /// the Quran's words become its own brackets.
+  final bool asPublished;
 
   static final _quote = RegExp(r'\{[^{}]{1,400}\}|﴿[^﴾]{1,400}﴾');
 
@@ -209,7 +215,7 @@ class TafsirBody extends StatelessWidget {
     for (final m in _quote.allMatches(text)) {
       spans.add(TextSpan(text: text.substring(end, m.start)));
       var q = m[0]!;
-      if (q.startsWith('{')) q = '﴿${q.substring(1, q.length - 1).trim()}﴾';
+      if (!asPublished && q.startsWith('{')) q = '﴿${q.substring(1, q.length - 1).trim()}﴾';
       spans.add(TextSpan(
           text: q,
           style: TextStyle(color: p.accent, fontWeight: FontWeight.w500)));

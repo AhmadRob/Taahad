@@ -352,9 +352,9 @@ class Strings {
   String get hadithLessons => _p('من فوائد الحديث', 'What we learn from it');
   String hadithGrade(String source, String grade) =>
       isAr ? '$source، $grade' : '$source. $grade';
-  String get hadithFrom => _p(
-      'المصدر: موسوعة الأحاديث النبوية، موقع HadeethEnc.com',
-      'Source: Encyclopedia of Translated Prophetic Hadiths, HadeethEnc.com');
+  // In the words they asked for.
+  String get hadithFrom =>
+      _p('المصدر: HadeethEnc.com', 'Source: HadeethEnc.com');
   String get fridayLabel => _p('يوم الجمعة', 'Friday');
   String get fridayTitle => _p('يوم الجمعة: سورة الكهف', 'Friday: Surat al-Kahf');
   String get readKahf => _p('اقرأ سورة الكهف', 'Read Surat al-Kahf');
