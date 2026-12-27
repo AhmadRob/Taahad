@@ -122593,9 +122593,9 @@ B.b.P(s,A.b([B.a7,new A.a3p(o,q)],r))}if(p.id||A.rr(new A.b2(Date.now(),0,!1))==
 if(p.gp6()){o=A.b([],r)
 if(p.id||A.rr(new A.b2(Date.now(),0,!1))===5){m=l?"\u062a\u0642\u0631\u064a\u0631 \u0623\u0633\u0628\u0648\u0639\u0643":"Your week"
 k=l?"\u0623\u0633\u0628\u0648\u0639\u0643 \u0645\u0639 \u0627\u0644\u0642\u0631\u0622\u0646 \u0641\u064a \u0628\u0637\u0627\u0642\u0629 \u062a\u0634\u0627\u0631\u0643\u0647\u0627.":u.N
-o.push(new A.aa(B.fM,new A.fi(A.b([A.e2(16,B.p0,new A.asf(a),k,m,q,q)],r),q),q))}o.push(new A.es(l?"\u062d\u062f\u064a\u062b \u0627\u0644\u064a\u0648\u0645":"Hadith of the day",q,q))
-o.push(new A.a9o(B.Av[B.f.ai(A.dj(new A.b2(Date.now(),0,!1)),7)],q))
-B.b.P(s,o)}return A.e3(s,q,B.od,q,B.K,!1)}}
+o.push(new A.aa(B.fM,new A.fi(A.b([A.e2(16,B.p0,new A.asf(a),k,m,q,q)],r),q),q))}B.b.P(s,o)}s.push(new A.es(l?"\u062d\u062f\u064a\u062b \u0627\u0644\u064a\u0648\u0645":"Hadith of the day",q,q))
+s.push(new A.a9o(B.Av[B.f.ai(A.dj(new A.b2(Date.now(),0,!1)),7)],q))
+return A.e3(s,q,B.od,q,B.K,!1)}}
 A.asg.prototype={
 $1(a){return new A.lQ(null,!0,this.a,0,null,null)},
 $S:108}
