@@ -388,7 +388,7 @@ class SettingsPage extends StatelessWidget {
               const SizedBox(height: Gap.s),
               Wordmark(width: t.isAr ? 92 : 112, latin: !t.isAr),
               const SizedBox(height: Gap.xs),
-              Text('${t.version} 1.6.1',
+              Text('${t.version} 1.6.2',
                   style: theme.textTheme.labelMedium),
             ],
           ),
