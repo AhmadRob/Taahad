@@ -95,5 +95,5 @@ tool/                       data builders, screenshots, emulator checks
 
 ## Before the Play Store
 
-- Add a release signing key (never in this repository). App ID: `com.ahmadrob.taahad`.
+- The release key signs every build from the repository's encrypted Secrets; never put it in the code. App ID: `com.ahmadrob.taahad`.
 - Store listing text: `docs/store-listing.md`.
