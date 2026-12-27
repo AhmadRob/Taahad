@@ -1,0 +1,49 @@
+--------- beginning of main
+12-27 20:18:06.767  4636  4636 I flutter : [IMPORTANT:flutter/shell/common/shell.cc(521)] [Action Required]: Impeller opt-out deprecated.
+12-27 20:18:06.767  4636  4636 I flutter :     The application opted out of Impeller by either using the
+12-27 20:18:06.767  4636  4636 I flutter :     `--no-enable-impeller` flag or the
+12-27 20:18:06.767  4636  4636 I flutter :     `io.flutter.embedding.android.EnableImpeller` `AndroidManifest.xml` entry.
+12-27 20:18:06.767  4636  4636 I flutter :     These options are going to go away in an upcoming Flutter release. Remove
+12-27 20:18:06.767  4636  4636 I flutter :     the explicit opt-out. If you need to opt-out, please report a bug describing
+12-27 20:18:06.767  4636  4636 I flutter :     the issue.
+12-27 20:18:06.767  4636  4636 I flutter : 
+12-27 20:18:06.767  4636  4636 I flutter :     https://github.com/flutter/flutter/issues/new?template=02_bug.yml
+12-27 20:18:06.767  4636  4636 I flutter : 
+12-27 20:18:07.763  4636  4636 I flutter : CHECK allowed=true exact=false
+12-27 20:18:07.904  4636  4636 I flutter : CHECK daily=true
+12-27 20:18:08.023  4636  4636 I flutter : CHECK pending=15 error=null next=2026-12-27 20:30:00.000
+12-27 20:18:08.029  4636  4636 I flutter : CHECK shown=true
+12-27 20:18:27.754  4636  4636 I flutter : CHECK lag settling: longest frame 0.0ms, held 11@3244, over16=0/1
+12-27 20:18:31.556  4636  4636 I flutter : CHECK lag tab 1: longest frame 1.3ms, held 20@461 11@432 9@448, over16=0/3
+12-27 20:18:35.358  4636  4636 I flutter : CHECK lag tab 2: longest frame 7.8ms, held 17@253 12@165 9@181, over16=0/5
+12-27 20:18:39.160  4636  4636 I flutter : CHECK lag tab 3: longest frame 4.3ms, held 23@153 14@249 10@235 9@136, over16=0/4
+12-27 20:18:42.962  4636  4636 I flutter : CHECK lag tab 0: longest frame 0.8ms, held 46@285 11@156 11@429 9@388, over16=0/5
+12-27 20:18:46.769  4636  4636 I flutter : CHECK lag start a session: longest frame 16.1ms, held 104@1485 75@1230 62@896 26@16, over16=1/11
+12-27 20:18:50.574  4636  4636 I flutter : CHECK lag answer 1: longest frame 3.8ms, held 56@708 54@893 25@679 20@508, over16=0/8
+12-27 20:18:54.398  4636  4636 I flutter : CHECK lag next 1: longest frame 6.7ms, held 71@1880 53@2328 48@58 28@2125, over16=0/4
+12-27 20:18:58.209  4636  4636 I flutter : CHECK lag answer 2: longest frame 3.4ms, held 125@766 119@1616 77@40 57@144, over16=0/5
+12-27 20:19:02.030  4636  4636 I flutter : CHECK lag next 2: longest frame 22.0ms, held 46@352 34@116 15@0 14@31, over16=1/5
+12-27 20:19:05.835  4636  4636 I flutter : CHECK lag answer 3: longest frame 5.2ms, held 48@498 43@865 39@388 31@793, over16=0/9
+12-27 20:19:09.640  4636  4636 I flutter : CHECK lag next 3: longest frame 3.7ms, held 46@132 23@253 20@76 12@229, over16=0/5
+12-27 20:19:13.444  4636  4636 I flutter : CHECK lag answer 4: longest frame 2.4ms, held 83@721 71@380 56@580 51@281, over16=0/10
+12-27 20:19:17.249  4636  4636 I flutter : CHECK lag next 4: longest frame 2.3ms, held 32@123 10@485, over16=0/5
+12-27 20:19:21.051  4636  4636 I flutter : CHECK lag leave the session: longest frame 9.5ms, held 56@697 48@1097 47@1730 46@1209, over16=0/15
+12-27 20:19:24.854  4636  4636 I flutter : CHECK lag search opens: longest frame 4.1ms, held 105@1515 71@208 69@1442 57@1248, over16=0/16
+12-27 20:19:25.967  4636  4636 I flutter : CHECK lag found 100
+12-27 20:19:28.669  4636  4636 I flutter : CHECK lag search two letters: longest frame 0.8ms, held 70@10 51@597 48@173 46@668, over16=0/3
+12-27 20:19:32.472  4636  4636 I flutter : CHECK lag search closes: longest frame 37.2ms, held 300@353 194@657 84@265 66@70, over16=1/7
+12-27 20:19:36.274  4636  4636 I flutter : CHECK lag wall: longest frame 17.0ms, held 73@1574 49@1404 45@1341 18@20, over16=1/9
+12-27 20:19:40.076  4636  4636 I flutter : CHECK lag wall closes: longest frame 0.6ms, held 67@784 12@73 10@57, over16=0/5
+12-27 20:19:43.878  4636  4636 I flutter : CHECK lag progress: longest frame 15.5ms, held 73@1087 68@1009 55@749 44@849, over16=0/15
+12-27 20:19:47.680  4636  4636 I flutter : CHECK lag progress closes: longest frame 0.8ms, held 18@564 17@340 13@64 12@324, over16=0/5
+12-27 20:19:51.513  4636  4636 I flutter : CHECK lag tafsir of al-Baqarah: longest frame 0ms, held , over16=0/0
+12-27 20:19:56.720  4636  4636 I flutter : CHECK lag reader opens: longest frame 107.2ms, held 149@567 110@1045 104@1189 80@2011, over16=2/23
+12-27 20:20:01.425  4636  4636 I flutter : CHECK lag verse opens: longest frame 25.8ms, held 96@840 65@576 58@1008 57@1677, over16=1/25
+12-27 20:20:01.426  4636  4636 I flutter : CHECK lag verse panels built: 3
+12-27 20:20:05.367  4636  4636 I flutter : CHECK lag verse swipe 1: longest frame 12.2ms, held 76@758 73@1216 58@619 54@854, over16=0/19
+12-27 20:20:09.302  4636  4636 I flutter : CHECK lag verse swipe 2: longest frame 7.4ms, held 33@317 30@1292 25@189 25@229, over16=0/19
+12-27 20:20:13.267  4636  4636 I flutter : CHECK lag verse swipe 3: longest frame 63.9ms, held 84@2242 81@2076 74@1540 69@1268, over16=1/28
+12-27 20:20:17.218  4636  4636 I flutter : CHECK lag verse swipe 4: longest frame 20.3ms, held 60@517 53@876 52@812 49@728, over16=1/20
+12-27 20:20:21.161  4636  4636 I flutter : CHECK lag verse swipe 5: longest frame 11.6ms, held 56@504 56@1312 52@314 52@845, over16=0/20
+12-27 20:20:25.097  4636  4636 I flutter : CHECK lag verse swipe 6: longest frame 66.8ms, held 64@2065 63@367 60@2001 57@1601, over16=1/30
+12-27 20:20:25.097  4636  4636 I flutter : CHECK lag end
