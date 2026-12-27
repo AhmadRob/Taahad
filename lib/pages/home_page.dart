@@ -110,9 +110,10 @@ class HomePage extends StatelessWidget {
                 ),
               ]),
             ),
-          SectionLabel(t.hadithOfDay),
-          _HadithBlock(Hadiths.forDay(todayNumber())),
         ],
+        // Every day from the morning, not only when today is done.
+        SectionLabel(t.hadithOfDay),
+        _HadithBlock(Hadiths.forDay(todayNumber())),
       ],
     );
   }
