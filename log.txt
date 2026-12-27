@@ -1,0 +1,26 @@
+12-27 20:16:11.990     0     0 I init    : Parsing file /system/etc/init/tombstoned.rc...
+12-27 20:16:14.249     0     0 I init    : Encryption policy of /data/tombstones set to a706a7874c821ea047fa9ad57835f3e1 v2 modes 1/4 flags 0x2
+12-27 20:16:14.251     0     0 I init    : starting service 'tombstoned'...
+12-27 20:16:14.252     0     0 I init    : Created socket '/dev/socket/tombstoned_crash', mode 666, user 1000, group 1000
+12-27 20:16:14.254     0     0 I init    : Created socket '/dev/socket/tombstoned_intercept', mode 666, user 1000, group 1000
+12-27 20:16:14.255     0     0 I init    : Created socket '/dev/socket/tombstoned_java_trace', mode 666, user 1000, group 1000
+12-27 20:16:14.273     0     0 I init    : ... started service 'tombstoned' has pid 194
+12-27 20:16:29.112   131   131 I lowmemorykiller: lmkd data connection established
+12-27 20:16:41.169   969   969 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-27 20:16:41.177   519   932 I ActivityManager: Process WebViewLoader-x86_64 (pid 969) has died: psvc PER 
+12-27 20:18:14.015   131   131 I lowmemorykiller: lmkd data connection established
+12-27 20:18:14.051   131   131 I lowmemorykiller: Using psi monitors for memory pressure detection
+12-27 20:18:14.051   131   131 I lowmemorykiller: Properties reinitilized
+12-27 20:18:14.052  5574  5574 I lowmemorykiller: lmkd updated properties successfully
+12-27 20:18:14.052   131   131 I lowmemorykiller: lmkd data connection dropped
+12-27 20:18:14.052   131   131 I lowmemorykiller: closing lmkd data connection
+12-27 20:18:16.640   519  2295 I ActivityManager: Process com.google.android.gms (pid 1480) has died: fg  BTOP
+12-27 20:18:17.171   519  2295 I ActivityManager: Process com.google.android.gms.persistent (pid 1432) has died: vis BTOP
+12-27 20:18:18.659   519  1738 I ActivityManager: Process com.google.android.gms.ui (pid 4474) has died: fg  SVC 
+12-27 20:21:38.205   131   131 I lowmemorykiller: lmkd data connection established
+12-27 20:21:38.242   131   131 I lowmemorykiller: Using psi monitors for memory pressure detection
+12-27 20:21:38.242   131   131 I lowmemorykiller: Properties reinitilized
+12-27 20:21:38.242  7657  7657 I lowmemorykiller: lmkd updated properties successfully
+12-27 20:21:38.242   131   131 I lowmemorykiller: lmkd data connection dropped
+12-27 20:21:38.242   131   131 I lowmemorykiller: closing lmkd data connection
+12-27 20:25:26.780   519   932 I ActivityManager: Process com.google.android.dialer (pid 2692) has died: cch+5 CEM 
