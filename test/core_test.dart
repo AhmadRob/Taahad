@@ -181,11 +181,6 @@ void main() {
       }
     }
     expect(empty, [
-      // As-Sa'di wrote nothing on these; the English source has them wrong.
-      for (final v in [
-        '3:63', '6:105', '6:106', '6:107', '16:64', '19:81', '19:82', '43:14'
-      ])
-        'saadi $v',
       for (final v in ['2:3', '4:98', '14:49', '37:165', '42:49'])
         'enmukhtasar $v'
     ]);
@@ -207,11 +202,30 @@ void main() {
         }
       }
     }
-    // Read one by one: their verse is spoken of, only its number is missing.
+    // Read one by one: the book prints them in the passage that is shown.
     expect(off, [
-      '1:3', '2:200', '2:201', '2:202', '4:139', '6:131', '8:44', '19:1', //
-      '20:119', '22:10', '28:1', '31:1', '32:1', '36:1', '41:1', '46:1', '104:9'
+      '1:3', '2:200', '2:201', '2:202', '3:63', '4:139', '6:105', //
+      '6:106', '6:107', '6:131', '8:44', '16:64', '19:1', '19:81', '19:82',
+      '20:119', '22:10', '28:1', '31:1', '32:1', '36:1', '41:1', '43:14',
+      '46:1', '104:9'
     ]);
+  });
+
+  test("As-Sa'di: verses explained together are shown together", () {
+    void group(int s, int from, int to) {
+      final d = jsonDecode(File('assets/tafsir/saadi_$s.json').readAsStringSync())
+          as Map<String, dynamic>;
+      for (var a = from; a <= to; a++) {
+        final x = TafsirData.pick(d, a);
+        expect((x.from, x.to), (from, to), reason: '$s:$a');
+      }
+    }
+
+    group(3, 59, 63);
+    group(6, 105, 108);
+    group(16, 64, 65);
+    group(19, 81, 84);
+    group(43, 9, 14);
   });
 
   test('a translation keeps its footnotes', () {

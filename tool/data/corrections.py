@@ -1,8 +1,8 @@
 """Mistakes of the sources, put right after tafsir.py. Run again after a rebuild.
 
-As-Sa'di wrote nothing on eight verses (his printed text only quotes them, in
-square brackets), and the source gives them a neighbour's text. On two others
-his words were lost; they come from quranenc.com/en/browse/arabic_saadi.
+As-Sa'di: on two verses his words were lost; they come from
+quranenc.com/en/browse/arabic_saadi. (Where he explains some verses together,
+each of them shows the whole passage, as in the book.)
 Ibn Kathir: the end of al-Fatihah stood at the head of al-Baqarah, and 3:169
 belongs to the passage after it, not before.
 
@@ -11,7 +11,6 @@ Usage: python tool/data/corrections.py assets/tafsir
 import html, json, re, sys, urllib.request
 
 WHO = {'User-Agent': 'Taahad/1.4 (+https://ahmadrob.github.io/Taahad/)'}
-NOTHING = {3: [63], 6: [105, 106, 107], 16: [64], 19: [81, 82], 43: [14]}
 LOST = {18: 99, 34: 6}
 
 
@@ -30,11 +29,6 @@ def main(d):
         with open(f'{d}/{b}_{s}.json', 'w', encoding='utf-8') as f:
             json.dump(x, f, ensure_ascii=False, separators=(',', ':'))
 
-    for s, verses in NOTHING.items():
-        x = load('saadi', s)
-        for v in verses:
-            x['at'][v - 1] = -1
-        save('saadi', s, x)
     for s, v in LOST.items():
         # One block for each verse he explains, whole, his words only.
         html_of = page(s)
