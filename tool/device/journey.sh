@@ -10,6 +10,8 @@ flutter test --reporter expanded integration_test/journey_test.dart -d emulator-
   case "$line" in
     # With the notifications pulled down.
     *"SHOT 40d-notice"*) adb shell cmd statusbar expand-notifications < /dev/null; sleep 1.2; adb exec-out screencap -p < /dev/null > "$O/j-40d-notice.png"; adb shell cmd statusbar collapse < /dev/null;;
+    # Android's own window over the app: a picture, then back.
+    *"SHOT 41c-pin"*) adb exec-out screencap -p < /dev/null > "$O/j-41c-pin.png"; adb shell input keyevent BACK < /dev/null;;
     *"SHOT "*) n=${line##*SHOT }; adb exec-out screencap -p < /dev/null > "$O/j-${n//[^a-zA-Z0-9-]/}.png";;
   esac
 done

@@ -10,6 +10,37 @@ class HomeWidget {
 
   static const _channel = MethodChannel('taahad/widget');
 
+  /// Whether this phone has Taahad's widgets.
+  static bool get supported => _supported;
+
+  /// The widgets, in the order they are shown in the app.
+  static const names = ['today', 'ramadan', 'chain', 'hifz'];
+
+  static Future<T?> _ask<T>(String what, [String? name]) async {
+    try {
+      return await _channel.invokeMethod<T>(what, name);
+    } catch (e) {
+      debugPrint('Widgets: $e');
+      return null;
+    }
+  }
+
+  /// Whether the phone's home screen takes a widget from an app.
+  static Future<bool> canPin() async => await _ask<bool>('canPin') ?? false;
+
+  /// The ones already on the home screen.
+  static Future<Set<String>> placed() async =>
+      {...?(await _ask<List<Object?>>('placed'))?.cast<String>()};
+
+  /// The widget as it looks now.
+  static Future<Uint8List?> picture(String name) =>
+      _ask<Uint8List>('picture', name);
+
+  /// Opens Android's own window, where the widget can be held and dragged to
+  /// its place. False when the phone refuses.
+  static Future<bool> pin(String name) async =>
+      await _ask<bool>('pin', name) ?? false;
+
   static bool get _supported =>
       !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 

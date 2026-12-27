@@ -102,7 +102,7 @@ class MainActivity : AudioServiceActivity() {
                             .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
                     )
                     result.success(null)
-                } else {
+                } else if (!WidgetShelf.handle(this, call, result)) {
                     result.notImplemented()
                 }
             }

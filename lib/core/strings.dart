@@ -622,6 +622,22 @@ class Strings {
       : isAr
       ? 'أتممت ${_ar(n, 'جزءًا واحدًا', 'جزأين', 'أجزاء', 'جزءًا')} من ${number(30)}'
       : '$n of 30 juz read';
+  String get widgetsTitle => _p('ودجات الشاشة الرئيسية', 'Home screen widgets');
+  String get widgetsRow =>
+      _p('ضع مراجعتك أمامك كل يوم', 'Keep your revision in sight');
+  String get widgetsHow => _p(
+      'اضغط مطولًا على ما يعجبك، ثم اسحبه إلى مكانه في الشاشة الرئيسية.',
+      'Hold the one you like, then drag it to its place on the home screen.');
+  String get widgetsByHand => _p(
+      'إن لم تظهر نافذة الإضافة: اضغط مطولًا على مكان فارغ في الشاشة الرئيسية، ثم «الأدوات»، ثم «تعاهَد».',
+      'If no window opens: hold an empty place on the home screen, choose Widgets, then Taahad.');
+  String get widgetPlaced => _p('على شاشتك', 'On your home screen');
+  String widgetName(String w) => switch (w) {
+        'today' => _p('مراجعة اليوم', "Today's revision"),
+        'ramadan' => _p('مؤقّت رمضان', 'Ramadan timer'),
+        'chain' => _p('سلسلة الأسبوع', 'This week'),
+        _ => _p('محفوظي', 'My hifz'),
+      };
   String get widgetVersesToday => _p('آية اليوم', 'verses today');
   String get widgetVerseTitle =>
       _p('من آيات مراجعتك', 'From your revision');

@@ -14,10 +14,12 @@ import '../services/reminder_service.dart';
 import 'tests_page.dart';
 import '../data/reciters.dart';
 import '../state/app_state.dart';
+import '../services/home_widget.dart';
 import '../widgets/ask.dart';
 import '../widgets/brand.dart';
 import '../widgets/common.dart';
 import 'portion_page.dart';
+import 'widgets_page.dart';
 import '../services/sharing.dart';
 import '../services/prayer.dart';
 import '../app.dart';
@@ -132,6 +134,19 @@ class SettingsPage extends StatelessWidget {
           ),
         ],
 
+        if (HomeWidget.supported) ...[
+          const SizedBox(height: Gap.m),
+          ListGroup(children: [
+            ListRow(
+              icon: Icons.widgets_outlined,
+              title: t.widgetsTitle,
+              subtitle: t.widgetsRow,
+              trailing: Icon(Icons.chevron_right_rounded, color: p.muted),
+              onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const WidgetsPage())),
+            ),
+          ]),
+        ],
         SectionLabel(t.language),
         full(SegmentedButton<String>(
           showSelectedIcon: false,

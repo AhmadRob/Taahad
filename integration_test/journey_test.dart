@@ -20,6 +20,8 @@ import 'package:taahad/pages/quiz_page.dart';
 import 'package:taahad/pages/results_page.dart';
 import 'package:taahad/pages/shell_page.dart';
 import 'package:taahad/pages/home_page.dart';
+import 'package:taahad/pages/widgets_page.dart';
+import 'package:taahad/services/home_widget.dart';
 import 'package:taahad/services/mushaf_download.dart';
 import 'package:taahad/pages/settings_page.dart' show openTaahadData;
 import 'package:taahad/pages/tests_page.dart';
@@ -723,6 +725,21 @@ void main() {
       await wait(1500);
       expect(d.saved, lessThan(5));
       await shot('40f-removed');
+    });
+    await step('settings: a widget onto the home screen', () async {
+      await tap(t().widgetsTitle, 2500);
+      expect(find.byType(WidgetsPage), findsOneWidget);
+      expect(find.byType(Image), findsNWidgets(HomeWidget.names.length));
+      await shot('41b-widgets');
+      expect(await HomeWidget.canPin(), isTrue);
+      await tester.longPress(find.byKey(const ValueKey('widget-today')));
+      // Android's window is in front: no frames are asked for meanwhile.
+      await Future<void>.delayed(const Duration(milliseconds: 2500));
+      debugPrint('SHOT 41c-pin');
+      await Future<void>.delayed(const Duration(seconds: 5));
+      await wait();
+      nav().pop();
+      await wait();
     });
     await step('settings: file for a teacher', () async {
       await tap(t().teacherFile, 1200);
