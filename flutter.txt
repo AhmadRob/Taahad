@@ -1,0 +1,32 @@
+--------- beginning of main
+12-27 20:18:21.270  4126  4192 I flutter : [IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(105)] Using the Impeller rendering backend (OpenGLES).
+12-27 20:18:22.731  4126  4126 I flutter : CHECK allowed=true exact=true
+12-27 20:18:22.827  4126  4126 I flutter : CHECK daily=true
+12-27 20:18:23.611  4126  4126 I flutter : CHECK pending=15 error=null next=2026-12-27 20:30:00.000
+12-27 20:18:23.622  4126  4126 I flutter : CHECK shown=true
+12-27 20:19:31.714  4126  4126 I flutter : CHECK playing=true verse=67:3
+12-27 20:19:31.714  4126  4126 I flutter : CHECK paused active=true playing=false
+12-27 20:19:39.640  4126  4126 I flutter : CHECK resumed same=true repeat=3
+12-27 20:19:47.660  4126  4126 I flutter : CHECK swipe-now
+12-27 20:20:37.639  4126  4126 I flutter : CHECK heavy 20ms at +57: 
+12-27 20:20:37.639  4126  4126 I flutter : CHECK heavy 20ms at +7: 
+12-27 20:20:37.639  4126  4126 I flutter : CHECK heavy 17ms at +17: 
+12-27 20:20:37.639  4126  4126 I flutter : CHECK heavy 35ms at +414: lines 573 3
+12-27 20:20:37.639  4126  4126 I flutter : CHECK heavy 31ms at +77: lines 572 15, lines 573 9
+12-27 20:20:37.639  4126  4126 I flutter : CHECK heavy 39ms at +159: lines 573 12, lines 572 15
+12-27 20:20:37.639  4126  4126 I flutter : CHECK heavy 114ms at +343: lines 573 15
+12-27 20:20:37.639  4126  4126 I flutter : CHECK heavy 18ms at +463: lines 571 9
+12-27 20:20:37.639  4126  4126 I flutter : CHECK heavy 22ms at +62: lines 571 12
+12-27 20:20:37.639  4126  4126 I flutter : CHECK heavy 26ms at +147: lines 570 12
+12-27 20:20:37.639  4126  4126 I flutter : CHECK heavy 19ms at +249: lines 570 15
+12-27 20:20:37.639  4126  4126 I flutter : CHECK heavy 22ms at +427: lines 569 3
+12-27 20:20:37.639  4126  4126 I flutter : CHECK heavy 18ms at +584: lines 569 12
+12-27 20:20:37.639  4126  4126 I flutter : CHECK moves=21 build frames=227 median=0.3 p90=7.5 p99=35.6 worst=114.2ms over16=13 total=630ms
+12-27 20:20:37.639  4126  4126 I flutter : CHECK rest build frames=177 median=2.1 p90=39.8 p99=114.4 worst=161.2ms over16=32 total=2232ms
+12-27 20:20:37.639  4126  4126 I flutter : CHECK rest raster frames=177 median=69.4 p90=121.0 p99=185.3 worst=209.7ms over16=177 total=13644ms
+12-27 20:20:37.639  4126  4126 I flutter : CHECK raster frames=227 median=70.4 p90=96.8 p99=135.2 worst=173.3ms over16=227 total=16220ms
+12-27 20:21:22.179  6964  6984 I flutter : [IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(105)] Using the Impeller rendering backend (OpenGLES).
+12-27 20:21:22.522  6964  6964 I flutter : CHECK allowed=true exact=true
+12-27 20:21:22.607  6964  6964 I flutter : CHECK daily=true
+12-27 20:21:22.665  6964  6964 I flutter : CHECK pending=15 error=null next=2026-12-27 20:30:00.000
+12-27 20:21:22.670  6964  6964 I flutter : CHECK shown=true

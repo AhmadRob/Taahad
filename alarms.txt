@@ -1,0 +1,80 @@
+    RTC_WAKEUP #1: Alarm{d145d8f type 0 origWhen 1798402728000 whenElapsed 86115 com.ahmadrob.taahad}
+      tag=*walarm*:com.ahmadrob.taahad/com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver
+      type=RTC_WAKEUP origWhen=2026-12-27 20:18:48.000 window=0 exactAllowReason=permission repeatInterval=0 count=0 flags=0x5
+      policyWhenElapsed: requester=+3s73ms app_standby=-9s621ms device_idle=-- battery_saver=-21s319ms tare=-21s319ms
+      whenElapsed=+3s73ms maxWhenElapsed=+3s73ms
+      operation=PendingIntent{1c7981c: PendingIntentRecord{3fc7c25 com.ahmadrob.taahad broadcastIntent}}
+      idle-options=Bundle[{android.pendingIntent.backgroundActivityAllowed=false, android:broadcast.temporaryAppAllowlistReasonCode=302, android:broadcast.temporaryAppAllowlistDuration=10000, android:broadcast.temporaryAppAllowlistReason=, android:broadcast.temporaryAppAllowlistType=0, android:broadcast.flags=8}]
+    ELAPSED_WAKEUP #2: Alarm{9f251fa type 2 origWhen 86503 whenElapsed 86503 com.google.android.gms}
+      tag=*walarm*:com.google.android.intent.action.GCM_RECONNECT
+      type=ELAPSED_WAKEUP origWhen=+3s461ms window=0 exactAllowReason=allow-listed repeatInterval=0 count=0 flags=0x21
+      policyWhenElapsed: requester=+3s461ms app_standby=-8s258ms device_idle=-- battery_saver=-17s72ms tare=-17s72ms
+      whenElapsed=+3s461ms maxWhenElapsed=+3s461ms
+--
+    RTC_WAKEUP #16: Alarm{95b714 type 0 origWhen 1798403400000 whenElapsed 758115 com.ahmadrob.taahad}
+      tag=*walarm*:com.ahmadrob.taahad/com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver
+      type=RTC_WAKEUP origWhen=2026-12-27 20:30:00.000 window=0 exactAllowReason=permission repeatInterval=0 count=0 flags=0x5
+      policyWhenElapsed: requester=+11m15s73ms app_standby=-9s621ms device_idle=-- battery_saver=-22s165ms tare=-22s165ms
+      whenElapsed=+11m15s73ms maxWhenElapsed=+11m15s73ms
+      operation=PendingIntent{aff3bbd: PendingIntentRecord{40e35b2 com.ahmadrob.taahad broadcastIntent}}
+      idle-options=Bundle[{android.pendingIntent.backgroundActivityAllowed=false, android:broadcast.temporaryAppAllowlistReasonCode=302, android:broadcast.temporaryAppAllowlistDuration=10000, android:broadcast.temporaryAppAllowlistReason=, android:broadcast.temporaryAppAllowlistType=0, android:broadcast.flags=8}]
+    ELAPSED #17: Alarm{8154903 type 3 origWhen 953717 whenElapsed 953717 com.google.android.configupdater}
+      tag=*alarm*:com.google.android.configupdater.DELAYED_FLAG_COMMIT
+      type=ELAPSED origWhen=+14m30s675ms window=+15m0s0ms repeatInterval=0 count=0 flags=0x0
+      policyWhenElapsed: requester=+14m30s675ms app_standby=-29s325ms device_idle=-- battery_saver=-29s325ms tare=-29s325ms
+      whenElapsed=+14m30s675ms maxWhenElapsed=+29m30s675ms
+--
+    RTC #28: Alarm{2384e3 type 1 origWhen 1798416000500 whenElapsed 13358615 com.ahmadrob.taahad}
+      tag=*alarm*:android.appwidget.action.APPWIDGET_UPDATE
+      type=RTC origWhen=2026-12-28 00:00:00.500 window=0 exactAllowReason=permission repeatInterval=0 count=0 flags=0x1
+      policyWhenElapsed: requester=+3h41m15s573ms app_standby=-9s621ms device_idle=-- battery_saver=-21s297ms tare=-21s297ms
+      whenElapsed=+3h41m15s573ms maxWhenElapsed=+3h41m15s573ms
+      operation=PendingIntent{c2eeee0: PendingIntentRecord{e042599 com.ahmadrob.taahad broadcastIntent}}
+      idle-options=Bundle[{android.pendingIntent.backgroundActivityAllowed=false, android:broadcast.temporaryAppAllowlistReasonCode=302, android:broadcast.temporaryAppAllowlistDuration=10000, android:broadcast.temporaryAppAllowlistReason=, android:broadcast.temporaryAppAllowlistType=0, android:broadcast.flags=8}]
+    ELAPSED #29: Alarm{88ed05e type 3 origWhen 13664291 whenElapsed 13664291 com.google.android.gms}
+      tag=*alarm*:com.google.android.location.ALARM_WAKEUP_DAILY_UPLOADER
+      type=ELAPSED origWhen=+3h46m21s249ms window=+1h0m0s0ms repeatInterval=0 count=0 flags=0x0
+      policyWhenElapsed: requester=+3h46m21s249ms app_standby=-8s258ms device_idle=-- battery_saver=-30s530ms tare=-30s530ms
+      whenElapsed=+3h46m21s249ms maxWhenElapsed=+4h46m21s249ms
+--
+    RTC_WAKEUP #48: Alarm{2792a6e type 0 origWhen 1798489800000 whenElapsed 87158115 com.ahmadrob.taahad}
+      tag=*walarm*:com.ahmadrob.taahad/com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver
+      type=RTC_WAKEUP origWhen=2026-12-28 20:30:00.000 window=0 exactAllowReason=permission repeatInterval=0 count=0 flags=0x5
+      policyWhenElapsed: requester=+1d0h11m15s73ms app_standby=-9s621ms device_idle=-- battery_saver=-22s163ms tare=-22s163ms
+      whenElapsed=+1d0h11m15s73ms maxWhenElapsed=+1d0h11m15s73ms
+      operation=PendingIntent{798c50f: PendingIntentRecord{b0a99c com.ahmadrob.taahad broadcastIntent}}
+      idle-options=Bundle[{android.pendingIntent.backgroundActivityAllowed=false, android:broadcast.temporaryAppAllowlistReasonCode=302, android:broadcast.temporaryAppAllowlistDuration=10000, android:broadcast.temporaryAppAllowlistReason=, android:broadcast.temporaryAppAllowlistType=0, android:broadcast.flags=8}]
+    ELAPSED #49: Alarm{98defa5 type 3 origWhen 97166067 whenElapsed 97166067 com.google.android.gms}
+      tag=*alarm*:com.google.android.gms.auth.authzen.CHECK_REGISTRATION
+      type=ELAPSED origWhen=+1d2h58m3s25ms window=+1h0m0s0ms repeatInterval=0 count=0 flags=0x0
+      policyWhenElapsed: requester=+1d2h58m3s25ms app_standby=-6s707ms device_idle=-- battery_saver=-6s707ms tare=-6s707ms
+      whenElapsed=+1d2h58m3s25ms maxWhenElapsed=+1d3h58m3s25ms
+--
+    RTC_WAKEUP #50: Alarm{7ecc388 type 0 origWhen 1798576200000 whenElapsed 173558115 com.ahmadrob.taahad}
+      tag=*walarm*:com.ahmadrob.taahad/com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver
+      type=RTC_WAKEUP origWhen=2026-12-29 20:30:00.000 window=0 exactAllowReason=permission repeatInterval=0 count=0 flags=0x5
+      policyWhenElapsed: requester=+2d0h11m15s73ms app_standby=-9s621ms device_idle=-- battery_saver=-22s161ms tare=-22s161ms
+      whenElapsed=+2d0h11m15s73ms maxWhenElapsed=+2d0h11m15s73ms
+      operation=PendingIntent{692e121: PendingIntentRecord{da81946 com.ahmadrob.taahad broadcastIntent}}
+      idle-options=Bundle[{android.pendingIntent.backgroundActivityAllowed=false, android:broadcast.temporaryAppAllowlistReasonCode=302, android:broadcast.temporaryAppAllowlistDuration=10000, android:broadcast.temporaryAppAllowlistReason=, android:broadcast.temporaryAppAllowlistType=0, android:broadcast.flags=8}]
+    RTC_WAKEUP #51: Alarm{a6a4707 type 0 origWhen 1798662600000 whenElapsed 259958115 com.ahmadrob.taahad}
+      tag=*walarm*:com.ahmadrob.taahad/com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver
+      type=RTC_WAKEUP origWhen=2026-12-30 20:30:00.000 window=0 exactAllowReason=permission repeatInterval=0 count=0 flags=0x5
+      policyWhenElapsed: requester=+3d0h11m15s73ms app_standby=-9s621ms device_idle=-- battery_saver=-22s160ms tare=-22s160ms
+      whenElapsed=+3d0h11m15s73ms maxWhenElapsed=+3d0h11m15s73ms
+      operation=PendingIntent{74e9034: PendingIntentRecord{89b6e5d com.ahmadrob.taahad broadcastIntent}}
+      idle-options=Bundle[{android.pendingIntent.backgroundActivityAllowed=false, android:broadcast.temporaryAppAllowlistReasonCode=302, android:broadcast.temporaryAppAllowlistDuration=10000, android:broadcast.temporaryAppAllowlistReason=, android:broadcast.temporaryAppAllowlistType=0, android:broadcast.flags=8}]
+    RTC_WAKEUP #52: Alarm{ebc83d2 type 0 origWhen 1798749000000 whenElapsed 346358115 com.ahmadrob.taahad}
+      tag=*walarm*:com.ahmadrob.taahad/com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver
+      type=RTC_WAKEUP origWhen=2026-12-31 20:30:00.000 window=0 exactAllowReason=permission repeatInterval=0 count=0 flags=0x5
+      policyWhenElapsed: requester=+4d0h11m15s73ms app_standby=-9s621ms device_idle=-- battery_saver=-22s157ms tare=-22s157ms
+      whenElapsed=+4d0h11m15s73ms maxWhenElapsed=+4d0h11m15s73ms
+      operation=PendingIntent{cda4ca3: PendingIntentRecord{55e7ba0 com.ahmadrob.taahad broadcastIntent}}
+      idle-options=Bundle[{android.pendingIntent.backgroundActivityAllowed=false, android:broadcast.temporaryAppAllowlistReasonCode=302, android:broadcast.temporaryAppAllowlistDuration=10000, android:broadcast.temporaryAppAllowlistReason=, android:broadcast.temporaryAppAllowlistType=0, android:broadcast.flags=8}]
+    RTC_WAKEUP #53: Alarm{a59359 type 0 origWhen 1798835400000 whenElapsed 432758115 com.ahmadrob.taahad}
+      tag=*walarm*:com.ahmadrob.taahad/com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver
+      type=RTC_WAKEUP origWhen=2027-01-01 20:30:00.000 window=0 exactAllowReason=permission repeatInterval=0 count=0 flags=0x5
+      policyWhenElapsed: requester=+5d0h11m15s73ms app_standby=-9s621ms device_idle=-- battery_saver=-22s155ms tare=-22s155ms
+      whenElapsed=+5d0h11m15s73ms maxWhenElapsed=+5d0h11m15s73ms
+      operation=PendingIntent{93b0b1e: PendingIntentRecord{2bb0fff com.ahmadrob.taahad broadcastIntent}}
+      idle-options=Bundle[{android.pendingIntent.backgroundActivityAllowed=false, android:broadcast.temporaryAppAllowlistReasonCode=302, android:broadcast.temporaryAppAllowlistDuration=10000, android:broadcast.temporaryAppAllowlistReason=, android:broadcast.temporaryAppAllowlistType=0, android:broadcast.flags=8}]
