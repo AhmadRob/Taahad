@@ -45,7 +45,14 @@ class _PortionPickerState extends State<PortionPicker> {
   late int _verseCount = widget.initial.expand().length;
 
   void _changed() {
-    final p = Portion(surahs: _surahs, juz: _juz, exclude: _exclude);
+    var p = Portion(surahs: _surahs, juz: _juz, exclude: _exclude);
+    if (p.isEmpty) {
+      // Nothing left: the surahs taken out one by one are forgotten too.
+      _surahs = {};
+      _juz = {};
+      _exclude = {};
+      p = const Portion();
+    }
     setState(() {
       _verseCount = p.expand().length;
       _covered = _countBySurah(p);
@@ -169,7 +176,7 @@ class _PortionPickerState extends State<PortionPicker> {
                     if (all) _surahs = {};
                     _changed();
                   }),
-              if (_surahs.isNotEmpty || _juz.isNotEmpty || _exclude.isNotEmpty)
+              if (_verseCount > 0)
                 _Preset(
                     label: t.clear,
                     selected: false,

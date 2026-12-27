@@ -11,6 +11,7 @@ import 'package:flutter/material.dart'
         Directionality,
         MaterialApp,
         Offset,
+        Scaffold,
         Scrollable,
         ScrollableState,
         Size,
@@ -50,6 +51,7 @@ import 'package:taahad/pages/opening_page.dart';
 import 'package:taahad/pages/quran_search_page.dart';
 import 'package:taahad/widgets/brand.dart';
 import 'package:taahad/widgets/common.dart';
+import 'package:taahad/widgets/portion_picker.dart';
 import 'package:taahad/widgets/mark.dart';
 
 void main() {
@@ -606,6 +608,31 @@ void main() {
       expect(c.stability, 14);
       expect(c.lastCorrect, isTrue);
     });
+  });
+
+  testWidgets('"Clear" goes when the last surah is unselected', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final state = (await tester.runAsync(AppState.load))!;
+    var chosen = const Portion();
+    await tester.pumpWidget(ChangeNotifierProvider.value(
+        value: state,
+        child: MaterialApp(
+            theme: AppTheme.build(AppStyle.teal, Brightness.light),
+            home: Scaffold(
+                body: PortionPicker(
+                    initial: chosen, onChanged: (p) => chosen = p)))));
+    await tester.pump();
+    final clear = find.text(state.t.clear, skipOffstage: false);
+    expect(clear, findsNothing);
+    final surah = find.text(state.t.surahName(1));
+    await tester.tap(surah);
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(clear, findsOneWidget);
+    await tester.tap(surah);
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(chosen.expand(), isEmpty);
+    expect(chosen.exclude, isEmpty);
+    expect(clear, findsNothing);
   });
 
   group('Portion', () {
