@@ -67,8 +67,24 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
+      # The permanent key comes from the repository's encrypted Secrets, only
+      # for this step, and is wiped after it. Without it: a passing test key.
       - name: Build APK
-        run: flutter build apk --release
+        env:
+          KEY: ${{ secrets.TAAHAD_KEY_BASE64 }}
+          TAAHAD_STORE_PASSWORD: ${{ secrets.TAAHAD_KEY_PASSWORD }}
+          TAAHAD_KEY_PASSWORD: ${{ secrets.TAAHAD_KEY_PASSWORD }}
+          TAAHAD_KEY_ALIAS: taahad
+        run: |
+          if [ -n "$KEY" ]; then
+            export TAAHAD_KEYSTORE="$RUNNER_TEMP/taahad.jks"
+            trap 'rm -f "$TAAHAD_KEYSTORE"' EXIT
+            printf '%s' "$KEY" | tr -d '\r\n ' | base64 -d > "$TAAHAD_KEYSTORE"
+          else
+            echo "::warning::No permanent key yet: signed with a test key"
+          fi
+          unset KEY
+          flutter build apk --release
       - name: Who signed it
         run: $(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)/apksigner verify --print-certs build/app/outputs/flutter-apk/app-release.apk | grep SHA-256
       - uses: actions/upload-artifact@v4
