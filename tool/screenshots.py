@@ -92,12 +92,18 @@ for style in ("teal", "mushaf", "minimal"):
 for name, q in SCREENS:
     if name in KEY | {"onboarding", "goal", "results", "day-complete", "milestone-card", "verse-en", "lens", "parcel", "new-hifz", "joins", "joins-shown", "index-juz", "juz-test"}:
         RUNS.append(("en", "teal", "light", name, q))
+for size in ("768x1024", "1024x768", "800x1280"):
+    for name, q in SCREENS:
+        if name in ("mushaf", "mushaf-p1", "mushaf-p50", "player", "today", "hifz"):
+            RUNS.append(("ar", "teal", "light", f"{name}@{size}", q))
 
 with sync_playwright() as p:
     browser = p.chromium.launch()
     for lang, style, theme, name, query in RUNS:
+        # "name@768x1024" is a tablet.
+        size = name.split("@")[1].split("x") if "@" in name else (390, 844)
         ctx = browser.new_context(
-            viewport={"width": 390, "height": 844},
+            viewport={"width": int(size[0]), "height": int(size[1])},
             device_scale_factor=2,
             locale=lang,
         )

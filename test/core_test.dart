@@ -33,6 +33,7 @@ import 'package:taahad/models/parcel.dart';
 import 'package:taahad/services/mushaf_download.dart';
 import 'package:taahad/services/parcel_builder.dart';
 import 'package:taahad/core/strings.dart';
+import 'package:taahad/pages/mushaf_page.dart' show fitMushafPage, mushafLineRoom;
 import 'package:taahad/data/quran_source.dart';
 import 'package:taahad/models/portion.dart';
 import 'package:taahad/models/question.dart';
@@ -633,6 +634,26 @@ void main() {
     expect(chosen.expand(), isEmpty);
     expect(chosen.exclude, isEmpty);
     expect(clear, findsNothing);
+  });
+
+  test('Mushaf lines never run into each other, on any screen', () {
+    // Width and height of the page itself; a full line is about 15.6 letters.
+    for (final (w, h) in const [
+      (366.0, 760.0), (336.0, 540.0), (744.0, 958.0), (776.0, 1140.0),
+      (860.0, 1010.0), (1000.0, 1290.0),
+    ]) {
+      final full = w / 15.6;
+      final fit = fitMushafPage(width: w, lineHeight: h / 15, fullSize: full);
+      expect(h / 15 / fit.size, greaterThanOrEqualTo(mushafLineRoom - 1e-9));
+      expect(fit.width, lessThanOrEqualTo(w));
+      // Letters and width shrink together: the line stays as printed.
+      expect(fit.width / fit.size, closeTo(15.6, 1e-6));
+    }
+    // A phone keeps the full width.
+    expect(
+        fitMushafPage(width: 366, lineHeight: 760 / 15, fullSize: 366 / 15.6)
+            .width,
+        366);
   });
 
   group('Portion', () {

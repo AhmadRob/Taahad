@@ -760,7 +760,7 @@ class _PlayerPill extends StatelessWidget {
     Widget chip(String text, VoidCallback onTap) => InkWell(
           borderRadius: BorderRadius.circular(20),
           onTap: onTap,
-          child: Container(
+          child: Ink(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(
               color: p.accentSoft,
@@ -790,7 +790,10 @@ class _PlayerPill extends StatelessWidget {
           ),
         ],
       ),
-      child: Row(
+      // In front of the bar's own colour, so the ripples show.
+      child: Material(
+        type: MaterialType.transparency,
+        child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Material(
@@ -857,6 +860,7 @@ class _PlayerPill extends StatelessWidget {
             player.setSpeed(speeds[(i + 1) % speeds.length]);
           }),
         ],
+      ),
       ),
       ),
     );
@@ -1090,7 +1094,11 @@ class _MushafPageViewState extends State<MushafPageView> {
     }
 
     final label = theme.textTheme.labelMedium?.copyWith(color: p.muted);
-    final header = SizedBox(
+    // A Material of its own, in front of the page's colour: a ripple is drawn
+    // on the nearest Material, and the one behind the page is out of sight.
+    final header = Material(
+      type: MaterialType.transparency,
+      child: SizedBox(
       height: 36,
       child: Row(
         children: [
@@ -1123,8 +1131,11 @@ class _MushafPageViewState extends State<MushafPageView> {
           ),
         ],
       ),
+      ),
     );
-    final footer = SizedBox(
+    final footer = Material(
+      type: MaterialType.transparency,
+      child: SizedBox(
       height: 30,
       child: Center(
         child: InkWell(
@@ -1155,6 +1166,7 @@ class _MushafPageViewState extends State<MushafPageView> {
             ),
           ),
         ),
+      ),
       ),
     );
 
@@ -1237,6 +1249,25 @@ double _textWidth(String text, TextStyle style) {
   return w * scale;
 }
 
+/// The least height of a line, in font sizes. Below it the marks of one line
+/// reach the letters of the line above, and the bands of colour overlap.
+const mushafLineRoom = 1.55;
+
+/// How a page of fifteen lines sits in the room there is. A phone is tall:
+/// the lines fill its width. A tablet is wide: at full width the lines would
+/// run into each other, so the whole page is made smaller, with a margin on
+/// either side, like a printed page. [fullSize] is the letter size at which
+/// the lines fill the width.
+({double size, double width}) fitMushafPage({
+  required double width,
+  required double lineHeight,
+  required double fullSize,
+}) {
+  final most = lineHeight / mushafLineRoom;
+  if (fullSize <= most) return (size: fullSize, width: width);
+  return (size: most, width: width * most / fullSize);
+}
+
 /// The exact printed page, with the page's own font. Out of sight it is
 /// measured and built a few lines per frame, so no single frame of a swipe
 /// has to carry a whole page.
@@ -1301,18 +1332,25 @@ class _ExactPageState extends State<_ExactPage> {
     final style = _style;
 
     return LayoutBuilder(builder: (context, c) {
-      final width = c.maxWidth;
-      final lineH = c.maxHeight / 15;
+      var lineH = c.maxHeight / 15;
 
       // Every full line is set to the page's width, as printed: their own
       // widths differ by a hair, so each has almost the same size.
-      final target = opening ? width * 0.78 : width;
+      final full = opening ? c.maxWidth * 0.78 : c.maxWidth;
       var widest = 0.0;
       for (final l in lines) {
         if (l.isText) widest = math.max(widest, _textWidth(_joined(l), style(100)));
       }
-      var size = widest == 0 ? 20.0 : 100 * target / widest;
-      if (size > lineH / 1.12) size = lineH / 1.12;
+      final fullSize = widest == 0 ? 20.0 : 100 * full / widest;
+      // The first two pages have only a few lines: they may be taller.
+      if (opening) {
+        lineH = math.max(
+            lineH,
+            math.min(
+                c.maxHeight / (lines.length + 1), fullSize * mushafLineRoom));
+      }
+      final (:size, width: target) = fitMushafPage(
+          width: full, lineHeight: lineH, fullSize: fullSize);
 
       Widget line(QpcLine l) {
         if (l.surah > 0) return _SurahHeader(surah: l.surah, height: lineH, fontSize: size);
@@ -1336,13 +1374,20 @@ class _ExactPageState extends State<_ExactPage> {
         );
       }
 
-      return Column(
-        mainAxisAlignment:
-            opening ? MainAxisAlignment.center : MainAxisAlignment.spaceBetween,
-        children: [
-          for (final (i, l) in lines.indexed)
-            i < _shown ? line(l) : SizedBox(height: lineH)
-        ],
+      return Center(
+        child: SizedBox(
+          width: opening ? c.maxWidth : target,
+          height: c.maxHeight,
+          child: Column(
+            mainAxisAlignment: opening
+                ? MainAxisAlignment.center
+                : MainAxisAlignment.spaceBetween,
+            children: [
+              for (final (i, l) in lines.indexed)
+                i < _shown ? line(l) : SizedBox(height: lineH)
+            ],
+          ),
+        ),
       );
     });
   }
@@ -1383,11 +1428,11 @@ class _ApproxPage extends StatelessWidget {
     final lines = MushafData.page(page);
     final opening = page <= 2;
     return LayoutBuilder(builder: (context, c) {
-      final width = c.maxWidth;
       final lineH = c.maxHeight / 15;
-      final byWidth = MushafData.fontSizeFor(width);
-      final byHeight = lineH / 1.62;
-      final size = byWidth < byHeight ? byWidth : byHeight;
+      final (:size, :width) = fitMushafPage(
+          width: c.maxWidth,
+          lineHeight: lineH,
+          fullSize: MushafData.fontSizeFor(c.maxWidth));
       TextStyle style(double s) =>
           AppTheme.quran(context, size: s).copyWith(height: 1.0);
 
@@ -1415,10 +1460,16 @@ class _ApproxPage extends StatelessWidget {
               ),
           };
 
-      return Column(
-        mainAxisAlignment:
-            opening ? MainAxisAlignment.center : MainAxisAlignment.start,
-        children: [for (final l in lines) line(l)],
+      return Center(
+        child: SizedBox(
+          width: width,
+          height: c.maxHeight,
+          child: Column(
+            mainAxisAlignment:
+                opening ? MainAxisAlignment.center : MainAxisAlignment.start,
+            children: [for (final l in lines) line(l)],
+          ),
+        ),
       );
     });
   }
