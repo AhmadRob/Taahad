@@ -57,6 +57,8 @@ SCREENS = [
     ("juz-test", "screen=juz-test"),
     ("mushaf-home", "screen=mushaf-home"),
     ("mushaf", "screen=mushaf"),
+    ("mushaf-p293", "screen=mushaf&page=293"),
+    ("mushaf-p216", "screen=mushaf&page=216"),
     ("mushaf-p294", "screen=mushaf&page=294"),
     ("mushaf-p250", "screen=mushaf&page=250"),
     ("mushaf-p582", "screen=mushaf&page=582"),
@@ -94,7 +96,7 @@ for name, q in SCREENS:
         RUNS.append(("en", "teal", "light", name, q))
 for size in ("768x1024", "1024x768", "800x1280"):
     for name, q in SCREENS:
-        if name in ("mushaf", "mushaf-p1", "mushaf-p50", "player", "today", "hifz"):
+        if name in ("mushaf", "mushaf-p1", "mushaf-p50", "mushaf-p293", "mushaf-p216", "player", "today", "hifz"):
             RUNS.append(("ar", "teal", "light", f"{name}@{size}", q))
 
 with sync_playwright() as p:

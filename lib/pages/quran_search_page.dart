@@ -103,8 +103,7 @@ class _QuranSearchPageState extends State<QuranSearchPage> {
     if (widget.pick) {
       Navigator.of(context).pop((page, v));
     } else {
-      Navigator.of(context).pushReplacement(MaterialPageRoute(
-          builder: (_) => MushafPage(startPage: page, highlight: v)));
+      Navigator.of(context).pushReplacement(MushafPage.route(page, highlight: v));
     }
   }
 

@@ -12,6 +12,7 @@ import 'package:provider/provider.dart';
 
 import '../core/strings.dart';
 import '../core/theme.dart';
+import '../data/line_room.dart';
 import '../data/mushaf_data.dart';
 import '../data/qpc_data.dart';
 import '../data/reciters.dart';
@@ -42,17 +43,39 @@ import 'reader_goto_page.dart';
 /// the juz to browse juz and hizb, the memory-lens pill to colour verses.
 /// Long-press a verse for its services; pinch to enlarge the text.
 class MushafPage extends StatefulWidget {
-  const MushafPage({super.key, required this.startPage, this.highlight});
+  const MushafPage(
+      {super.key, required this.startPage, this.highlight, this.opening});
   final int startPage;
+
+  /// The page's own way onto the screen: other work waits until it is over.
+  final Animation<double>? opening;
 
   /// A verse to mark briefly (after a search or a jump).
   final VerseRef? highlight;
 
   static const pageCount = 604;
 
-  static void open(BuildContext context, int page, {VerseRef? highlight}) {
-    Navigator.of(context).push(MaterialPageRoute(
-        builder: (_) => MushafPage(startPage: page, highlight: highlight)));
+  static void open(BuildContext context, int page, {VerseRef? highlight}) =>
+      Navigator.of(context).push(route(page, highlight: highlight));
+
+  static Route<void> route(int page, {VerseRef? highlight}) {
+    late final MaterialPageRoute<void> r;
+    r = MaterialPageRoute(
+        builder: (_) => MushafPage(
+            startPage: page, highlight: highlight, opening: r.animation));
+    return r;
+  }
+
+  /// Measures [page] ahead, one line at a time, once its font is in: opening
+  /// it then has half the work.
+  static Future<void> warm(int page) async {
+    await QpcData.load();
+    if (!PageFonts.isLoaded(page)) return;
+    for (final l in QpcData.page(page)) {
+      if (!l.isText) continue;
+      _textWidth(_joinedLine(l), _printed(PageFonts.family(page), 100));
+      await Future<void>.delayed(const Duration(milliseconds: 8));
+    }
   }
 
   @override
@@ -84,20 +107,44 @@ class _MushafPageState extends State<MushafPage> with WidgetsBindingObserver {
     });
     _state = context.read<AppState>();
     _state.setLastPage(_page);
-    PageFonts.ensure(_page).then((_) => _rest());
+    _whenOpen(() {
+      PageFonts.ensure(_page).then((_) => _rest());
+      if (_hintShown) return;
+      _hintShown = true;
+      notify(ScaffoldMessenger.of(context),
+          context.read<AppState>().t.readerHowTo,
+          seconds: 6);
+    });
     WidgetsBinding.instance.addObserver(this);
     _dwell.start();
     _offerOffline();
-    if (!_hintShown) {
-      _hintShown = true;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        notify(ScaffoldMessenger.of(context),
-            context.read<AppState>().t.readerHowTo,
-            seconds: 6);
-      });
-    }
     _clearHighlightLater();
+  }
+
+  /// Nothing but this page is built, and no font goes in, while the page is
+  /// still coming onto the screen: that was the stutter after the press.
+  void _whenOpen(VoidCallback then) {
+    final a = widget.opening;
+    if (a == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) then();
+      });
+      return;
+    }
+    PageFonts.moving.value = true;
+    void look(AnimationStatus s) {
+      if (s == AnimationStatus.forward || s == AnimationStatus.reverse) return;
+      a.removeStatusListener(look);
+      if (!mounted) return;
+      if (!_moving) PageFonts.moving.value = false;
+      if (s == AnimationStatus.completed) then();
+    }
+
+    if (a.isCompleted) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => look(a.status));
+    } else {
+      a.addStatusListener(look);
+    }
   }
 
   /// Once: offer to save every page on the phone, so pages turn
@@ -159,7 +206,8 @@ class _MushafPageState extends State<MushafPage> with WidgetsBindingObserver {
   /// page after next in the very first frame of a swipe; building it there
   /// made a quick flick stutter, while a held finger outlasted the work. So
   /// it waits: until the page rests, is about to, or is needed.
-  late final _mayBuild = ValueNotifier<(int, int)>((_page - 2, _page));
+  late final _mayBuild = ValueNotifier<(int, int)>(
+      widget.opening == null ? (_page - 2, _page) : (_page - 1, _page - 1));
 
   void _allowAround(int index) => _mayBuild.value = (index - 1, index + 1);
 
@@ -1183,7 +1231,7 @@ class _MushafPageViewState extends State<MushafPageView> {
               child: Column(
                 children: [
                   header,
-                  SizedBox(height: width * 1.62, child: body()),
+                  SizedBox(height: width * 1.7, child: body()),
                   footer,
                   const SizedBox(height: 70),
                 ],
@@ -1250,24 +1298,65 @@ double _textWidth(String text, TextStyle style) {
   return w * scale;
 }
 
-/// The least height of a line, in font sizes. Below it the marks of one line
-/// reach the letters of the line above, and the bands of colour overlap.
-const mushafLineRoom = 1.55;
+String _joinedLine(QpcLine l) => l.words.map((e) => e.glyphs + e.mark).join();
+
+TextStyle _printed(String family, double size) => TextStyle(
+    fontFamily: family,
+    // The page fonts carry a stray kerning rule that pushes the first word
+    // of a page into the second (مَّا لَهُم, page 294). The printed spacing is
+    // in the letters themselves: tool/audit_page_fonts.py checks all pages.
+    fontFeatures: const [FontFeature.disable('kern')],
+    fontSize: size,
+    height: 1.0);
+
+/// The least distance between two lines, in letter sizes. Measured on all 604
+/// pages (tool/line_room.py): at this distance the marks of one line keep
+/// clear of the line above, but for the few places in [tightLines].
+const mushafLineRoom = 1.7;
+
+/// How far marks rise above the first line's own box when lines are at the
+/// least distance: the highest on any page is 1.48 letter sizes over the
+/// baseline. Without this room they were drawn over the header.
+double _overFirst(double room) => math.max(0, 1.27 - room / 2);
 
 /// How a page of fifteen lines sits in the room there is. A phone is tall:
 /// the lines fill its width. A tablet is wide: at full width the lines would
 /// run into each other, so the whole page is made smaller, with a margin on
 /// either side, like a printed page. [fullSize] is the letter size at which
-/// the lines fill the width.
-({double size, double width}) fitMushafPage({
+/// the lines fill the width; [top] is kept free above the first line.
+({double size, double width, double line, double top}) fitMushafPage({
   required double width,
-  required double lineHeight,
+  required double height,
   required double fullSize,
 }) {
-  final most = lineHeight / mushafLineRoom;
-  if (fullSize <= most) return (size: fullSize, width: width);
-  return (size: most, width: width * most / fullSize);
+  height -= 0.5; // against rounding: the lines must never be too tall
+  if (height <= 0 || fullSize <= 0) {
+    return (size: 1, width: width, line: 0, top: 0);
+  }
+  var size = fullSize;
+  // height = 15 lines of (room x size), and the free space above the first.
+  var room = height / size / 15;
+  if (_overFirst(room) > 0) room = (height / size - 1.27) / 14.5;
+  if (room < mushafLineRoom) {
+    room = mushafLineRoom;
+    size = height / (15 * room + _overFirst(room));
+  }
+  return (
+    size: size,
+    width: width * size / fullSize,
+    line: room * size,
+    top: _overFirst(room) * size
+  );
 }
+
+/// The space added above each line (from 1) of [page] so that no mark touches
+/// the line above. It is a hair, and is taken evenly from all fifteen lines.
+Map<int, double> extraRoom(int page, double lineHeight, double size) => {
+      for (final MapEntry(key: line, value: need)
+          in (tightLines[page] ?? const <int, double>{}).entries)
+        if ((need + 0.04) * size > lineHeight)
+          line: (need + 0.04) * size - lineHeight
+    };
 
 /// The exact printed page, with the page's own font. Out of sight it is
 /// measured and built a few lines per frame, so no single frame of a swipe
@@ -1311,18 +1400,10 @@ class _ExactPageState extends State<_ExactPage> {
         if (_shown < _lines.length) _more();
       });
 
-  static String _joined(QpcLine l) =>
-      l.words.map((e) => e.glyphs + e.mark).join();
+  static String _joined(QpcLine l) => _joinedLine(l);
 
-  TextStyle _style(double s) => TextStyle(
-      fontFamily: _family,
-      // The page fonts carry a stray kerning rule that pushes the first word
-      // of a page into the second (مَّا لَهُم, page 294). The printed spacing is
-      // in the letters themselves: tool/audit_page_fonts.py checks all pages.
-      fontFeatures: const [FontFeature.disable('kern')],
-      fontSize: s,
-      height: 1.0,
-      color: Palette.of(context).quran);
+  TextStyle _style(double s) =>
+      _printed(_family, s).copyWith(color: Palette.of(context).quran);
 
   @override
   Widget build(BuildContext context) {
@@ -1333,8 +1414,6 @@ class _ExactPageState extends State<_ExactPage> {
     final style = _style;
 
     return LayoutBuilder(builder: (context, c) {
-      var lineH = c.maxHeight / 15;
-
       // Every full line is set to the page's width, as printed: their own
       // widths differ by a hair, so each has almost the same size.
       final full = opening ? c.maxWidth * 0.78 : c.maxWidth;
@@ -1343,15 +1422,21 @@ class _ExactPageState extends State<_ExactPage> {
         if (l.isText) widest = math.max(widest, _textWidth(_joined(l), style(100)));
       }
       final fullSize = widest == 0 ? 20.0 : 100 * full / widest;
-      // The first two pages have only a few lines: they may be taller.
+      var (:size, width: target, line: lineH, :top) = fitMushafPage(
+          width: full, height: c.maxHeight, fullSize: fullSize);
+      var extra = const <int, double>{};
       if (opening) {
-        lineH = math.max(
-            lineH,
-            math.min(
-                c.maxHeight / (lines.length + 1), fullSize * mushafLineRoom));
+        // The first two pages have only a few lines, in the middle: they
+        // keep their size, and the lines are as far apart as they need.
+        lineH = math.min(math.max(c.maxHeight / 15, fullSize * mushafLineRoom),
+            c.maxHeight / (lines.length + 1));
+        size = math.min(fullSize, lineH / mushafLineRoom);
+        target = full * size / fullSize;
+        top = 0;
+      } else {
+        extra = extraRoom(widget.page, lineH, size);
+        lineH -= extra.values.fold(0.0, (a, b) => a + b) / 15;
       }
-      final (:size, width: target) = fitMushafPage(
-          width: full, lineHeight: lineH, fullSize: fullSize);
 
       Widget line(QpcLine l) {
         if (l.surah > 0) return _SurahHeader(surah: l.surah, height: lineH, fontSize: size);
@@ -1380,12 +1465,14 @@ class _ExactPageState extends State<_ExactPage> {
           width: opening ? c.maxWidth : target,
           height: c.maxHeight,
           child: Column(
-            mainAxisAlignment: opening
-                ? MainAxisAlignment.center
-                : MainAxisAlignment.spaceBetween,
+            mainAxisAlignment:
+                opening ? MainAxisAlignment.center : MainAxisAlignment.start,
             children: [
-              for (final (i, l) in lines.indexed)
+              if (top > 0) SizedBox(height: top),
+              for (final (i, l) in lines.indexed) ...[
+                if (extra[i + 1] case final more?) SizedBox(height: more),
                 i < _shown ? line(l) : SizedBox(height: lineH)
+              ]
             ],
           ),
         ),
@@ -1429,10 +1516,9 @@ class _ApproxPage extends StatelessWidget {
     final lines = MushafData.page(page);
     final opening = page <= 2;
     return LayoutBuilder(builder: (context, c) {
-      final lineH = c.maxHeight / 15;
-      final (:size, :width) = fitMushafPage(
+      final (:size, :width, line: lineH, :top) = fitMushafPage(
           width: c.maxWidth,
-          lineHeight: lineH,
+          height: c.maxHeight,
           fullSize: MushafData.fontSizeFor(c.maxWidth));
       TextStyle style(double s) =>
           AppTheme.quran(context, size: s).copyWith(height: 1.0);
@@ -1468,7 +1554,10 @@ class _ApproxPage extends StatelessWidget {
           child: Column(
             mainAxisAlignment:
                 opening ? MainAxisAlignment.center : MainAxisAlignment.start,
-            children: [for (final l in lines) line(l)],
+            children: [
+              if (!opening && top > 0) SizedBox(height: top),
+              for (final l in lines) line(l)
+            ],
           ),
         ),
       );

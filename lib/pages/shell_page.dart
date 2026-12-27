@@ -15,6 +15,7 @@ import '../widgets/common.dart';
 import 'home_page.dart';
 import 'map_page.dart';
 import 'mushaf_home_page.dart';
+import 'mushaf_page.dart';
 import 'practice_page.dart';
 import 'settings_page.dart' show openTaahadData;
 import '../widgets/aura.dart';
@@ -68,6 +69,9 @@ class _ShellPageState extends State<ShellPage> {
       await PageFonts.prefetch(context.read<AppState>().readerPage,
           () => mounted && !PageFonts.moving.value,
           near: true);
+      if (mounted) {
+        await MushafPage.warm(context.read<AppState>().readerPage);
+      }
     });
   }
 

@@ -33,7 +33,9 @@ import 'package:taahad/models/parcel.dart';
 import 'package:taahad/services/mushaf_download.dart';
 import 'package:taahad/services/parcel_builder.dart';
 import 'package:taahad/core/strings.dart';
-import 'package:taahad/pages/mushaf_page.dart' show fitMushafPage, mushafLineRoom;
+import 'package:taahad/pages/mushaf_page.dart' 
+    show extraRoom, fitMushafPage, mushafLineRoom;
+import 'package:taahad/data/line_room.dart';
 import 'package:taahad/data/quran_source.dart';
 import 'package:taahad/models/portion.dart';
 import 'package:taahad/models/question.dart';
@@ -643,15 +645,28 @@ void main() {
       (860.0, 1010.0), (1000.0, 1290.0),
     ]) {
       final full = w / 15.6;
-      final fit = fitMushafPage(width: w, lineHeight: h / 15, fullSize: full);
-      expect(h / 15 / fit.size, greaterThanOrEqualTo(mushafLineRoom - 1e-9));
+      final fit = fitMushafPage(width: w, height: h, fullSize: full);
+      final room = fit.line / fit.size;
+      expect(room, greaterThanOrEqualTo(mushafLineRoom - 1e-9));
+      expect(fit.top + 15 * fit.line, lessThanOrEqualTo(h));
+      // The highest mark of all, 1.48 over the baseline, stays under the
+      // header: the baseline is (room / 2 + 0.25) below the line's top.
+      expect(fit.top / fit.size + room / 2 + 0.25, greaterThanOrEqualTo(1.48));
+      // The tightest places get the room they need.
+      for (final MapEntry(key: page, value: lines) in tightLines.entries) {
+        final extra = extraRoom(page, fit.line, fit.size);
+        for (final MapEntry(key: line, value: need) in lines.entries) {
+          expect((fit.line + (extra[line] ?? 0)) / fit.size,
+              greaterThan(need + 0.03));
+        }
+      }
       expect(fit.width, lessThanOrEqualTo(w));
       // Letters and width shrink together: the line stays as printed.
       expect(fit.width / fit.size, closeTo(15.6, 1e-6));
     }
     // A phone keeps the full width.
     expect(
-        fitMushafPage(width: 366, lineHeight: 760 / 15, fullSize: 366 / 15.6)
+        fitMushafPage(width: 366, height: 760, fullSize: 366 / 15.6)
             .width,
         366);
   });

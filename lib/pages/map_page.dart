@@ -298,8 +298,7 @@ class _PageGrid extends StatelessWidget {
       label: state.t.pageLabel(page),
       excludeSemantics: true,
       child: GestureDetector(
-        onTap: () => Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => MushafPage(startPage: page))),
+        onTap: () => MushafPage.open(context, page),
         child: CustomPaint(
           painter: DiamondPainter(strengthColor(level, p), extent: d),
           child: IgnorePointer(
