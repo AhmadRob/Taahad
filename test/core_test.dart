@@ -166,7 +166,7 @@ void main() {
     expect(Strings('en').textSource('A', 'B', null), 'Source: A, from B');
   });
 
-  test('every book has every verse, but for five that are left empty', () {
+  test('every book has every verse, but for those known to have no text', () {
     final empty = <String>[];
     for (final b in TafsirData.books) {
       for (var s = 1; s <= 114; s++) {
@@ -181,8 +181,36 @@ void main() {
       }
     }
     expect(empty, [
+      // As-Sa'di wrote nothing on these; the English source has them wrong.
+      for (final v in [
+        '3:63', '6:105', '6:106', '6:107', '16:64', '19:81', '19:82', '43:14'
+      ])
+        'saadi $v',
       for (final v in ['2:3', '4:98', '14:49', '37:165', '42:49'])
         'enmukhtasar $v'
+    ]);
+  });
+
+  test("As-Sa'di: the text shown is the text on that verse", () {
+    // He prints the verses he speaks of: {5} or {5 - 7}.
+    final marks = RegExp(r'\{\s*(\d+)\s*(?:[ـ\-–،, ]+\s*(\d+))?\s*\}');
+    final off = <String>[];
+    for (var s = 1; s <= 114; s++) {
+      final d = jsonDecode(File('assets/tafsir/saadi_$s.json').readAsStringSync())
+          as Map<String, dynamic>;
+      for (var a = 1; a <= QuranSource.verseCount(s); a++) {
+        final all = marks.allMatches(TafsirData.pick(d, a).text).toList();
+        if (all.isEmpty) continue;
+        if (!all.any((m) =>
+            int.parse(m[1]!) <= a && a <= int.parse(m[2] ?? m[1]!))) {
+          off.add('$s:$a');
+        }
+      }
+    }
+    // Read one by one: their verse is spoken of, only its number is missing.
+    expect(off, [
+      '1:3', '2:200', '2:201', '2:202', '4:139', '6:131', '8:44', '19:1', //
+      '20:119', '22:10', '28:1', '31:1', '32:1', '36:1', '41:1', '46:1', '104:9'
     ]);
   });
 
