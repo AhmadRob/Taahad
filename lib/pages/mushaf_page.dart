@@ -728,7 +728,8 @@ class _HeaderTools extends StatelessWidget {
         ),
         const SizedBox(width: Gap.s),
         InkResponse(
-          radius: 20,
+          // The ripple grows 5 past this: 18, a whole circle in the 36 row.
+          radius: 13,
           onTap: onRecite,
           child: Padding(
             padding: const EdgeInsets.all(4),
